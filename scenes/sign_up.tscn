@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://301ue5cd358e"]
 
 [ext_resource type="Script" uid="uid://b7ax1pc38oxy6" path="res://scripts/sign_up.gd" id="1_yik2u"]
-[ext_resource type="Script" uid="uid://enucyk2rksas" path="res://scenes/sign_up_request.gd" id="2_s6grv"]
 
 [node name="SignUp" type="Control" unique_id=888465323]
 layout_mode = 3
@@ -59,9 +58,8 @@ disabled = true
 text = "Sign Up"
 
 [node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=805592213]
-script = ExtResource("2_s6grv")
 
-[connection signal="editing_toggled" from="VBoxContainer/Username Input" to="." method="typing_username"]
-[connection signal="editing_toggled" from="VBoxContainer/Password Input" to="." method="typing_password"]
-[connection signal="editing_toggled" from="VBoxContainer/Confirm Password Input" to="." method="typing_confirm_password"]
+[connection signal="text_changed" from="VBoxContainer/Username Input" to="." method="typing_username"]
+[connection signal="text_changed" from="VBoxContainer/Password Input" to="." method="typing_password"]
+[connection signal="text_changed" from="VBoxContainer/Confirm Password Input" to="." method="typing_confirmed_password"]
 [connection signal="pressed" from="VBoxContainer/Sign Up Button" to="." method="button_pressed"]
