@@ -23,14 +23,13 @@ physics_layer_0/collision_layer = 1
 sources/1 = SubResource("TileSetAtlasSource_lnu2h")
 
 [node name="Game" type="Node2D" unique_id=680896895]
-position = Vector2(11, 49)
 
 [node name="Player" parent="." unique_id=435094689 instance=ExtResource("1_uwrxv")]
 z_index = 1
-position = Vector2(3, 0)
+position = Vector2(-12, -48)
 
 [node name="Camera2D" type="Camera2D" parent="Player" unique_id=1303531229]
-position = Vector2(1, -57)
+position = Vector2(2, 0)
 zoom = Vector2(3, 3)
 
 [node name="TileMap" type="TileMap" parent="." unique_id=312517992]

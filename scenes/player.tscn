@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://ckudr8chj1kgo"]
 
-[ext_resource type="Script" uid="uid://bwh4r6d7kyy1e" path="res://scripts/playerMovement.gd" id="1_g2els"]
+[ext_resource type="Script" uid="uid://bwh4r6d7kyy1e" path="res://scripts/plr_movement.gd" id="1_g2els"]
+[ext_resource type="Script" uid="uid://dt4rop2omfvnw" path="res://scripts/plr_handler.gd" id="1_qhqgy"]
 [ext_resource type="Texture2D" uid="uid://3cgasibsxcts" path="res://assets/knight-assets.png" id="2_g2els"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qhqgy"]
@@ -109,13 +110,16 @@ animations = [{
 radius = 6.0827627
 
 [node name="Player" type="CharacterBody2D" unique_id=435094689]
-script = ExtResource("1_g2els")
+script = ExtResource("1_qhqgy")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=402220876]
-position = Vector2(1, -64)
+position = Vector2(0, -2)
 sprite_frames = SubResource("SpriteFrames_lbhrr")
 animation = &"side_walk"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1387710044]
-position = Vector2(1, -58)
+position = Vector2(0, 3)
 shape = SubResource("CircleShape2D_rcbeq")
+
+[node name="Movement" type="Node" parent="." unique_id=1526513650]
+script = ExtResource("1_g2els")
