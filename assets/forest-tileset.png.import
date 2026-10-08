@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbuarfgluqabx"
-path="res://.godot/imported/tempMageRun.png-af4769aeca80bd7fa90f21229be7536d.ctex"
+uid="uid://c3tbwlsukxa7e"
+path="res://.godot/imported/forest-tileset.png-0c6e6afc3cdebf7ce47c4a3af62d5167.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tempMageRun.png"
-dest_files=["res://.godot/imported/tempMageRun.png-af4769aeca80bd7fa90f21229be7536d.ctex"]
+source_file="res://assets/forest-tileset.png"
+dest_files=["res://.godot/imported/forest-tileset.png-0c6e6afc3cdebf7ce47c4a3af62d5167.ctex"]
 
 [params]
 

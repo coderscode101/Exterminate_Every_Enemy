@@ -1,10 +1,11 @@
 extends CharacterBody2D
 
 const plrCharStats = preload("res://scripts/plrCharStats.gd")
+@onready var charAnims = $AnimatedSprite2D
 
 var stats = plrCharStats.new()
 
-var plrSpeed = stats.baseMovementSpeed
+var	 plrSpeed = stats.baseMovementSpeed
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _physics_process(delta: float) -> void: 
@@ -26,4 +27,23 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = move_toward(velocity.y, 0, plrSpeed)
 		
-	move_and_slide() #Called to move the player and slide along collide object if moving input keeps being detected
+	move_and_slide() #Called to move the player and slide along collidable object if moving input keeps being detected
+	
+	#update anims based on direction plr is walking, horizontal movement takes precident
+	if direction_x != 0: updateAnimations(direction_x)
+	else: updateAnimations(direction_y + 3)
+	
+# -1 to 1 are horizontal directions, 2 to 4 are vertical directions, 0 and 3 are stationary
+func updateAnimations(direction: float)	: 	
+	if direction < 0: #left
+		charAnims.play("side_walk")
+		charAnims.flip_h = true
+	elif direction > 0 and direction <= 1: #right
+		charAnims.play("side_walk")
+		charAnims.flip_h = false
+	elif direction >= 2 and direction <3: #up
+		charAnims.play("back_walk")
+	elif direction > 3 and direction <=4: #down
+		charAnims.play("front_walk")
+	else:
+		charAnims.pause()

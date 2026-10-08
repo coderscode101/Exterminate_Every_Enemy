@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bidpa8auwhj1k"
-path="res://.godot/imported/tempMageWalk.png-f1c19466f8d1dc3cdcee58a2a2ec5e06.ctex"
+uid="uid://3cgasibsxcts"
+path="res://.godot/imported/knight-assets.png-6e7ce205b11370778240db8435fa9345.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tempMageWalk.png"
-dest_files=["res://.godot/imported/tempMageWalk.png-f1c19466f8d1dc3cdcee58a2a2ec5e06.ctex"]
+source_file="res://assets/knight-assets.png"
+dest_files=["res://.godot/imported/knight-assets.png-6e7ce205b11370778240db8435fa9345.ctex"]
 
 [params]
 
