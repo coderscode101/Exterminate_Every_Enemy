@@ -26,7 +26,7 @@ try {
 
 
     // Check if username already exists
-    $sql = $dbh->prepare('SELECT 1 FROM users WHERE username = :username');
+    $sql = $dbh->prepare('SELECT 1 FROM user WHERE username = :username');
     $sql->bindParam(':username', $username, PDO::PARAM_STR);
     $sql->execute();
 
@@ -47,7 +47,7 @@ try {
     $password = password_hash($password,PASSWORD_DEFAULT);
 
     // Insert new account
-    $sql = $dbh->prepare('INSERT INTO users (username, password) VALUES (:username, :pass)');
+    $sql = $dbh->prepare('INSERT INTO user (username, password) VALUES (:username, :pass)');
     $sql->bindParam(':username', $username, PDO::PARAM_STR);
     $sql->bindParam(':pass', $password, PDO::PARAM_STR);
     $sql->execute();
