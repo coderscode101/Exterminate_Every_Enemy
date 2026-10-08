@@ -23,7 +23,7 @@
 
 
         // Check if username a already exists
-        $stml = $dbh->prepare('SELECT username, password FROM users WHERE username = :username');
+        $stml = $dbh->prepare('SELECT username, password FROM user WHERE username = :username');
         $stml->bindParam(":username", $username, PDO::PARAM_STR);
         $stml->execute();
         $user = $stml->fetch();
