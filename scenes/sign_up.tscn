@@ -38,6 +38,7 @@ text = "Password"
 
 [node name="Password Input" type="LineEdit" parent="VBoxContainer" unique_id=1365556249]
 layout_mode = 2
+secret = true
 
 [node name="Valid Password Message" type="Label" parent="VBoxContainer" unique_id=1750930545]
 layout_mode = 2
@@ -50,6 +51,7 @@ text = "Confirm Password Label"
 
 [node name="Confirm Password Input" type="LineEdit" parent="VBoxContainer" unique_id=95368810]
 layout_mode = 2
+secret = true
 
 [node name="Password Matches Message" type="Label" parent="VBoxContainer" unique_id=647322931]
 visible = false

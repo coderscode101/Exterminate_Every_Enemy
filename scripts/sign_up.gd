@@ -59,7 +59,7 @@ func typing_confirmed_password(new_text: String) -> void:
 func button_pressed() -> void:
 	#Sends request to server and sees if their a error
 	var error = http_request.request(
-		"http://34.228.196.109/signup.php",
+		"http://34.228.196.109/php_files/signup.php",
 		["Content-Type: application/json"],
 		HTTPClient.METHOD_POST,
 		JSON.stringify({
@@ -120,19 +120,25 @@ func on_request_completed(result : int, response_code : int, headers : PackedStr
 		return
 
 	match response_code:
+		#If everything meets all standards signin is successful
 		200:
 			if json["success"]:
 				signup_message.text = json["message"]
 				print("Account created successfully")
-
+				await get_tree().create_timer(2.0).timeout
+				get_tree().change_scene_to_file("res://scenes/login.tscn")
+				
+		#If username and password werent put request is sent back
 		400:
 			signup_message.text = json["message"]
 			print("Bad request: ", json["message"])
 
+		#If username already in the database it tells the user
 		409:
 			signup_message.text = json["message"]
 			print("Username already exists")
 
+		#If an error is caught by the database
 		500:
 			signup_message.text = "Server error. Please try again."
 			print("Database error: ", json["message"])
