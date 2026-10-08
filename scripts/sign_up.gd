@@ -8,19 +8,19 @@ var filter
 @onready var username_message : Label = $"VBoxContainer/Username Message"
 @onready var password_matches_message : Label = $"VBoxContainer/Password Matches Message"
 @onready var valid_password_message : Label = $"VBoxContainer/Valid Password Message"
+@onready var signup_message : Label = $"VBoxContainer/Sign Up Message"
 @onready var button : Button = $"VBoxContainer/Sign Up Button"
 @onready var http_request: HTTPRequest = $HTTPRequest
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	#connects a signal to on_request_completed so it triggers 
+	#when a http_request is completed
 	http_request.request_completed.connect(on_request_completed)
 	filter = filter_script.new()
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
-
-# Checks when username is being typed into
+#Signal used to see if a user typing in their username
+#and if they wrote a valid password
 func typing_username(new_text: String) -> void:
 	username = new_text
 	if valid_username(username):
@@ -54,7 +54,10 @@ func typing_confirmed_password(new_text: String) -> void:
 		
 	update_signup_button()
 
+#Signal used to see if the user pressed the sign up button
+#and makes a create user attempt
 func button_pressed() -> void:
+	#Sends request to server and sees if their a error
 	var error = http_request.request(
 		"http://34.228.196.109/signup.php",
 		["Content-Type: application/json"],
@@ -86,34 +89,56 @@ func valid_password(password : String) -> bool:
 	
 	return result != null
 
+#checks if the username matches a valid format
 func valid_username(username: String) -> bool:
 	if username.strip_edges().is_empty() or username.length() < 4 or username.length() > 32 or not filter.is_word_ok(username):
 		return false
 
 	return true
 	
+#updates if sign up button disabled or not
+#based on if the username and password are valid
 func update_signup_button() -> void:
 	if valid_username(username) and valid_password(password) and password == confirmed_password:
 		button.disabled = false
 	else:
 		button.disabled = true
 	
-func on_request_completed(result : int, response_code : int, headers : PackedStringArray, body : PackedByteArray):
+#Once a request is completed, we handle the infomration it give back
+func on_request_completed(result : int, response_code : int, headers : PackedStringArray, body : PackedByteArray):	
 	var response_text = body.get_string_from_utf8()
 
 	print("Result: ", result)
 	print("Response code: ", response_code)
 	print("Server response: ", response_text)
-	
+
 	var json = JSON.parse_string(response_text)
-	
+
 	if json == null:
+		signup_message.text = "Invalid response from server"
 		print("Invalid response from server")
 		return
-	
-	if response_code == 200 and json["success"]:
-		print("Account created successfully")
-		print(json["message"])
-	else:
-		print("Sign up Error ", json["message"])
+
+	match response_code:
+		200:
+			if json["success"]:
+				signup_message.text = json["message"]
+				print("Account created successfully")
+
+		400:
+			signup_message.text = json["message"]
+			print("Bad request: ", json["message"])
+
+		409:
+			signup_message.text = json["message"]
+			print("Username already exists")
+
+		500:
+			signup_message.text = "Server error. Please try again."
+			print("Database error: ", json["message"])
+
+		_:
+			signup_message.text = "Unexpected server error"
+			print("Unexpected response: ", response_code)
+		
 	

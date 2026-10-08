@@ -321,7 +321,7 @@ var profanity_list = [
 'zoophilia'
 ]
 
-
+#Sees if a word is okay
 func is_word_ok(word: String) -> bool:
 	var delimiters = [' ', '_', '-']
 	

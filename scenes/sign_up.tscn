@@ -61,6 +61,9 @@ layout_mode = 2
 disabled = true
 text = "Sign Up"
 
+[node name="Sign Up Message" type="Label" parent="VBoxContainer" unique_id=249798587]
+layout_mode = 2
+
 [node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=805592213]
 
 [connection signal="text_changed" from="VBoxContainer/Username Input" to="." method="typing_username"]
