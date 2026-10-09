@@ -24,6 +24,7 @@ physics_layer_0/collision_layer = 1
 sources/1 = SubResource("TileSetAtlasSource_lnu2h")
 
 [node name="Game" type="Node2D" unique_id=680896895]
+y_sort_enabled = true
 
 [node name="ShellEnemy" parent="." unique_id=982090294 instance=ExtResource("1_lnu2h")]
 position = Vector2(66, -90)
