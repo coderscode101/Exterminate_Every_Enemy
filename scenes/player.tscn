@@ -123,3 +123,5 @@ shape = SubResource("CircleShape2D_rcbeq")
 
 [node name="Movement" type="Node" parent="." unique_id=1526513650]
 script = ExtResource("1_g2els")
+
+[connection signal="movement_speed_changed" from="." to="Movement" method="_on_player_movement_speed_changed"]

@@ -50,3 +50,7 @@ func updateAnimations(direction: float)	:
 		charAnims.play("front_walk")
 	else:
 		charAnims.pause()
+
+
+func _on_player_movement_speed_changed() -> void:
+	plrSpeed = char.movement_speed
