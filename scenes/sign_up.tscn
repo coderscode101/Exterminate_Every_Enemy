@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://301ue5cd358e"]
+[gd_scene format=3 uid="uid://b6jisnw6d4g2d"]
 
 [ext_resource type="Script" uid="uid://b7ax1pc38oxy6" path="res://scripts/sign_up.gd" id="1_yik2u"]
 
@@ -17,6 +17,7 @@ offset_right = 914.0
 offset_bottom = 351.0
 
 [node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=1755401523]
+custom_minimum_size = Vector2(500, 0)
 layout_mode = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="CenterContainer/PanelContainer" unique_id=1454039866]
@@ -24,11 +25,11 @@ layout_mode = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer" unique_id=1750971270]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 13
 
 [node name="Signup Label" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=13805910]
 layout_mode = 2
-text = "Sign UP"
+text = "Sign Up"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -44,7 +45,7 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "Username must contain: 3 to 32 characters. The Username can't be inappropriate "
+text = "3 to 32 characters, can't be inappropriate "
 
 [node name="Password Label" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1266288860]
 layout_mode = 2
@@ -72,6 +73,7 @@ secret = true
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
+theme_override_font_sizes/font_size = 12
 text = "Password Must Match"
 
 [node name="Sign Up Button" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1915717917]
@@ -83,6 +85,7 @@ text = "Sign Up"
 [node name="Sign Up Message" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=249798587]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 12
 
 [node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=805592213]
 
