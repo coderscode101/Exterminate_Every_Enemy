@@ -1,0 +1,78 @@
+extends CharacterBody2D
+
+var char = PlayerCharacter.new() #Do with this what you will
+
+#custom character signals, add or remove as needed
+signal health_changed
+signal movement_speed_changed
+signal character_died
+signal character_spawned
+signal character_name_changed
+signal face_direction_changed
+
+#base player stats, add or remove as needed
+@export var max_health = char.max_health
+@export var curr_health : int = char.curr_health: #set intercepts whenever curr_health is changed and emits a signal
+	set(value):
+		curr_health = value
+		health_changed.emit()
+
+@export var movement_speed : int = char.movement_speed: 
+	set(value):
+		movement_speed = value
+		movement_speed_changed.emit()
+
+@export var char_alive : bool = char.char_alive: #sets initial char state to alive and emits signals when character state changes
+	set(value):
+		char_alive = value
+		if value == true:
+			character_spawned.emit()
+		else:
+			character_died.emit()
+
+@export var player_name : String = char.player_name:
+	set(value):
+		player_name = value
+		character_name_changed.emit()
+
+@export var char_face_direction : String = "": 
+	set(value):
+		char_face_direction = value
+		face_direction_changed.emit()
+
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	pass # Replace with function body.
+
+var can_attack = true
+@onready var basic_attack_anim = $white_slash
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	if Input.is_action_just_pressed("basic_attack") and can_attack:
+		can_attack = false
+		basic_attack_anim.visible = true
+		basic_attack_anim.play("default")
+		await get_tree().create_timer(2).timeout
+		can_attack = true
+	
+	var direction_x = Input.get_axis("move_left", "move_right")
+	var direction_y = Input.get_axis("move_up", "move_down")
+	
+	if direction_x != 0: updateFaceDirection(direction_x)
+	else: updateFaceDirection(direction_y + 3)
+	
+
+func updateFaceDirection(direction: float):
+	if direction < 0: #left
+		char_face_direction = "left"
+	elif direction > 0 and direction <= 1: #right
+		char_face_direction = "right"
+	elif direction >= 2 and direction <3: #up
+		char_face_direction = "up"
+	elif direction > 3 and direction <=4: #down
+		char_face_direction = "down"
+
+
+func _on_white_slash_animation_finished() -> void:
+	basic_attack_anim.visible = false
