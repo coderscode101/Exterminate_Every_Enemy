@@ -5,11 +5,11 @@ var confirmed_password : String
 var filter_script : Resource = preload("res://scripts/bad_words_filter.gd")
 var filter 
 
-@onready var username_message : Label = $"VBoxContainer/Username Message"
-@onready var password_matches_message : Label = $"VBoxContainer/Password Matches Message"
-@onready var valid_password_message : Label = $"VBoxContainer/Valid Password Message"
-@onready var signup_message : Label = $"VBoxContainer/Sign Up Message"
-@onready var button : Button = $"VBoxContainer/Sign Up Button"
+@onready var username_message : Label = $"%Username Message"
+@onready var password_matches_message : Label = $"%Password Matches Message"
+@onready var valid_password_message : Label = $"%Valid Password Message"
+@onready var signup_message : Label = $"%Sign Up Message"
+@onready var button : Button = $"%Sign Up Button"
 @onready var http_request: HTTPRequest = $HTTPRequest
 
 # Called when the node enters the scene tree for the first time.

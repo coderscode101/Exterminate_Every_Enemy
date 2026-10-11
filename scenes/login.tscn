@@ -7,45 +7,56 @@ layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1_pymad")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=422012649]
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=991037167]
 layout_mode = 0
-offset_left = 143.0
-offset_top = 43.0
-offset_right = 1056.0
-offset_bottom = 504.0
+offset_left = 3.0
+offset_right = 1152.0
+offset_bottom = 643.0
 
-[node name="Login Label" type="Label" parent="VBoxContainer" unique_id=425124932]
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=1180409099]
+custom_minimum_size = Vector2(450, 250)
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/PanelContainer" unique_id=1634152982]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer" unique_id=422012649]
+layout_mode = 2
+
+[node name="Login Label" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=425124932]
 layout_mode = 2
 text = "Login"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Username Label" type="Label" parent="VBoxContainer" unique_id=412974839]
+[node name="Username Label" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=412974839]
 layout_mode = 2
 text = "Username"
 vertical_alignment = 1
 
-[node name="Username Input" type="LineEdit" parent="VBoxContainer" unique_id=1211871439]
+[node name="Username Input" type="LineEdit" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1211871439]
 layout_mode = 2
 
-[node name="Password Label" type="Label" parent="VBoxContainer" unique_id=368258396]
+[node name="Password Label" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=368258396]
 layout_mode = 2
 text = "Password"
 
-[node name="Password Input" type="LineEdit" parent="VBoxContainer" unique_id=1127473600]
+[node name="Password Input" type="LineEdit" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1127473600]
 layout_mode = 2
 secret = true
 
-[node name="Login Button" type="Button" parent="VBoxContainer" unique_id=331483859]
+[node name="Login Button" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=331483859]
+unique_name_in_owner = true
 layout_mode = 2
 disabled = true
-text = "Sign Up"
+text = "Sign In"
 
-[node name="Login Message" type="Label" parent="VBoxContainer" unique_id=1241476437]
+[node name="Login Message" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1241476437]
+unique_name_in_owner = true
 layout_mode = 2
 
 [node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=996630018]
 
-[connection signal="text_changed" from="VBoxContainer/Username Input" to="." method="typing_username"]
-[connection signal="text_changed" from="VBoxContainer/Password Input" to="." method="typing_password"]
-[connection signal="pressed" from="VBoxContainer/Login Button" to="." method="button_pressed"]
+[connection signal="text_changed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Username Input" to="." method="typing_username"]
+[connection signal="text_changed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Password Input" to="." method="typing_password"]
+[connection signal="pressed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Login Button" to="." method="button_pressed"]

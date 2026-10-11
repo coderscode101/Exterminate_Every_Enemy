@@ -2,8 +2,8 @@ extends Control
 var username : String
 var password : String
 
-@onready var button : Button = $"VBoxContainer/Login Button"
-@onready var login_message : Label = $"VBoxContainer/Login Message"
+@onready var button : Button = $"%Login Button"
+@onready var login_message : Label = $"%Login Message"
 @onready var http_request : HTTPRequest = $HTTPRequest
 
 # Called when the node enters the scene tree for the first time.

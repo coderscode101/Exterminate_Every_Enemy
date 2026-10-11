@@ -5,70 +5,88 @@
 [node name="SignUp" type="Control" unique_id=888465323]
 layout_mode = 3
 anchors_preset = 0
+offset_left = 129.0
+offset_top = 120.0
+offset_right = 129.0
+offset_bottom = 120.0
 script = ExtResource("1_yik2u")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1750971270]
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1170315376]
 layout_mode = 0
-offset_left = 143.0
-offset_top = 43.0
-offset_right = 1056.0
-offset_bottom = 504.0
+offset_right = 914.0
+offset_bottom = 351.0
 
-[node name="Signup Label" type="Label" parent="VBoxContainer" unique_id=13805910]
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=1755401523]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/PanelContainer" unique_id=1454039866]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer" unique_id=1750971270]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Signup Label" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=13805910]
 layout_mode = 2
 text = "Sign UP"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Username Label" type="Label" parent="VBoxContainer" unique_id=708205643]
+[node name="Username Label" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=708205643]
 layout_mode = 2
 text = "Username"
 vertical_alignment = 1
 
-[node name="Username Input" type="LineEdit" parent="VBoxContainer" unique_id=115617076]
+[node name="Username Input" type="LineEdit" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=115617076]
 layout_mode = 2
 
-[node name="Username Message" type="Label" parent="VBoxContainer" unique_id=1132566728]
+[node name="Username Message" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1132566728]
+unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 12
 text = "Username must contain: 3 to 32 characters. The Username can't be inappropriate "
 
-[node name="Password Label" type="Label" parent="VBoxContainer" unique_id=1266288860]
+[node name="Password Label" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1266288860]
 layout_mode = 2
 text = "Password"
 
-[node name="Password Input" type="LineEdit" parent="VBoxContainer" unique_id=1365556249]
+[node name="Password Input" type="LineEdit" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1365556249]
 layout_mode = 2
 secret = true
 
-[node name="Valid Password Message" type="Label" parent="VBoxContainer" unique_id=1750930545]
+[node name="Valid Password Message" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1750930545]
+unique_name_in_owner = true
 layout_mode = 2
-text = "Passwords must contain: 8 to 32 characters. One number (0-9). One lower case letter (a-z). One upper case letter (A-Z). 
-One special character"
+theme_override_font_sizes/font_size = 12
+text = "8–32 characters, uppercase, lowercase, number and symbol"
 
-[node name="Confirm Password Label" type="Label" parent="VBoxContainer" unique_id=267434754]
+[node name="Confirm Password Label" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=267434754]
 layout_mode = 2
 text = "Confirm Password Label"
 
-[node name="Confirm Password Input" type="LineEdit" parent="VBoxContainer" unique_id=95368810]
+[node name="Confirm Password Input" type="LineEdit" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=95368810]
 layout_mode = 2
 secret = true
 
-[node name="Password Matches Message" type="Label" parent="VBoxContainer" unique_id=647322931]
+[node name="Password Matches Message" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=647322931]
+unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "Password Must Match"
 
-[node name="Sign Up Button" type="Button" parent="VBoxContainer" unique_id=1915717917]
+[node name="Sign Up Button" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1915717917]
+unique_name_in_owner = true
 layout_mode = 2
 disabled = true
 text = "Sign Up"
 
-[node name="Sign Up Message" type="Label" parent="VBoxContainer" unique_id=249798587]
+[node name="Sign Up Message" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=249798587]
+unique_name_in_owner = true
 layout_mode = 2
 
 [node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=805592213]
 
-[connection signal="text_changed" from="VBoxContainer/Username Input" to="." method="typing_username"]
-[connection signal="text_changed" from="VBoxContainer/Password Input" to="." method="typing_password"]
-[connection signal="text_changed" from="VBoxContainer/Confirm Password Input" to="." method="typing_confirmed_password"]
-[connection signal="pressed" from="VBoxContainer/Sign Up Button" to="." method="button_pressed"]
+[connection signal="text_changed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Username Input" to="." method="typing_username"]
+[connection signal="text_changed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Password Input" to="." method="typing_password"]
+[connection signal="text_changed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Confirm Password Input" to="." method="typing_confirmed_password"]
+[connection signal="pressed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Sign Up Button" to="." method="button_pressed"]
