@@ -33,7 +33,7 @@ func update_button() -> void:
 func button_pressed() -> void:
 	#Sends request to server and sees if their a error
 	var error = http_request.request(
-		"http://34.228.196.109/php_files/login.php",
+		"http://54.227.17.49/php_files/login.php",
 		["Content-Type: application/json"],
 		HTTPClient.METHOD_POST,
 		JSON.stringify({
@@ -76,3 +76,7 @@ func on_request_completed(result : int, response_code : int, headers : PackedStr
 		_:
 			print("Unexpected response: ", response_code)
 		
+
+
+func link_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/sign_up.tscn")

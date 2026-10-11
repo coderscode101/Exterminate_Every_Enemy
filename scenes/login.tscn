@@ -54,9 +54,17 @@ text = "Sign In"
 [node name="Login Message" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1241476437]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 12
+
+[node name="LinkButton" type="LinkButton" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1624724024]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "If new, Click Here"
+underline = 2
 
 [node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=996630018]
 
 [connection signal="text_changed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Username Input" to="." method="typing_username"]
 [connection signal="text_changed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Password Input" to="." method="typing_password"]
 [connection signal="pressed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Login Button" to="." method="button_pressed"]
+[connection signal="pressed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/LinkButton" to="." method="link_pressed"]

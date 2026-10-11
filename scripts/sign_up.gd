@@ -59,7 +59,7 @@ func typing_confirmed_password(new_text: String) -> void:
 func button_pressed() -> void:
 	#Sends request to server and sees if their a error
 	var error = http_request.request(
-		"http://34.228.196.109/php_files/signup.php",
+		"http://54.227.17.49/php_files/signup.php",
 		["Content-Type: application/json"],
 		HTTPClient.METHOD_POST,
 		JSON.stringify({
@@ -91,7 +91,7 @@ func valid_password(password : String) -> bool:
 
 #checks if the username matches a valid format
 func valid_username(username: String) -> bool:
-	if username.strip_edges().is_empty() or username.length() < 4 or username.length() > 32 or not filter.is_word_ok(username):
+	if username.strip_edges().is_empty() or username.length() < 3 or username.length() > 32 or not filter.is_word_ok(username):
 		return false
 
 	return true
@@ -148,3 +148,7 @@ func on_request_completed(result : int, response_code : int, headers : PackedStr
 			print("Unexpected response: ", response_code)
 		
 	
+
+
+func link_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/login.tscn")
