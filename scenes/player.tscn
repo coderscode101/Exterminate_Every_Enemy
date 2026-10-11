@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bwh4r6d7kyy1e" path="res://scripts/plr_movement.gd" id="1_g2els"]
 [ext_resource type="Script" uid="uid://dt4rop2omfvnw" path="res://scripts/plr_handler.gd" id="1_qhqgy"]
+[ext_resource type="PackedScene" uid="uid://cvjodcygaa3a0" path="res://assets/attack_animated_sprites/white_slash.tscn" id="2_dqkch"]
 [ext_resource type="Texture2D" uid="uid://3cgasibsxcts" path="res://assets/knight-assets.png" id="2_g2els"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qhqgy"]
@@ -112,6 +113,12 @@ radius = 6.0827627
 [node name="Player" type="CharacterBody2D" unique_id=435094689]
 script = ExtResource("1_qhqgy")
 
+[node name="white_slash" parent="." unique_id=1846212999 instance=ExtResource("2_dqkch")]
+visible = false
+z_index = 2
+position = Vector2(8, 1)
+scale = Vector2(0.048927013, 0.073803775)
+
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=402220876]
 position = Vector2(0, -2)
 sprite_frames = SubResource("SpriteFrames_lbhrr")
@@ -125,3 +132,4 @@ shape = SubResource("CircleShape2D_rcbeq")
 script = ExtResource("1_g2els")
 
 [connection signal="movement_speed_changed" from="." to="Movement" method="_on_player_movement_speed_changed"]
+[connection signal="animation_finished" from="white_slash" to="." method="_on_white_slash_animation_finished"]
