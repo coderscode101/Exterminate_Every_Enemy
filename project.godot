@@ -11,8 +11,12 @@ config_version=5
 [application]
 
 config/name="Multiplayer_Game"
-run/main_scene="uid://yicge48108e0"
+run/main_scene="uid://dht2jjxjymgeq"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+
+GameNetwork="*uid://u8x6vc7ikcyl"
 
 [display]
 

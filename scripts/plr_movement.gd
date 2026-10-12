@@ -1,8 +1,13 @@
+
 extends Node
 
-var char : CharacterBody2D
-var charAnims
-var plrSpeed
+var char: CharacterBody2D
+var charAnims: AnimatedSprite2D
+var plrSpeed: float
+
+var server_input: Vector2 = Vector2.ZERO
+var last_input_time: int = 0
+
 
 func _ready() -> void:
 	char = get_parent() as CharacterBody2D
@@ -10,43 +15,50 @@ func _ready() -> void:
 	plrSpeed = char.movement_speed
 
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _physics_process(delta: float) -> void: 
-	#get axis returns a number -1 to 1 depending on the inputs
-	var direction_x = Input.get_axis("move_left", "move_right")
-	var direction_y = Input.get_axis("move_up", "move_down")
+func _physics_process(_delta: float) -> void:
+	if multiplayer.is_server():
+		if Time.get_ticks_msec() - last_input_time > 250:
+			server_input = Vector2.ZERO
+
+		char.velocity = server_input * plrSpeed
+		char.move_and_slide()
+		updateAnimations(server_input)
+
+	elif int(char.name) == multiplayer.get_unique_id():
+		var direction = Input.get_vector(
+			"move_left",
+			"move_right",
+			"move_up",
+            "move_down"
+		)
+
+		submit_input.rpc_id(1, direction)
+
+
+@rpc("any_peer", "call_remote", "unreliable_ordered")
+func submit_input(direction: Vector2) -> void:
+	if not multiplayer.is_server():
+		return
+
+	var sender = multiplayer.get_remote_sender_id()
+
+	if sender != int(char.name):
+		return
 	
-	#Updates player velocity based on if the player is inputting a left or right move input and slows the
-	#player down to 0 if not
-	if direction_x != 0:
-		char.velocity.x = direction_x * plrSpeed
-	else:
-		char.velocity.x = move_toward(char.velocity.x, 0, plrSpeed)
-		
-	#Updates player velocity based on if the player is inputting an up or down move input and slows the
-	#player down to 0 if not
-	if direction_y != 0:
-		char.velocity.y = direction_y * plrSpeed
-	else:
-		char.velocity.y = move_toward(char.velocity.y, 0, plrSpeed)
-		
-	char.move_and_slide() #Called to move the player and slide along collidable object if moving input keeps being detected
-	
-	#update anims based on direction plr is walking, horizontal movement takes precident
-	if direction_x != 0: updateAnimations(direction_x)
-	else: updateAnimations(direction_y + 3)
-	
-# -1 to 1 are horizontal directions, 2 to 4 are vertical directions, 0 and 3 are stationary
-func updateAnimations(direction: float)	: 	
-	if direction < 0: #left
+	last_input_time = Time.get_ticks_msec()
+	server_input = direction.limit_length(1.0)
+
+
+func updateAnimations(direction: Vector2) -> void:
+	if direction.x < 0:
 		charAnims.play("side_walk")
 		charAnims.flip_h = true
-	elif direction > 0 and direction <= 1: #right
+	elif direction.x > 0:
 		charAnims.play("side_walk")
 		charAnims.flip_h = false
-	elif direction >= 2 and direction <3: #up
+	elif direction.y < 0:
 		charAnims.play("back_walk")
-	elif direction > 3 and direction <=4: #down
+	elif direction.y > 0:
 		charAnims.play("front_walk")
 	else:
 		charAnims.pause()
