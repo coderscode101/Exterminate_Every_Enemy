@@ -6,10 +6,62 @@ var server_ip: String = "54.227.17.49"
 
 var active_players: Dictionary = {}
 var shutting_down := false
+var joining_lobby := false
 
 
 func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.connection_failed.connect(_on_connection_failed)
+	multiplayer.server_disconnected.connect(_on_server_disconnected)
+
+
+func connect_to_lobby(ip: String, port: int) -> void:
+	if joining_lobby:
+		return
+	joining_lobby = true
+
+	var scene_error = get_tree().change_scene_to_file("res://scenes/game.tscn")
+	if scene_error != OK:
+		joining_lobby = false
+		push_error("Could not load game scene: %s" % scene_error)
+		return
+
+	await get_tree().scene_changed
+	var game = get_tree().current_scene
+	if game == null or not game.has_node("MultiplayerSpawner"):
+		joining_lobby = false
+		push_error("Game scene loaded without MultiplayerSpawner")
+		get_tree().change_scene_to_file("res://scenes/client_menu.tscn")
+		return
+
+	print("Game scene and MultiplayerSpawner ready; connecting to ", ip, ":", port)
+	var ws_peer = WebSocketMultiplayerPeer.new()
+	var error = ws_peer.create_client("ws://" + ip + ":" + str(port))
+	if error != OK:
+		joining_lobby = false
+		push_error("Could not initiate WebSocket connection: %s" % error)
+		get_tree().change_scene_to_file("res://scenes/client_menu.tscn")
+		return
+
+	multiplayer.multiplayer_peer = ws_peer
+	joining_lobby = false
+	print("Connecting to lobby on port ", port)
+
+
+func _on_connection_failed() -> void:
+	print("Could not connect to lobby.")
+	_return_to_menu()
+
+
+func _on_server_disconnected() -> void:
+	print("Disconnected from lobby server.")
+	_return_to_menu()
+
+
+func _return_to_menu() -> void:
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	joining_lobby = false
+	get_tree().call_deferred("change_scene_to_file", "res://scenes/client_menu.tscn")
 
 
 func set_server_lobby(token: String) -> void:
@@ -17,27 +69,26 @@ func set_server_lobby(token: String) -> void:
 	active_players.clear()
 	shutting_down = false
 
-
-# Called by a client when game.tscn is loaded.
 @rpc("any_peer", "call_remote", "reliable")
 func player_game_ready() -> void:
 	if not multiplayer.is_server():
 		return
 
 	var peer_id = multiplayer.get_remote_sender_id()
-
-	if peer_id <= 1:
+	print("Spawn request received from peer ", peer_id)
+	if peer_id <= 1 or not multiplayer.get_peers().has(peer_id):
 		return
-
-	if active_players.has(peer_id):
-		return
-
-	active_players[peer_id] = true
 
 	var game = get_tree().current_scene
+	if game == null or not game.has_method("spawn_player"):
+		push_warning("Spawn requested before server game scene was ready")
+		return
 
-	if game:
-		game.spawn_player(peer_id)
+	if active_players.has(peer_id) and game.get_node_or_null("Players/" + str(peer_id)):
+		return
+
+	if game.spawn_player(peer_id):
+		active_players[peer_id] = true
 
 
 func _on_peer_disconnected(peer_id: int) -> void:
