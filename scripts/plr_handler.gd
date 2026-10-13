@@ -35,9 +35,23 @@ signal character_name_changed
 		character_name_changed.emit()
 
 
-# Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	pass # Replace with function body.
+	var camera = $Camera2D
+	
+	print("Player name: ", name)
+	print("My peer ID: ", multiplayer.get_unique_id())
+	print("Is server: ", multiplayer.is_server())
+
+	var is_local_player = (
+		not multiplayer.is_server()
+		and int(name) == multiplayer.get_unique_id()
+	)
+
+	camera.enabled = is_local_player
+
+	if is_local_player:
+		camera.make_current()
+		print("Camera activated for player ", name)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
