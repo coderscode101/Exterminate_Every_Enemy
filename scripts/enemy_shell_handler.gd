@@ -40,6 +40,10 @@ func _ready() -> void:
 	# Listens for PlayerHitbox overlaps hitting this enemy
 	if enemy_hurtbox:
 		enemy_hurtbox.damage_received.connect(_on_damage_received)
+	
+	if enemy_hitbox:
+		enemy_hitbox.damage = 10
+		enemy_hitbox.crit_chance = 0.0
 		
 	# Connects your character_died signal to cleanly delete the enemy node
 	character_died.connect(_on_character_died)

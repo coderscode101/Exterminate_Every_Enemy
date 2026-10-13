@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://di7eounxkg0uh" path="res://scenes/shell_enemy.tscn" id="1_lnu2h"]
 [ext_resource type="PackedScene" uid="uid://ckudr8chj1kgo" path="res://scenes/player.tscn" id="1_uwrxv"]
 [ext_resource type="Texture2D" uid="uid://c3tbwlsukxa7e" path="res://assets/forest-tileset.png" id="2_yqjtg"]
-[ext_resource type="Script" uid="uid://cmwkiofl8lp5s" path="res://scenes/health_bar.gd" id="4_lbhrr"]
+[ext_resource type="Script" uid="uid://cmwkiofl8lp5s" path="res://scripts/health_bar.gd" id="4_lbhrr"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lnu2h"]
 texture = ExtResource("2_yqjtg")
