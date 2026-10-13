@@ -15,6 +15,9 @@ func _physics_process(delta: float) -> void:
 	#get axis returns a number -1 to 1 depending on the inputs
 	var direction_x = Input.get_axis("move_left", "move_right")
 	var direction_y = Input.get_axis("move_up", "move_down")
+	if Input.is_action_pressed("move_down"):
+		print("S pressed! Y direction: ", direction_y)
+		print("Player Y velocity: ", char.velocity.y)
 	
 	#Updates player velocity based on if the player is inputting a left or right move input and slows the
 	#player down to 0 if not
