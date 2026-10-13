@@ -2,7 +2,17 @@
 
 [ext_resource type="Script" uid="uid://bwh4r6d7kyy1e" path="res://scripts/plr_movement.gd" id="1_g2els"]
 [ext_resource type="Script" uid="uid://dt4rop2omfvnw" path="res://scripts/plr_handler.gd" id="1_qhqgy"]
+[ext_resource type="PackedScene" uid="uid://cvjodcygaa3a0" path="res://assets/attack_animated_sprites/white_slash.tscn" id="2_dqkch"]
 [ext_resource type="Texture2D" uid="uid://3cgasibsxcts" path="res://assets/knight-assets.png" id="2_g2els"]
+[ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/HurtBox.gd" id="2_tuyoq"]
+[ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/HitBox.gd" id="4_fjrip"]
+[ext_resource type="Script" uid="uid://cmwkiofl8lp5s" path="res://scripts/health_bar.gd" id="7_fjrip"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_jcqdu"]
+radius = 8.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kjit8"]
+size = Vector2(14, 27)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qhqgy"]
 atlas = ExtResource("2_g2els")
@@ -109,6 +119,11 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_rcbeq"]
 radius = 6.0827627
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_smehm"]
+bg_color = Color(0.2, 0.2, 0.2, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ur7pv"]
+bg_color = Color(0.19607843, 0.8039216, 0.19607843, 1)
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_qhqgy"]
 properties/0/path = NodePath(".:position")
 properties/0/spawn = true
@@ -116,6 +131,28 @@ properties/0/replication_mode = 1
 
 [node name="Player" type="CharacterBody2D" unique_id=435094689]
 script = ExtResource("1_qhqgy")
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=818927547]
+script = ExtResource("4_fjrip")
+metadata/_custom_type_script = "uid://bebscrit4x05l"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=600869079]
+position = Vector2(17, 0)
+shape = SubResource("CircleShape2D_jcqdu")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=50026418]
+script = ExtResource("2_tuyoq")
+metadata/_custom_type_script = "uid://cuoexhomjrin0"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=626864322]
+position = Vector2(1, 0.5)
+shape = SubResource("RectangleShape2D_kjit8")
+
+[node name="white_slash" parent="." unique_id=1846212999 instance=ExtResource("2_dqkch")]
+visible = false
+z_index = 2
+position = Vector2(8, 1)
+scale = Vector2(0.048927013, 0.073803775)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=402220876]
 position = Vector2(0, -2)
@@ -129,6 +166,23 @@ shape = SubResource("CircleShape2D_rcbeq")
 [node name="Movement" type="Node" parent="." unique_id=1526513650]
 script = ExtResource("1_g2els")
 
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=880357540]
+
+[node name="PrograssBar" type="ProgressBar" parent="CanvasLayer" unique_id=1820595353]
+offset_left = 50.0
+offset_top = 20.0
+offset_right = 300.0
+offset_bottom = 50.0
+theme_override_styles/background = SubResource("StyleBoxFlat_smehm")
+theme_override_styles/fill = SubResource("StyleBoxFlat_ur7pv")
+script = ExtResource("7_fjrip")
+
+[node name="HPLabel" type="Label" parent="CanvasLayer" unique_id=833146712]
+offset_left = 15.0
+offset_top = 20.0
+offset_right = 60.0
+offset_bottom = 54.0
+text = "HP"
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1866783422]
 position = Vector2(2, 0)
 zoom = Vector2(3, 3)
@@ -137,3 +191,4 @@ zoom = Vector2(3, 3)
 replication_config = SubResource("SceneReplicationConfig_qhqgy")
 
 [connection signal="movement_speed_changed" from="." to="Movement" method="_on_player_movement_speed_changed"]
+[connection signal="animation_finished" from="white_slash" to="." method="_on_white_slash_animation_finished"]

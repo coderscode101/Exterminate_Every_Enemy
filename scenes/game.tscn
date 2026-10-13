@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://yicge48108e0"]
 
-[ext_resource type="Script" uid="uid://c1xp340kvb4l3" path="res://scenes/game.gd" id="1_lnu2h"]
+[ext_resource type="PackedScene" uid="uid://di7eounxkg0uh" path="res://scenes/shell_enemy.tscn" id="1_lnu2h"]
+[ext_resource type="PackedScene" uid="uid://ckudr8chj1kgo" path="res://scenes/player.tscn" id="1_uwrxv"]
 [ext_resource type="Texture2D" uid="uid://c3tbwlsukxa7e" path="res://assets/forest-tileset.png" id="2_yqjtg"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lnu2h"]
@@ -23,7 +24,18 @@ physics_layer_0/collision_layer = 1
 sources/1 = SubResource("TileSetAtlasSource_lnu2h")
 
 [node name="Game" type="Node2D" unique_id=680896895]
-script = ExtResource("1_lnu2h")
+y_sort_enabled = true
+
+[node name="ShellEnemy" parent="." unique_id=982090294 instance=ExtResource("1_lnu2h")]
+position = Vector2(66, -90)
+
+[node name="Player" parent="." unique_id=435094689 instance=ExtResource("1_uwrxv")]
+z_index = 1
+position = Vector2(-12, -48)
+
+[node name="Camera2D" type="Camera2D" parent="Player" unique_id=1303531229]
+position = Vector2(2, 0)
+zoom = Vector2(3, 3)
 
 [node name="TileMap" type="TileMap" parent="." unique_id=312517992]
 tile_set = SubResource("TileSet_rcbeq")
