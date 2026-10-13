@@ -8,7 +8,6 @@ signal movement_speed_changed
 signal character_died
 signal character_spawned
 signal character_name_changed
-signal face_direction_changed
 
 #base player stats, add or remove as needed
 @export var max_health = char.max_health
@@ -16,9 +15,6 @@ signal face_direction_changed
 	set(value):
 		curr_health = value
 		health_changed.emit()
-		#ability to die when under 0 health
-		if curr_health <= 0 and char_alive:
-			char_alive = false
 
 @export var movement_speed : int = char.movement_speed: 
 	set(value):
@@ -38,29 +34,8 @@ signal face_direction_changed
 		player_name = value
 		character_name_changed.emit()
 
-@export var char_face_direction : String = "": 
-	set(value):
-		char_face_direction = value
-		face_direction_changed.emit()
-
-
-var can_attack = true
-@onready var basic_attack_anim = $white_slash
-@onready var player_hurtbox = $Hurtbox
-@onready var player_hitbox = $Hitbox
-@onready var hitbox_collision = $Hitbox/CollisionShape2D
 
 func _ready() -> void:
-	# Connect to the hurtbox signal to receive damage from enemies
-	if player_hurtbox:
-		player_hurtbox.damage_received.connect(_on_damage_received)
-	
-	# Connect to death signal to clear the character from memory
-	character_died.connect(_on_character_died)
-	
-	#turn off weapon hitbox when game starts
-	if hitbox_collision:
-		hitbox_collision.disabled = true
 	var camera = $Camera2D
 	
 	print("Player name: ", name)
@@ -80,49 +55,5 @@ func _ready() -> void:
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
-
 func _process(delta: float) -> void:
-	if Input.is_action_just_pressed("basic_attack") and can_attack:
-		can_attack = false
-		basic_attack_anim.visible = true
-		basic_attack_anim.play("default")
-		
-		# Turns ON the attack zone at the same time as visual slash
-		if hitbox_collision:
-			hitbox_collision.set_deferred("disabled", false)
-			
-		await get_tree().create_timer(0.3).timeout
-		can_attack = true
-	
-	var direction_x = Input.get_axis("move_left", "move_right")
-	var direction_y = Input.get_axis("move_up", "move_down")
-	
-	if direction_x != 0: updateFaceDirection(direction_x)
-	else: updateFaceDirection(direction_y + 3)
-	
-
-func updateFaceDirection(direction: float):
-	if direction < 0: #left
-		char_face_direction = "left"
-	elif direction > 0 and direction <= 1: #right
-		char_face_direction = "right"
-	elif direction >= 2 and direction <3: #up
-		char_face_direction = "up"
-	elif direction > 3 and direction <=4: #down
-		char_face_direction = "down"
-
-
-func _on_white_slash_animation_finished() -> void:
-	basic_attack_anim.visible = false
-	# Turn OFF the attack zone when the animation frames end
-	if hitbox_collision:
-		hitbox_collision.set_deferred("disabled", true)
-		
-# Receives damage details from any enemy Hitbox when hit
-
-func _on_damage_received(amount: int, dealer: Hitbox) -> void:
-	curr_health -= amount
-
-# Handles player death
-func _on_character_died() -> void:
-	queue_free()
+	pass
