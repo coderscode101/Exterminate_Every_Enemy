@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://bnm6q3ywonmty"]
+
+[ext_resource type="Script" uid="uid://bb26nopiuhulm" path="res://scripts/client.gd" id="1_vrfhb"]
+
+[node name="ClientMenu" type="Node2D" unique_id=2044968264]
+script = ExtResource("1_vrfhb")
+
+[node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=1091609866]
+
+[node name="CreateLobbyButton" type="Button" parent="." unique_id=457026477]
+offset_left = 168.0
+offset_top = 151.0
+offset_right = 279.0
+offset_bottom = 182.0
+text = "Create Lobby
+"
+
+[node name="JoinLobbyButton" type="Button" parent="." unique_id=1890054058]
+offset_left = 605.0
+offset_top = 188.0
+offset_right = 716.0
+offset_bottom = 219.0
+text = "Join Lobby
+"
+
+[node name="JoinToken" type="LineEdit" parent="JoinLobbyButton" unique_id=1107785245]
+layout_mode = 0
+offset_left = 15.0
+offset_top = -29.0
+offset_right = 83.5
+offset_bottom = 2.0

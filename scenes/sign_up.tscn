@@ -1,0 +1,102 @@
+[gd_scene format=3 uid="uid://b6jisnw6d4g2d"]
+
+[ext_resource type="Script" uid="uid://b7ax1pc38oxy6" path="res://scripts/sign_up.gd" id="1_yik2u"]
+
+[node name="SignUp" type="Control" unique_id=888465323]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 129.0
+offset_top = 120.0
+offset_right = 129.0
+offset_bottom = 120.0
+script = ExtResource("1_yik2u")
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1170315376]
+layout_mode = 0
+offset_right = 914.0
+offset_bottom = 351.0
+
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=1755401523]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/PanelContainer" unique_id=1454039866]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer" unique_id=1750971270]
+layout_mode = 2
+theme_override_constants/separation = 13
+
+[node name="Signup Label" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=13805910]
+layout_mode = 2
+text = "Sign Up"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Username Label" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=708205643]
+layout_mode = 2
+text = "Username"
+vertical_alignment = 1
+
+[node name="Username Input" type="LineEdit" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=115617076]
+layout_mode = 2
+
+[node name="Username Message" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1132566728]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "3 to 32 characters, can't be inappropriate "
+
+[node name="Password Label" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1266288860]
+layout_mode = 2
+text = "Password"
+
+[node name="Password Input" type="LineEdit" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1365556249]
+layout_mode = 2
+secret = true
+
+[node name="Valid Password Message" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1750930545]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "8–32 characters, uppercase, lowercase, number and symbol"
+
+[node name="Confirm Password Label" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=267434754]
+layout_mode = 2
+text = "Confirm Password Label"
+
+[node name="Confirm Password Input" type="LineEdit" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=95368810]
+layout_mode = 2
+secret = true
+
+[node name="Password Matches Message" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=647322931]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Password Must Match"
+
+[node name="Sign Up Button" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1915717917]
+unique_name_in_owner = true
+layout_mode = 2
+disabled = true
+text = "Sign Up"
+
+[node name="Sign Up Message" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=249798587]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+
+[node name="LinkButton" type="LinkButton" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1222573872]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "If you have an account, Click Here"
+underline = 2
+
+[node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=805592213]
+
+[connection signal="text_changed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Username Input" to="." method="typing_username"]
+[connection signal="text_changed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Password Input" to="." method="typing_password"]
+[connection signal="text_changed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Confirm Password Input" to="." method="typing_confirmed_password"]
+[connection signal="pressed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Sign Up Button" to="." method="button_pressed"]
+[connection signal="pressed" from="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/LinkButton" to="." method="link_pressed"]

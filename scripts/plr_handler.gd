@@ -50,7 +50,6 @@ var can_attack = true
 @onready var player_hitbox = $Hitbox
 @onready var hitbox_collision = $Hitbox/CollisionShape2D
 
-# Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	# Connect to the hurtbox signal to receive damage from enemies
 	if player_hurtbox:
@@ -62,6 +61,23 @@ func _ready() -> void:
 	#turn off weapon hitbox when game starts
 	if hitbox_collision:
 		hitbox_collision.disabled = true
+	var camera = $Camera2D
+	
+	print("Player name: ", name)
+	print("My peer ID: ", multiplayer.get_unique_id())
+	print("Is server: ", multiplayer.is_server())
+
+	var is_local_player = (
+		not multiplayer.is_server()
+		and int(name) == multiplayer.get_unique_id()
+	)
+
+	camera.enabled = is_local_player
+
+	if is_local_player:
+		camera.make_current()
+		print("Camera activated for player ", name)
+
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 
