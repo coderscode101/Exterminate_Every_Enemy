@@ -31,7 +31,10 @@ func _on_connection_failed():
 
 func create_new_online_lobby():
 	var url = "https://" + SERVER_IP + "/php_files/matchmaker.php?action=create_lobby"
-	http_request.request(url)
+	http_request.set_tls_options(TLSOptions.client_unsafe())
+
+	var err = http_request.request(url)
+	print("HTTP request start result: ", err)
 
 
 func _on_http_response(result, response_code, headers, body):

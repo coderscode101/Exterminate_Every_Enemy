@@ -33,6 +33,19 @@ func spawn_player(peer_id: int) -> void:
 
 	print("Spawned player: ", peer_id)
 
+func _process(_delta: float) -> void:
+	if multiplayer.is_server():
+		return
+
+	if Input.is_action_just_pressed("ui_accept"):
+		print("MY PEER ID: ", multiplayer.get_unique_id())
+
+		for player in $Players.get_children():
+			print(
+				"PLAYER NODE: ", player.name,
+				" MATCHES ME: ",
+				player.name == str(multiplayer.get_unique_id())
+			)
 
 func remove_player(peer_id: int) -> void:
 	if not multiplayer.is_server():

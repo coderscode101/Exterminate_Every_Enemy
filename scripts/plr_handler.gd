@@ -37,6 +37,10 @@ signal character_name_changed
 
 func _ready() -> void:
 	var camera = $Camera2D
+	
+	print("Player name: ", name)
+	print("My peer ID: ", multiplayer.get_unique_id())
+	print("Is server: ", multiplayer.is_server())
 
 	var is_local_player = (
 		not multiplayer.is_server()
@@ -47,6 +51,7 @@ func _ready() -> void:
 
 	if is_local_player:
 		camera.make_current()
+		print("Camera activated for player ", name)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
