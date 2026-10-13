@@ -6,7 +6,6 @@
 [ext_resource type="Texture2D" uid="uid://3cgasibsxcts" path="res://assets/knight-assets.png" id="2_g2els"]
 [ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/HurtBox.gd" id="2_tuyoq"]
 [ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/HitBox.gd" id="4_fjrip"]
-[ext_resource type="Script" uid="uid://cmwkiofl8lp5s" path="res://scripts/health_bar.gd" id="7_fjrip"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_jcqdu"]
 radius = 8.0
@@ -165,7 +164,16 @@ script = ExtResource("1_g2els")
 position = Vector2(2, 0)
 zoom = Vector2(3, 3)
 
-[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1708647269]
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=210051588]
+
+[node name="ProgressBar" type="ProgressBar" parent="CanvasLayer" unique_id=1149243501]
+offset_left = -188.0
+offset_top = -105.0
+offset_right = -120.0
+offset_bottom = -78.0
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="CanvasLayer" unique_id=1708647269]
+root_path = NodePath("../..")
 replication_config = SubResource("SceneReplicationConfig_qhqgy")
 
 [connection signal="movement_speed_changed" from="." to="Movement" method="_on_player_movement_speed_changed"]
