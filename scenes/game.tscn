@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://yicge48108e0"]
 
-[ext_resource type="Script" uid="uid://c1xp340kvb4l3" path="res://scenes/game.gd" id="1_lnu2h"]
+[ext_resource type="Script" uid="uid://c1xp340kvb4l3" path="res://scripts/game.gd" id="1_lnu2h"]
 [ext_resource type="Texture2D" uid="uid://c3tbwlsukxa7e" path="res://assets/forest-tileset.png" id="2_yqjtg"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lnu2h"]
