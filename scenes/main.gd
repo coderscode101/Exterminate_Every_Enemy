@@ -6,4 +6,4 @@ func _ready():
 		get_tree().change_scene_to_file("res://scenes/server.tscn")
 	else:
 		print("Display detected. Loading player main menu...")
-		get_tree().change_scene_to_file("res://scenes/client_menu.tscn")
+		get_tree().change_scene_to_file("res://scenes/login.tscn")

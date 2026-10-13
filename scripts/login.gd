@@ -66,6 +66,7 @@ func on_request_completed(result : int, response_code : int, headers : PackedStr
 			if json["success"]:
 				print("Account created successfully")
 				login_message.text = json['message']
+				get_tree().change_scene_to_file("res://scenes/client_menu.tscn")
 		409:
 			print("Username or password is wrong")
 			login_message.text = json['message']
