@@ -16,6 +16,9 @@ signal face_direction_changed
 	set(value):
 		curr_health = value
 		health_changed.emit()
+		#ability to die when under 0 health
+		if curr_health <= 0 and char_alive:
+			char_alive = false
 
 @export var movement_speed : int = char.movement_speed: 
 	set(value):
@@ -41,19 +44,38 @@ signal face_direction_changed
 		face_direction_changed.emit()
 
 
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	pass # Replace with function body.
-
 var can_attack = true
 @onready var basic_attack_anim = $white_slash
+@onready var player_hurtbox = $Hurtbox
+@onready var player_hitbox = $Hitbox
+@onready var hitbox_collision = $Hitbox/CollisionShape2D
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	# Connect to the hurtbox signal to receive damage from enemies
+	if player_hurtbox:
+		player_hurtbox.damage_received.connect(_on_damage_received)
+	
+	# Connect to death signal to clear the character from memory
+	character_died.connect(_on_character_died)
+	
+	#turn off weapon hitbox when game starts
+	if hitbox_collision:
+		hitbox_collision.disabled = true
+
 # Called every frame. 'delta' is the elapsed time since the previous frame.
+
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("basic_attack") and can_attack:
 		can_attack = false
 		basic_attack_anim.visible = true
 		basic_attack_anim.play("default")
-		await get_tree().create_timer(2).timeout
+		
+		# Turns ON the attack zone at the same time as visual slash
+		if hitbox_collision:
+			hitbox_collision.set_deferred("disabled", false)
+			
+		await get_tree().create_timer(0.3).timeout
 		can_attack = true
 	
 	var direction_x = Input.get_axis("move_left", "move_right")
@@ -76,3 +98,15 @@ func updateFaceDirection(direction: float):
 
 func _on_white_slash_animation_finished() -> void:
 	basic_attack_anim.visible = false
+	# Turn OFF the attack zone when the animation frames end
+	if hitbox_collision:
+		hitbox_collision.set_deferred("disabled", true)
+		
+# Receives damage details from any enemy Hitbox when hit
+
+func _on_damage_received(amount: int, dealer: Hitbox) -> void:
+	curr_health -= amount
+
+# Handles player death
+func _on_character_died() -> void:
+	queue_free()

@@ -4,6 +4,14 @@
 [ext_resource type="Script" uid="uid://dt4rop2omfvnw" path="res://scripts/plr_handler.gd" id="1_qhqgy"]
 [ext_resource type="PackedScene" uid="uid://cvjodcygaa3a0" path="res://assets/attack_animated_sprites/white_slash.tscn" id="2_dqkch"]
 [ext_resource type="Texture2D" uid="uid://3cgasibsxcts" path="res://assets/knight-assets.png" id="2_g2els"]
+[ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/HurtBox.gd" id="2_tuyoq"]
+[ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/HitBox.gd" id="4_fjrip"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_jcqdu"]
+radius = 8.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kjit8"]
+size = Vector2(14, 27)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qhqgy"]
 atlas = ExtResource("2_g2els")
@@ -112,6 +120,22 @@ radius = 6.0827627
 
 [node name="Player" type="CharacterBody2D" unique_id=435094689]
 script = ExtResource("1_qhqgy")
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=818927547]
+script = ExtResource("4_fjrip")
+metadata/_custom_type_script = "uid://bebscrit4x05l"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=600869079]
+position = Vector2(17, 0)
+shape = SubResource("CircleShape2D_jcqdu")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=50026418]
+script = ExtResource("2_tuyoq")
+metadata/_custom_type_script = "uid://cuoexhomjrin0"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=626864322]
+position = Vector2(1, 0.5)
+shape = SubResource("RectangleShape2D_kjit8")
 
 [node name="white_slash" parent="." unique_id=1846212999 instance=ExtResource("2_dqkch")]
 visible = false

@@ -15,6 +15,9 @@ signal character_name_changed
 	set(value):
 		curr_health = value
 		health_changed.emit()
+		#ability to die under 0 health
+		if curr_health <= 0 and char_alive:
+			char_alive = false
 
 @export var movement_speed : int = char.movement_speed: 
 	set(value):
@@ -29,10 +32,31 @@ signal character_name_changed
 		else:
 			character_died.emit()
 
+@onready var enemy_hurtbox = $Hurtbox
+@onready var enemy_hitbox = $Hitbox
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	pass # Replace with function body.
+	# Listens for PlayerHitbox overlaps hitting this enemy
+	if enemy_hurtbox:
+		enemy_hurtbox.damage_received.connect(_on_damage_received)
+		
+	# Connects your character_died signal to cleanly delete the enemy node
+	character_died.connect(_on_character_died)
+	
+	# Ensure the enemy's attack hitbox is always awake so it can hurt the player on contact
+	if enemy_hitbox and enemy_hitbox.has_node("CollisionShape2D"):
+		enemy_hitbox.get_node("CollisionShape2D").disabled = false
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	pass
+
+# Receives and processes damage details whenever the player's slash collides with this enemy
+func _on_damage_received(amount: int, dealer: Hitbox) -> void:
+	curr_health -= amount
+
+
+# remove from game when dead
+func _on_character_died() -> void:
+	queue_free()
