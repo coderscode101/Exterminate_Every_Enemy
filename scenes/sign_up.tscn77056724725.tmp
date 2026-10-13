@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://301ue5cd358e"]
+
+[ext_resource type="Script" uid="uid://b7ax1pc38oxy6" path="res://scripts/sign_up.gd" id="1_yik2u"]
+
+[node name="SignUp" type="Control" unique_id=888465323]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_yik2u")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1750971270]
+layout_mode = 0
+offset_left = 215.0
+offset_top = 44.0
+offset_right = 926.0
+offset_bottom = 505.0
+
+[node name="Signup Label" type="Label" parent="VBoxContainer" unique_id=13805910]
+layout_mode = 2
+text = "Sign UP"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Username Label" type="Label" parent="VBoxContainer" unique_id=708205643]
+layout_mode = 2
+text = "Username"
+vertical_alignment = 1
+
+[node name="Username Input" type="LineEdit" parent="VBoxContainer" unique_id=115617076]
+layout_mode = 2
+
+[node name="Password Label" type="Label" parent="VBoxContainer" unique_id=1266288860]
+layout_mode = 2
+text = "Password"
+
+[node name="Password Input" type="LineEdit" parent="VBoxContainer" unique_id=1365556249]
+layout_mode = 2
+
+[node name="Valid Password Message" type="Label" parent="VBoxContainer" unique_id=1750930545]
+layout_mode = 2
+text = "Passwords must contain: 8 to 32 characters. One number (0-9). One lower case letter (a-z). One upper case letter (A-Z). 
+One special character"
+
+[node name="Confirm Password Label" type="Label" parent="VBoxContainer" unique_id=267434754]
+layout_mode = 2
+text = "Confirm Password Label"
+
+[node name="Confirm Password Input" type="LineEdit" parent="VBoxContainer" unique_id=95368810]
+layout_mode = 2
+
+[node name="Password Matches Message" type="Label" parent="VBoxContainer" unique_id=647322931]
+visible = false
+layout_mode = 2
+text = "Password Must Match"
+
+[node name="Sign Up Button" type="Button" parent="VBoxContainer" unique_id=1915717917]
+layout_mode = 2
+disabled = true
+text = "Sign Up"
+
+[node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=805592213]
+
+[connection signal="editing_toggled" from="VBoxContainer/Username Input" to="." method="typing_username"]
+[connection signal="editing_toggled" from="VBoxContainer/Password Input" to="." method="typing_password"]
+[connection signal="mouse_entered" from="VBoxContainer/Password Input" to="." method="mouse_entered"]
+[connection signal="editing_toggled" from="VBoxContainer/Confirm Password Input" to="." method="typing_confirm_password"]
+[connection signal="pressed" from="VBoxContainer/Sign Up Button" to="." method="button_pressed"]
