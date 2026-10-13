@@ -1,6 +1,6 @@
 extends ProgressBar
 
-@onready var char = get_node("../../Player")
+@onready var char = owner
 
 func _ready() -> void:
 	max_value = char.max_health

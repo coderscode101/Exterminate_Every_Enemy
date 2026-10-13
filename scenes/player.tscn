@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://3cgasibsxcts" path="res://assets/knight-assets.png" id="2_g2els"]
 [ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/HurtBox.gd" id="2_tuyoq"]
 [ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/HitBox.gd" id="4_fjrip"]
+[ext_resource type="Script" uid="uid://cmwkiofl8lp5s" path="res://scripts/health_bar.gd" id="7_fjrip"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_jcqdu"]
 radius = 8.0
@@ -118,6 +119,12 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_rcbeq"]
 radius = 6.0827627
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_smehm"]
+bg_color = Color(0.2, 0.2, 0.2, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ur7pv"]
+bg_color = Color(0.19607843, 0.8039216, 0.19607843, 1)
+
 [node name="Player" type="CharacterBody2D" unique_id=435094689]
 script = ExtResource("1_qhqgy")
 
@@ -154,6 +161,24 @@ shape = SubResource("CircleShape2D_rcbeq")
 
 [node name="Movement" type="Node" parent="." unique_id=1526513650]
 script = ExtResource("1_g2els")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=880357540]
+
+[node name="PrograssBar" type="ProgressBar" parent="CanvasLayer" unique_id=1820595353]
+offset_left = 50.0
+offset_top = 20.0
+offset_right = 300.0
+offset_bottom = 50.0
+theme_override_styles/background = SubResource("StyleBoxFlat_smehm")
+theme_override_styles/fill = SubResource("StyleBoxFlat_ur7pv")
+script = ExtResource("7_fjrip")
+
+[node name="HPLabel" type="Label" parent="CanvasLayer" unique_id=833146712]
+offset_left = 15.0
+offset_top = 20.0
+offset_right = 60.0
+offset_bottom = 54.0
+text = "HP"
 
 [connection signal="movement_speed_changed" from="." to="Movement" method="_on_player_movement_speed_changed"]
 [connection signal="animation_finished" from="white_slash" to="." method="_on_white_slash_animation_finished"]
