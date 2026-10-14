@@ -69,6 +69,7 @@ if ($action === 'find_lobby') {
         } else {
             echo json_encode([
                 "status" => "found",
+                "ip" => "54.227.17.49",
                 "port" => $port
             ]);
         }
