@@ -49,6 +49,7 @@ signal face_direction_changed
 @onready var hitbox_collision = $Hitbox/CollisionShape2D
 
 func _ready() -> void:
+	player_hurtbox.damage_received.connect(_on_damage_received)
 	var camera = $Camera2D
 	
 	print("Player name: ", name)
