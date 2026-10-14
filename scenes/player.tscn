@@ -129,6 +129,9 @@ bg_color = Color(0.06975145, 0.44557595, 0.12876979, 1)
 properties/0/path = NodePath(".:position")
 properties/0/spawn = true
 properties/0/replication_mode = 1
+properties/1/path = NodePath(".:animation_direction")
+properties/1/spawn = true
+properties/1/replication_mode = 1
 
 [node name="Player" type="CharacterBody2D" unique_id=435094689]
 position = Vector2(-31, -1)

@@ -42,6 +42,8 @@ signal face_direction_changed
 	set(value):
 		char_face_direction = value
 		face_direction_changed.emit()
+		
+@export var animation_direction: Vector2 = Vector2.ZERO
 
 @onready var basic_attack_anim = $white_slash
 @onready var player_hurtbox = $Hurtbox
