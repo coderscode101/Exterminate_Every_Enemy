@@ -53,6 +53,31 @@ if ($action === 'create_lobby') {
     ]);
 }
 
+if ($action === 'find_lobby') {
+    $port = $_GET['port'] ?? '';
+    if (!empty($port)) {
+        $stmt = $pdo->prepare("SELECT * FROM lobby WHERE port = :port");
+        $stmt->bindParam(":port", $port, PDO::PARAM_INT);
+        $stmt->execute();
+        $lobby_info = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (empty($lobby_info)) {
+            echo json_encode(["status" => "not found"]);
+        } else if ($lobby_info['status'] != 'active') {
+            echo json_encode(["status" => "running"]);
+        } else if ($lobby_info['player_count'] == $lobby_info['max_players']) {
+            echo json_encode(["status" => "full"]);    
+        } else {
+            echo json_encode([
+                "status" => "found",
+                "port" => $port
+            ]);
+        }
+    } else {
+        echo json_encode([
+            "status" => "no code given"
+        ]);
+    }
+}
 if ($action === 'close_lobby') {
     $token = $_GET['token'] ?? '';
     if (!empty($token)) {
