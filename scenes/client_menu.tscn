@@ -8,24 +8,24 @@ script = ExtResource("1_vrfhb")
 [node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=1091609866]
 
 [node name="CreateLobbyButton" type="Button" parent="." unique_id=457026477]
-offset_left = 168.0
-offset_top = 151.0
-offset_right = 279.0
-offset_bottom = 182.0
+offset_left = 367.0
+offset_top = 286.0
+offset_right = 556.0
+offset_bottom = 390.0
 text = "Create Lobby
 "
 
 [node name="JoinLobbyButton" type="Button" parent="." unique_id=1890054058]
-offset_left = 605.0
-offset_top = 188.0
-offset_right = 716.0
-offset_bottom = 219.0
+offset_left = 613.0
+offset_top = 287.0
+offset_right = 800.0
+offset_bottom = 389.0
 text = "Join Lobby
 "
 
 [node name="JoinToken" type="LineEdit" parent="JoinLobbyButton" unique_id=1107785245]
 layout_mode = 0
-offset_left = 15.0
-offset_top = -29.0
-offset_right = 83.5
-offset_bottom = 2.0
+offset_left = 19.0
+offset_top = -38.0
+offset_right = 171.0
+offset_bottom = -7.0
