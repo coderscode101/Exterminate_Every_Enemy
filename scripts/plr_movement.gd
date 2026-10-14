@@ -22,17 +22,21 @@ func _physics_process(_delta: float) -> void:
 
 		char.velocity = server_input * plrSpeed
 		char.move_and_slide()
+
+		char.animation_direction = server_input
 		updateAnimations(server_input)
 
-	elif int(char.name) == multiplayer.get_unique_id():
-		var direction = Input.get_vector(
-			"move_left",
-			"move_right",
-			"move_up",
-            "move_down"
-		)
+	else:
+		updateAnimations(char.animation_direction)
 
-		submit_input.rpc_id(1, direction)
+		if int(char.name) == multiplayer.get_unique_id():
+			var direction = Input.get_vector(
+				"move_left",
+				"move_right",
+				"move_up",
+				"move_down"
+			)
+			submit_input.rpc_id(1, direction)
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")
