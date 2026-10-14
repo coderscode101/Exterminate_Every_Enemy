@@ -9,5 +9,6 @@ func _ready() -> void:
 
 func _on_area_entered(area: Area2D) -> void:
 	if area is Hitbox:
+		print("Hitting")
 		var final_damage: int = area.get_damage()
 		damage_received.emit(final_damage, area)

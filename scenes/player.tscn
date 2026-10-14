@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://3cgasibsxcts" path="res://assets/knight-assets.png" id="2_g2els"]
 [ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/HurtBox.gd" id="2_tuyoq"]
 [ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/HitBox.gd" id="4_fjrip"]
+[ext_resource type="Script" uid="uid://cmwkiofl8lp5s" path="res://scripts/health_bar.gd" id="7_fjrip"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_jcqdu"]
 radius = 8.0
@@ -183,6 +184,7 @@ offset_left = 53.0
 offset_top = 6.0
 offset_right = 121.0
 offset_bottom = 33.0
+script = ExtResource("7_fjrip")
 metadata/_edit_use_anchors_ = true
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="CanvasLayer" unique_id=1708647269]
