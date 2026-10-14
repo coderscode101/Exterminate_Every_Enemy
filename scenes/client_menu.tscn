@@ -29,3 +29,9 @@ offset_left = 19.0
 offset_top = -38.0
 offset_right = 171.0
 offset_bottom = -7.0
+
+[node name="ErrorLabel" type="Label" parent="." unique_id=583579318]
+offset_left = 369.0
+offset_top = 402.0
+offset_right = 521.0
+offset_bottom = 432.0

@@ -1,6 +1,7 @@
 extends Node
 
 @onready var http_request = $HTTPRequest
+@onready var error_label = $ErrorLabel
 
 const SERVER_IP = "54.227.17.49"
 
@@ -33,6 +34,7 @@ func _on_http_response(result, response_code, headers, body):
 
 	if response.has("error"):
 		print("Lobby error: ", response["error"])
+		error_label.text= "Lobby error: " + response["error"]
 		return
 
 	if response.get("status") == "created":
@@ -42,19 +44,27 @@ func _on_http_response(result, response_code, headers, body):
 	elif response.get("status") == "found":
 		print("Lobby found. Connecting...")
 		join_websocket_lobby(response["ip"], int(response["port"]))
+		
+	elif response.get("status") == "not found":
+		print("Lobby not found.")
+		error_label.text= "Lobby not found."
+		
+	elif response.get("status") == "running":
+		print("Lobby already in progress. Cannot connect")
+		error_label.text= "Lobby already in progress. Cannot connect."
+
+	elif response.get("status") == "full":
+		print("Lobby full. Cannot connect.")
+		error_label.text= "Lobby full. Cannot connect."
 
 func join_lobby_by_port(port_text: String):
-	if not port_text.is_valid_int():
-		print("Invalid port number.")
-		return
-
 	var port = int(port_text)
+	
+	var url = "https://" + SERVER_IP + "/php_files/matchmaker.php?action=find_lobby&port=" + port_text
+	http_request.set_tls_options(TLSOptions.client_unsafe())
 
-	if port < 8080 or port > 8100:
-		print("Port must be between 8080 and 8100.")
-		return
-
-	join_websocket_lobby(SERVER_IP, port)
+	var err = http_request.request(url)
+	print("Server Response: ", err)
 
 func join_websocket_lobby(ip: String, port: int):
 	GameNetwork.connect_to_lobby(ip, port)
