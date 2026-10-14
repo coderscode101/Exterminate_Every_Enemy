@@ -47,6 +47,7 @@ signal face_direction_changed
 @onready var player_hurtbox = $Hurtbox
 @onready var player_hitbox = $Hitbox
 @onready var hitbox_collision = $Hitbox/CollisionShape2D
+@onready var health_ui : CanvasLayer = $CanvasLayer
 
 func _ready() -> void:
 	player_hurtbox.damage_received.connect(_on_damage_received)
@@ -60,6 +61,8 @@ func _ready() -> void:
 		not multiplayer.is_server()
 		and int(name) == multiplayer.get_unique_id()
 	)
+	
+	health_ui.visible = is_local_player
 
 	camera.enabled = is_local_player
 

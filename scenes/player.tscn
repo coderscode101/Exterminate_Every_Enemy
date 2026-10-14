@@ -119,6 +119,12 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_rcbeq"]
 radius = 6.0827627
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l7sj2"]
+bg_color = Color(0.070220344, 0.30176237, 0.10890301, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vrfhb"]
+bg_color = Color(0.06975145, 0.44557595, 0.12876979, 1)
+
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_qhqgy"]
 properties/0/path = NodePath(".:position")
 properties/0/spawn = true
@@ -184,6 +190,8 @@ offset_left = 53.0
 offset_top = 6.0
 offset_right = 121.0
 offset_bottom = 33.0
+theme_override_styles/background = SubResource("StyleBoxFlat_l7sj2")
+theme_override_styles/fill = SubResource("StyleBoxFlat_vrfhb")
 script = ExtResource("7_fjrip")
 metadata/_edit_use_anchors_ = true
 
