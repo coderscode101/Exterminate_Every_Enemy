@@ -1,7 +1,7 @@
 extends CharacterBody2D
 
 var char = PlayerCharacter.new() #Do with this what you will
-
+var can_attack = true
 #custom character signals, add or remove as needed
 signal health_changed
 signal movement_speed_changed
@@ -43,8 +43,6 @@ signal face_direction_changed
 		char_face_direction = value
 		face_direction_changed.emit()
 
-
-var can_attack = true
 @onready var basic_attack_anim = $white_slash
 @onready var player_hurtbox = $Hurtbox
 @onready var player_hitbox = $Hitbox

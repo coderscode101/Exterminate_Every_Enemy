@@ -124,6 +124,7 @@ properties/0/spawn = true
 properties/0/replication_mode = 1
 
 [node name="Player" type="CharacterBody2D" unique_id=435094689]
+position = Vector2(-31, -1)
 script = ExtResource("1_qhqgy")
 
 [node name="Hitbox" type="Area2D" parent="." unique_id=818927547]
@@ -166,11 +167,23 @@ zoom = Vector2(3, 3)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=210051588]
 
+[node name="Label" type="Label" parent="CanvasLayer" unique_id=1415342461]
+offset_left = 17.0
+offset_top = 9.0
+offset_right = 57.0
+offset_bottom = 39.0
+theme_override_font_sizes/font_size = 21
+text = "HP"
+
 [node name="ProgressBar" type="ProgressBar" parent="CanvasLayer" unique_id=1149243501]
-offset_left = -188.0
-offset_top = -105.0
-offset_right = -120.0
-offset_bottom = -78.0
+anchors_preset = -1
+anchor_right = 0.11805555
+anchor_bottom = 0.013888889
+offset_left = 53.0
+offset_top = 6.0
+offset_right = 121.0
+offset_bottom = 33.0
+metadata/_edit_use_anchors_ = true
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="CanvasLayer" unique_id=1708647269]
 root_path = NodePath("../..")
