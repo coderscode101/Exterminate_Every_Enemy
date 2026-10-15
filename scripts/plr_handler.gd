@@ -1,5 +1,5 @@
 extends CharacterBody2D
-
+var last_input_time: int = 0
 var char = PlayerCharacter.new() #Do with this what you will
 var can_attack = true
 #custom character signals, add or remove as needed
@@ -76,24 +76,23 @@ func _ready() -> void:
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 
 func _process(delta: float) -> void:
+	if not int(name) == multiplayer.get_unique_id():
+			return
+	
 	if Input.is_action_just_pressed("basic_attack") and can_attack:
-		can_attack = false
-		basic_attack_anim.visible = true
-		basic_attack_anim.play("default")
-		
-		# Turns ON the attack zone at the same time as visual slash
-		if hitbox_collision:
-			hitbox_collision.set_deferred("disabled", false)
-			
-		await get_tree().create_timer(0.3).timeout
-		can_attack = true
+		if multiplayer.is_server():
+			print("attempting server basic attack")
+			basic_atk.rpc()
+		else:
+			print("attempting to request basic attack")
+			submit_atk.rpc_id(1)
 	
 	var direction_x = Input.get_axis("move_left", "move_right")
 	var direction_y = Input.get_axis("move_up", "move_down")
 	
 	if direction_x != 0: updateFaceDirection(direction_x)
 	else: updateFaceDirection(direction_y + 3)
-	
+
 
 func updateFaceDirection(direction: float):
 	if direction < 0: #left
@@ -108,10 +107,16 @@ func updateFaceDirection(direction: float):
 
 func _on_white_slash_animation_finished() -> void:
 	basic_attack_anim.visible = false
+	
+	#reset static basic attack visual and hitbox position
+	hitbox_collision.position = Vector2(15, 0)
+	basic_attack_anim.position = Vector2(15, 0)
+	
 	# Turn OFF the attack zone when the animation frames end
 	if hitbox_collision:
 		hitbox_collision.set_deferred("disabled", true)
-		
+		hitbox_collision.position = Vector2(0,0)
+	
 # Receives damage details from any enemy Hitbox when hit
 
 func _on_damage_received(amount: int, dealer: Hitbox) -> void:
@@ -120,3 +125,47 @@ func _on_damage_received(amount: int, dealer: Hitbox) -> void:
 # Handles player death
 func _on_character_died() -> void:
 	queue_free()
+
+@rpc("any_peer", "call_remote", "reliable")
+func submit_atk() -> void:
+	print("reached submit atk")
+	if not multiplayer.is_server():
+		return
+
+	var sender = multiplayer.get_remote_sender_id()
+
+	if sender != int(name):
+		return
+	
+	basic_atk.rpc()
+
+@rpc("authority", "call_local", "reliable")
+func basic_atk() -> void:
+	print("Reached basic atk")
+	if not can_attack:
+		return
+	
+	can_attack = false
+	basic_attack_anim.visible = true
+	basic_attack_anim.play("default")
+	
+	#Attack position based on face direction
+	if char_face_direction == "up":
+		hitbox_collision.position = Vector2(0, -15)
+		basic_attack_anim.position = Vector2(0, -15)
+	elif char_face_direction == "down":
+		hitbox_collision.position = Vector2(0, 15)
+		basic_attack_anim.position = Vector2(0, 15)
+	elif char_face_direction == "left":
+		hitbox_collision.position = Vector2(-15, 0)
+		basic_attack_anim.position = Vector2(-15, 0)
+	else:
+		hitbox_collision.position = Vector2(15, 0)
+		basic_attack_anim.position = Vector2(15, 0)
+		
+	# Turns ON the attack zone at the same time as visual slash
+	if hitbox_collision:
+		hitbox_collision.set_deferred("disabled", false)
+	
+	await get_tree().create_timer(1).timeout
+	can_attack = true

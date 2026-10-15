@@ -134,6 +134,7 @@ properties/1/spawn = true
 properties/1/replication_mode = 1
 
 [node name="Player" type="CharacterBody2D" unique_id=435094689]
+y_sort_enabled = true
 position = Vector2(-31, -1)
 script = ExtResource("1_qhqgy")
 
@@ -155,7 +156,7 @@ shape = SubResource("RectangleShape2D_kjit8")
 
 [node name="white_slash" parent="." unique_id=1846212999 instance=ExtResource("2_dqkch")]
 visible = false
-z_index = 2
+z_index = 1
 position = Vector2(8, 1)
 scale = Vector2(0.048927013, 0.073803775)
 
