@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://bnm6q3ywonmty"]
 
 [ext_resource type="Script" uid="uid://bb26nopiuhulm" path="res://scripts/client.gd" id="1_vrfhb"]
-[ext_resource type="AudioStream" uid="uid://c1yfl7vxhh6ud" path="res://assets/music/Lobby Music.mp3" id="2_l7sj2"]
 
 [node name="ClientMenu" type="Node2D" unique_id=2044968264]
 script = ExtResource("1_vrfhb")
@@ -36,7 +35,3 @@ offset_left = 369.0
 offset_top = 402.0
 offset_right = 521.0
 offset_bottom = 432.0
-
-[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1823307398]
-stream = ExtResource("2_l7sj2")
-autoplay = true
