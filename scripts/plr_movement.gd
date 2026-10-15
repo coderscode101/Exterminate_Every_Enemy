@@ -57,13 +57,17 @@ func updateAnimations(direction: Vector2) -> void:
 	if direction.x < 0:
 		charAnims.play("side_walk")
 		charAnims.flip_h = true
+		char.char_face_direction = "left"
 	elif direction.x > 0:
 		charAnims.play("side_walk")
 		charAnims.flip_h = false
+		char.char_face_direction = "right"
 	elif direction.y < 0:
 		charAnims.play("back_walk")
+		char.char_face_direction = "up"
 	elif direction.y > 0:
 		charAnims.play("front_walk")
+		char.char_face_direction = "down"
 	else:
 		charAnims.pause()
 

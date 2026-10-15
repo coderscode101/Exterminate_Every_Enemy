@@ -81,17 +81,11 @@ func _process(delta: float) -> void:
 	
 	if Input.is_action_just_pressed("basic_attack") and can_attack:
 		if multiplayer.is_server():
-			print("attempting server basic attack")
 			basic_atk.rpc()
 		else:
-			print("attempting to request basic attack")
 			submit_atk.rpc_id(1)
 	
-	var direction_x = Input.get_axis("move_left", "move_right")
-	var direction_y = Input.get_axis("move_up", "move_down")
-	
-	if direction_x != 0: updateFaceDirection(direction_x)
-	else: updateFaceDirection(direction_y + 3)
+
 
 
 func updateFaceDirection(direction: float):
@@ -128,7 +122,7 @@ func _on_character_died() -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func submit_atk() -> void:
-	print("reached submit atk")
+	#print("reached submit atk")
 	if not multiplayer.is_server():
 		return
 
@@ -141,7 +135,6 @@ func submit_atk() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func basic_atk() -> void:
-	print("Reached basic atk")
 	if not can_attack:
 		return
 	
