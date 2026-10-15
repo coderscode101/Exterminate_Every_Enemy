@@ -109,8 +109,8 @@ func _on_white_slash_animation_finished() -> void:
 	basic_attack_anim.visible = false
 	
 	#reset static basic attack visual and hitbox position
-	hitbox_collision.position = Vector2(15, 0)
-	basic_attack_anim.position = Vector2(15, 0)
+	hitbox_collision.position = Vector2.ZERO
+	basic_attack_anim.position = Vector2.ZERO
 	
 	# Turn OFF the attack zone when the animation frames end
 	if hitbox_collision:
@@ -146,8 +146,6 @@ func basic_atk() -> void:
 		return
 	
 	can_attack = false
-	basic_attack_anim.visible = true
-	basic_attack_anim.play("default")
 	
 	#Attack position based on face direction
 	if char_face_direction == "up":
@@ -162,7 +160,10 @@ func basic_atk() -> void:
 	else:
 		hitbox_collision.position = Vector2(15, 0)
 		basic_attack_anim.position = Vector2(15, 0)
-		
+	
+	basic_attack_anim.visible = true
+	basic_attack_anim.play("default")
+	
 	# Turns ON the attack zone at the same time as visual slash
 	if hitbox_collision:
 		hitbox_collision.set_deferred("disabled", false)
