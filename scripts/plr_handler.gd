@@ -106,6 +106,7 @@ func _on_white_slash_animation_finished() -> void:
 	hitbox_collision.position = Vector2.ZERO
 	basic_attack_anim.position = Vector2.ZERO
 	
+	
 	# Turn OFF the attack zone when the animation frames end
 	if hitbox_collision:
 		hitbox_collision.set_deferred("disabled", true)
@@ -143,16 +144,20 @@ func basic_atk() -> void:
 	#Attack position based on face direction
 	if char_face_direction == "up":
 		hitbox_collision.position = Vector2(0, -15)
-		basic_attack_anim.position = Vector2(0, -15)
+		basic_attack_anim.position = Vector2(0, -20)
+		basic_attack_anim.rotation_degrees = 270
 	elif char_face_direction == "down":
 		hitbox_collision.position = Vector2(0, 15)
-		basic_attack_anim.position = Vector2(0, 15)
+		basic_attack_anim.position = Vector2(0, 20)
+		basic_attack_anim.rotation_degrees = 90
 	elif char_face_direction == "left":
 		hitbox_collision.position = Vector2(-15, 0)
 		basic_attack_anim.position = Vector2(-15, 0)
+		basic_attack_anim.rotation_degrees = 180
 	else:
 		hitbox_collision.position = Vector2(15, 0)
 		basic_attack_anim.position = Vector2(15, 0)
+		basic_attack_anim.rotation_degrees = 0
 	
 	basic_attack_anim.visible = true
 	basic_attack_anim.play("default")
