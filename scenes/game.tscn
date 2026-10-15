@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://c1xp340kvb4l3" path="res://scripts/game.gd" id="1_lnu2h"]
 [ext_resource type="Texture2D" uid="uid://c3tbwlsukxa7e" path="res://assets/forest-tileset.png" id="2_yqjtg"]
 [ext_resource type="PackedScene" uid="uid://di7eounxkg0uh" path="res://scenes/shell_enemy.tscn" id="3_lnu2h"]
+[ext_resource type="AudioStream" uid="uid://c1yfl7vxhh6ud" path="res://assets/music/Lobby Music.mp3" id="4_lbhrr"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lnu2h"]
 texture = ExtResource("2_yqjtg")
@@ -39,3 +40,7 @@ spawn_path = NodePath("../Players")
 
 [node name="ShellEnemy" parent="." unique_id=982090294 instance=ExtResource("3_lnu2h")]
 position = Vector2(47, -91)
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=306159134]
+stream = ExtResource("4_lbhrr")
+autoplay = true
