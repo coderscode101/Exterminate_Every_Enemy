@@ -12,7 +12,7 @@ if ($action === 'create_lobby') {
     $max_port = 8100;
     $allocated_port = null;
 
-    $stmt = $pdo->prepare("SELECT port FROM lobby WHERE status = 'active'");
+    $stmt = $pdo->prepare("SELECT port FROM lobby WHERE status <> 'closed'");
     $stmt->execute();
     $used_ports = $stmt->fetchAll(PDO::FETCH_COLUMN);
     while ($port <= $max_port) {
@@ -56,13 +56,13 @@ if ($action === 'create_lobby') {
 if ($action === 'find_lobby') {
     $port = $_GET['port'] ?? '';
     if (!empty($port)) {
-        $stmt = $pdo->prepare("SELECT * FROM lobby WHERE port = :port");
+        $stmt = $pdo->prepare("SELECT * FROM lobby WHERE port = :port AND status <> 'closed'");
         $stmt->bindParam(":port", $port, PDO::PARAM_INT);
         $stmt->execute();
         $lobby_info = $stmt->fetch(PDO::FETCH_ASSOC);
         if (empty($lobby_info)) {
             echo json_encode(["status" => "not found"]);
-        } else if ($lobby_info['status'] != 'active') {
+        } else if ($lobby_info['status'] == 'running') {
             echo json_encode(["status" => "running"]);
         } else if ($lobby_info['player_count'] == $lobby_info['max_players']) {
             echo json_encode(["status" => "full"]);    
@@ -82,10 +82,10 @@ if ($action === 'find_lobby') {
 if ($action === 'close_lobby') {
     $token = $_GET['token'] ?? '';
     if (!empty($token)) {
-        $stmt = $pdo->prepare("DELETE FROM lobby WHERE lobby_token = :token");
+        $stmt = $pdo->prepare("UPDATE lobby SET status = 'closed' WHERE lobby_token = :token");
         $stmt->bindParam(":token", $token, PDO::PARAM_STR);
         $stmt->execute();
-        echo json_encode(["status" => "deleted"]);
+        echo json_encode(["status" => "closed"]);
     }
 }
 ?>
