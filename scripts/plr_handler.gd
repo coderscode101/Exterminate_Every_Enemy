@@ -50,6 +50,7 @@ signal face_direction_changed
 @onready var player_hitbox = $Hitbox
 @onready var hitbox_collision = $Hitbox/CollisionShape2D
 @onready var health_ui : CanvasLayer = $CanvasLayer
+@onready var lobby_id_label: Label = $CanvasLayer/LobbyId
 
 func _ready() -> void:
 	player_hurtbox.damage_received.connect(_on_damage_received)
@@ -70,6 +71,7 @@ func _ready() -> void:
 
 	if is_local_player:
 		camera.make_current()
+		lobby_id_label.text = "Lobby ID: " + GameNetwork.lobby_id
 		print("Camera activated for player ", name)
 
 

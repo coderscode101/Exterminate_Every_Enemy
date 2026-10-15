@@ -7,6 +7,7 @@ var server_ip: String = "54.227.17.49"
 var active_players: Dictionary = {}
 var shutting_down := false
 var joining_lobby := false
+var lobby_id: String = ""
 
 
 func _ready() -> void:
@@ -19,6 +20,7 @@ func connect_to_lobby(ip: String, port: int) -> void:
 	if joining_lobby:
 		return
 	joining_lobby = true
+	lobby_id = str(port)
 
 	var scene_error = get_tree().change_scene_to_file("res://scenes/game.tscn")
 	if scene_error != OK:

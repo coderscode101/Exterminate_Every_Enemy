@@ -178,6 +178,13 @@ zoom = Vector2(3, 3)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=210051588]
 
+[node name="LobbyId" type="Label" parent="CanvasLayer" unique_id=1900676600]
+offset_left = 954.0
+offset_top = -1.0
+offset_right = 1153.0
+offset_bottom = 69.0
+theme_override_font_sizes/font_size = 24
+
 [node name="Label" type="Label" parent="CanvasLayer" unique_id=1415342461]
 offset_left = 17.0
 offset_top = 9.0
