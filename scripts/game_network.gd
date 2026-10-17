@@ -8,6 +8,7 @@ var active_players: Dictionary = {}
 var shutting_down := false
 var joining_lobby := false
 var lobby_id: String = ""
+var username : String = ""
 
 
 func _ready() -> void:
@@ -92,6 +93,29 @@ func player_game_ready() -> void:
 	if game.spawn_player(peer_id):
 		active_players[peer_id] = true
 
+@rpc("any_peer","call_remote","reliable")
+func submit_username(username : String) -> void:
+	print("Trying to change username")
+	if not multiplayer.is_server():
+		return
+	
+	var peer_id = multiplayer.get_remote_sender_id()
+	
+	if peer_id <= 1 or not multiplayer.get_peers().has(peer_id):
+		return
+	
+	var game = get_tree().current_scene
+	
+	if game == null:
+		return
+	
+	var player = game.get_node_or_null("Players/" + str(peer_id))
+	
+	if player == null:
+		print("Player not found ", peer_id)
+		return
+	
+	player.username = username
 
 func _on_peer_disconnected(peer_id: int) -> void:
 	if not multiplayer.is_server():

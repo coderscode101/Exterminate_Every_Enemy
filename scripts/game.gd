@@ -36,8 +36,10 @@ func request_spawn_until_present() -> void:
 			return
 
 		var local_id = multiplayer.get_unique_id()
+		
 		if local_id > 1 and players.has_node(str(local_id)):
 			print("Local player successfully spawned: ", local_id)
+			GameNetwork.submit_username.rpc_id(1,GameNetwork.username)
 			spawn_request_running = false
 			return
 

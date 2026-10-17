@@ -43,6 +43,13 @@ signal face_direction_changed
 		char_face_direction = value
 		face_direction_changed.emit()
 		
+@export var username: String = "":
+	set(value):
+		username = value
+
+		if is_node_ready():
+			username_label.text = username
+		
 @export var animation_direction: Vector2 = Vector2.ZERO
 
 @onready var basic_attack_anim = $white_slash
@@ -51,9 +58,11 @@ signal face_direction_changed
 @onready var hitbox_collision = $Hitbox/CollisionShape2D
 @onready var health_ui : CanvasLayer = $CanvasLayer
 @onready var lobby_id_label: Label = $CanvasLayer/LobbyId
+@onready var username_label : Label = $Username
 
 func _ready() -> void:
 	player_hurtbox.damage_received.connect(_on_damage_received)
+	username_label.text = username
 	var camera = $Camera2D
 	
 	print("Player name: ", name)
