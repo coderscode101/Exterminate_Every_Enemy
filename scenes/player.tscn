@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://ckudr8chj1kgo"]
 
-[ext_resource type="Script" uid="uid://bwh4r6d7kyy1e" path="res://scripts/plr_movement.gd" id="1_g2els"]
-[ext_resource type="Script" uid="uid://dt4rop2omfvnw" path="res://scripts/plr_handler.gd" id="1_qhqgy"]
+[ext_resource type="Script" uid="uid://bwh4r6d7kyy1e" path="res://scripts/entity_info/player_info/plr_movement.gd" id="1_g2els"]
+[ext_resource type="Script" uid="uid://dt4rop2omfvnw" path="res://scripts/entity_info/player_info/plr_handler.gd" id="1_qhqgy"]
 [ext_resource type="PackedScene" uid="uid://cvjodcygaa3a0" path="res://assets/attack_animated_sprites/white_slash.tscn" id="2_dqkch"]
 [ext_resource type="Texture2D" uid="uid://3cgasibsxcts" path="res://assets/knight-assets.png" id="2_g2els"]
-[ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/HurtBox.gd" id="2_tuyoq"]
-[ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/HitBox.gd" id="4_fjrip"]
-[ext_resource type="Script" uid="uid://cmwkiofl8lp5s" path="res://scripts/health_bar.gd" id="7_fjrip"]
+[ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/entity_info/HurtBox.gd" id="2_tuyoq"]
+[ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/entity_info/HitBox.gd" id="4_fjrip"]
+[ext_resource type="Script" uid="uid://cmwkiofl8lp5s" path="res://scripts/entity_info/health_bar.gd" id="7_fjrip"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l7sj2"]
 bg_color = Color(0.070220344, 0.30176237, 0.10890301, 1)

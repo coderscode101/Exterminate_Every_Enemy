@@ -2,6 +2,7 @@ extends CharacterBody2D
 var last_input_time: int = 0
 var char = PlayerCharacter.new() #Do with this what you will
 var can_attack = true
+
 #custom character signals, add or remove as needed
 signal health_changed
 signal movement_speed_changed

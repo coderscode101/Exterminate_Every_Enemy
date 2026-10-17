@@ -2,7 +2,7 @@ extends Control
 var username : String
 var password : String
 var confirmed_password : String
-var filter_script : Resource = preload("res://scripts/bad_words_filter.gd")
+var filter_script : Resource = preload("res://scripts/game_info/bad_words_filter.gd")
 var filter 
 
 @onready var username_message : Label = $"%Username Message"

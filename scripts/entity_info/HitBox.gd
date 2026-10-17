@@ -6,6 +6,7 @@ extends Area2D
 
 # Calculates crit and final damage
 func get_damage() -> int:
+	print("Try to damage")
 	var is_crit: bool = randf() < crit_chance
 	if is_crit:
 		return int(round(damage * 1.5))

@@ -1,5 +1,5 @@
 class_name ShellEnemy
-extends Resource
+extends CharacterBody2D
 
 #base player stats, add or remove as needed
 var max_health = 100

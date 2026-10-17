@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://0xyrnjgicekm"]
+
+[ext_resource type="Script" uid="uid://c0r00ve5dh1lx" path="res://scripts/entity_info/enemy_info/zombie.gd" id="1_xepks"]
+[ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/entity_info/HurtBox.gd" id="2_4gx57"]
+[ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/entity_info/HitBox.gd" id="3_ycv6i"]
+[ext_resource type="Texture2D" uid="uid://c64vg8rnjl50x" path="res://assets/Training Dummy Sprite Sheet.png" id="4_4gx57"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yrq15"]
+atlas = ExtResource("4_4gx57")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_4gx57"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yrq15")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pjjxt"]
+size = Vector2(14, 27)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_7pfmu"]
+radius = 6.708204
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_xepks"]
+radius = 6.0827627
+
+[node name="Zombie" type="CharacterBody2D" unique_id=64995231]
+z_index = 1
+script = ExtResource("1_xepks")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=260993815]
+position = Vector2(0, -2)
+sprite_frames = SubResource("SpriteFrames_4gx57")
+animation = &"idle"
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1441812931]
+script = ExtResource("2_4gx57")
+metadata/_custom_type_script = "uid://cuoexhomjrin0"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=230501301]
+position = Vector2(1, 0.5)
+shape = SubResource("RectangleShape2D_pjjxt")
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=1171569767]
+script = ExtResource("3_ycv6i")
+metadata/_custom_type_script = "uid://bebscrit4x05l"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=499275945]
+position = Vector2(14, -2)
+shape = SubResource("CircleShape2D_7pfmu")
+disabled = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=347587121]
+position = Vector2(0, 3)
+shape = SubResource("CircleShape2D_xepks")
