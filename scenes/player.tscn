@@ -138,6 +138,17 @@ y_sort_enabled = true
 position = Vector2(-31, -1)
 script = ExtResource("1_qhqgy")
 
+[node name="Username" type="Label" parent="." unique_id=1914109235]
+texture_filter = 1
+offset_left = -51.0
+offset_top = -26.0
+offset_right = 53.0
+offset_bottom = -14.0
+theme_override_font_sizes/font_size = 5
+text = "Dylan"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="Hitbox" type="Area2D" parent="." unique_id=818927547]
 script = ExtResource("4_fjrip")
 metadata/_custom_type_script = "uid://bebscrit4x05l"
