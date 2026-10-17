@@ -8,6 +8,12 @@
 [ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/HitBox.gd" id="4_fjrip"]
 [ext_resource type="Script" uid="uid://cmwkiofl8lp5s" path="res://scripts/health_bar.gd" id="7_fjrip"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l7sj2"]
+bg_color = Color(0.070220344, 0.30176237, 0.10890301, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vrfhb"]
+bg_color = Color(0.06975145, 0.44557595, 0.12876979, 1)
+
 [sub_resource type="CircleShape2D" id="CircleShape2D_jcqdu"]
 radius = 8.0
 
@@ -130,12 +136,6 @@ properties/2/path = NodePath(".:username")
 properties/2/spawn = true
 properties/2/replication_mode = 2
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l7sj2"]
-bg_color = Color(0.070220344, 0.30176237, 0.10890301, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vrfhb"]
-bg_color = Color(0.06975145, 0.44557595, 0.12876979, 1)
-
 [node name="Player" type="CharacterBody2D" unique_id=435094689]
 y_sort_enabled = true
 position = Vector2(-31, -1)
@@ -143,14 +143,30 @@ script = ExtResource("1_qhqgy")
 
 [node name="Username" type="Label" parent="." unique_id=1914109235]
 texture_filter = 1
-offset_left = -51.0
-offset_top = -26.0
-offset_right = 53.0
-offset_bottom = -14.0
-theme_override_font_sizes/font_size = 5
-text = "Dylan"
+offset_left = -50.0
+offset_top = -42.0
+offset_right = 54.0
+offset_bottom = -19.0
+theme_override_colors/font_color = Color(0.0142752165, 0.014275218, 0.014275218, 1)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 8
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=2087003489]
+anchors_preset = -1
+anchor_right = 0.11805555
+anchor_bottom = 0.013888889
+offset_left = -13.0
+offset_top = -19.0
+offset_right = 15.0
+offset_bottom = -15.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_l7sj2")
+theme_override_styles/fill = SubResource("StyleBoxFlat_vrfhb")
+show_percentage = false
+script = ExtResource("7_fjrip")
 
 [node name="Hitbox" type="Area2D" parent="." unique_id=818927547]
 script = ExtResource("4_fjrip")
