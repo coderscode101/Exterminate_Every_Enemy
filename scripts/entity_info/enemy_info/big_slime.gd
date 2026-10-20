@@ -13,12 +13,15 @@ const SLIME_SCENE : Resource = preload("res://scenes/big_slime.tscn")
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	spawn_slime()
+	set_up_slime()
 	stop_distance = 0
 	
 	super._ready()
+	if animation_sprite.sprite_frames.has_animation("idle"):
+		animation_sprite.play("idle")
 
-func spawn_slime() -> void:
+#sets the stats for different slime sizes
+func set_up_slime() -> void:
 	match slime_size:
 		
 		SlimeSize.SMALL:
@@ -40,30 +43,35 @@ func spawn_slime() -> void:
 			scale = Vector2(1.5,1.5)
 			
 	current_health = max_health
-
-func die() -> void:
-	var new_slime_size : SlimeSize 
 	
+#When slime dies function finds whats the next slide the slime will be 
+#and spawn those slimes
+func on_death_finished() -> void:
+	if not multiplayer.is_server():
+		return
+
+	var new_slime_size: SlimeSize = SlimeSize.NULL
+
 	match slime_size:
 		SlimeSize.BIG:
 			new_slime_size = SlimeSize.MEDIUM
-		
+
 		SlimeSize.MEDIUM:
 			new_slime_size = SlimeSize.SMALL
-		
+
 		SlimeSize.SMALL:
 			new_slime_size = SlimeSize.NULL
-	
-	if new_slime_size != SlimeSize.NULL:
-		for i in range(2):
-			var slime: BigSlime = SLIME_SCENE.instantiate()
-			slime.slime_size = new_slime_size
 
-			# Spawn on opposite sides of the dead slime
-			var offset = Vector2(-20, 0) if i == 0 else Vector2(20, 0)
+	if new_slime_size == SlimeSize.NULL:
+		return
 
-			get_parent().add_child(slime)
-			slime.global_position = global_position + offset
-		
-		super.die()
-	
+	var spawner: MultiplayerSpawner = get_tree().current_scene.get_node("EnemySpawner")
+
+	#spawns to slimes slightly of the original to match slit animation
+	for i in range(2):
+		var offset = Vector2(-20, 0) if i == 0 else Vector2(20, 0)
+
+		spawner.spawn({
+			"size": new_slime_size,
+			"position": position + offset
+		})

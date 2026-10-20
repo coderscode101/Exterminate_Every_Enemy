@@ -6,21 +6,32 @@ const SLIME_SCENE : Resource = preload("res://scenes/big_slime.tscn")
 
 @onready var players = $Players
 @onready var enemies = $Enemies
+@onready var enemy_spawner: MultiplayerSpawner = $EnemySpawner
 
 var spawn_request_running := false
 const MAX_SPAWN_ATTEMPTS := 10
 
 
 func _ready() -> void:
+	enemy_spawner.spawn_function = create_slime
+
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	$MultiplayerSpawner.spawned.connect(_on_replication_spawned)
+
 	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
 		request_spawn_until_present()
-	
-	if multiplayer.is_server():
+
+	if multiplayer.multiplayer_peer is WebSocketMultiplayerPeer and multiplayer.is_server():
 		spawn_big_slime()
 
+func create_slime(data: Variant) -> Node:
+	var slime: BigSlime = SLIME_SCENE.instantiate()
 
+	slime.slime_size = data["size"]
+	slime.position = data["position"]
+
+	return slime
+	
 func _on_replication_spawned(player: Node) -> void:
 	print("MultiplayerSpawner created player ", player.name, " on peer ", multiplayer.get_unique_id())
 
@@ -104,10 +115,11 @@ func remove_player(peer_id: int) -> void:
 func spawn_big_slime() -> void:
 	if not multiplayer.is_server():
 		return
-		
-	var slime: BigSlime = SLIME_SCENE.instantiate()
 
-	slime.slime_size = BigSlime.SlimeSize.BIG
-	slime.position = Vector2(100, 100)
+	if not multiplayer.multiplayer_peer is WebSocketMultiplayerPeer:
+		return
 
-	enemies.add_child(slime, true)
+	enemy_spawner.spawn({
+		"size": BigSlime.SlimeSize.BIG,
+		"position": Vector2(50, 0)
+	})

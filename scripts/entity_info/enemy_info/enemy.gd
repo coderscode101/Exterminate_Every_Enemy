@@ -25,6 +25,10 @@ func _ready() -> void:
 		
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _physics_process(delta: float) -> void:
+	if is_dead:
+		velocity = Vector2.ZERO
+		return
+	
 	target = find_nearest_player()
 	
 	if target == null:
@@ -37,6 +41,7 @@ func _physics_process(delta: float) -> void:
 func chase_player() -> void:	
 	var distance = global_position.distance_to(target.global_position)
 
+	#checks when the enemy should stop chasing (this is mainly for ranged enemies)
 	if distance > stop_distance:
 		var direction = global_position.direction_to(target.global_position)
 		velocity = direction * speed
@@ -46,7 +51,16 @@ func chase_player() -> void:
 	move_and_slide()
 	
 func take_damage(amount: int, dealer: Hitbox) -> void:
+	if not multiplayer.is_server() or is_dead:
+		return
+
+	if dealer.get_parent() is Enemy:
+		return
+
 	current_health -= amount
+
+	print("Enemy taking damage: ", name)
+	print("Health remaining: ", current_health)
 
 	if current_health <= 0:
 		die()
@@ -65,6 +79,7 @@ func find_nearest_player() -> CharacterBody2D:
 	var nearest_player: CharacterBody2D = null
 	var nearest_distance: float = INF
 
+	#finds the nearest alive player
 	for player in players.get_children():
 		if not player is CharacterBody2D:
 			continue
@@ -81,14 +96,35 @@ func find_nearest_player() -> CharacterBody2D:
 	return nearest_player
 
 func die() -> void:
-	if is_dead:
+	if is_dead or not multiplayer.is_server():
 		return
 
+	play_death_animation.rpc()
+
+	if animation_sprite.sprite_frames.has_animation("die"):
+		await animation_sprite.animation_finished
+
+	on_death_finished()
+	queue_free()
+
+@rpc("authority", "call_local", "reliable")
+func play_death_animation() -> void:
 	is_dead = true
 	velocity = Vector2.ZERO
-	
+
+	#disables hurt and hit boxes so damages dont take or do damage
+	hurtbox.set_deferred("monitoring", false)
+	hurtbox.set_deferred("monitorable", false)
+	hitbox.set_deferred("monitoring", false)
+	hitbox.set_deferred("monitorable", false)
+
+	#disables collision so players dont walk into dead enemies
+	var collision = get_node_or_null("CollisionShape2D")
+	if collision:
+		collision.set_deferred("disabled", true)
+
 	if animation_sprite.sprite_frames.has_animation("die"):
 		animation_sprite.play("die")
-		await animation_sprite.animation_finished
-		
-	queue_free()
+
+func on_death_finished() -> void:
+	pass

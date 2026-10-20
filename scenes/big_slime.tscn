@@ -44,36 +44,36 @@ region = Rect2(0, 0, 48, 48)
 [sub_resource type="SpriteFrames" id="SpriteFrames_6w33m"]
 animations = [{
 "frames": [{
-"duration": 0.5,
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_l533r")
 }, {
-"duration": 0.5,
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_k6lp5")
 }, {
-"duration": 0.5,
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_wk7dy")
 }, {
-"duration": 0.5,
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_oicr7")
 }, {
-"duration": 0.5,
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_dcg6w")
 }, {
-"duration": 0.5,
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_xmpue")
 }, {
-"duration": 0.5,
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_hp422")
 }, {
-"duration": 0.5,
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_usri6")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"die",
 "speed": 5.0
 }, {
 "frames": [],
-"loop": 1,
+"loop": 0,
 "name": &"final_death",
 "speed": 5.0
 }, {
@@ -102,7 +102,6 @@ script = ExtResource("1_l533r")
 position = Vector2(0, -2)
 sprite_frames = SubResource("SpriteFrames_6w33m")
 animation = &"idel"
-frame_progress = 0.8109971
 
 [node name="Hitbox" type="Area2D" parent="." unique_id=1132786109]
 script = ExtResource("3_k6lp5")

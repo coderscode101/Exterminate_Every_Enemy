@@ -47,5 +47,4 @@ autoplay = true
 [node name="Enemies" type="Node2D" parent="." unique_id=11458640]
 
 [node name="EnemySpawner" type="MultiplayerSpawner" parent="." unique_id=1956737587]
-_spawnable_scenes = PackedStringArray("uid://d115es4m3rpnk")
 spawn_path = NodePath("../Enemies")
