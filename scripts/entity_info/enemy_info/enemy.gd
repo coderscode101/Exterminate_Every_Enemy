@@ -13,6 +13,7 @@ var target : CharacterBody2D = null
 
 @onready var hurtbox : Hurtbox = $Hurtbox
 @onready var hitbox : Hitbox = $Hitbox
+@onready var animation_sprite : AnimatedSprite2D = $AnimatedSprite2D
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -84,4 +85,10 @@ func die() -> void:
 		return
 
 	is_dead = true
+	velocity = Vector2.ZERO
+	
+	if animation_sprite.sprite_frames.has_animation("die"):
+		animation_sprite.play("die")
+		await animation_sprite.animation_finished
+		
 	queue_free()

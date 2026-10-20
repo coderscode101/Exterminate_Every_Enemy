@@ -1,9 +1,11 @@
 
 extends Node2D
 
-const PLAYER_SCENE = preload("res://scenes/player.tscn")
+const PLAYER_SCENE : Resource = preload("res://scenes/player.tscn")
+const SLIME_SCENE : Resource = preload("res://scenes/big_slime.tscn")
 
 @onready var players = $Players
+@onready var enemies = $Enemies
 
 var spawn_request_running := false
 const MAX_SPAWN_ATTEMPTS := 10
@@ -14,6 +16,9 @@ func _ready() -> void:
 	$MultiplayerSpawner.spawned.connect(_on_replication_spawned)
 	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
 		request_spawn_until_present()
+	
+	if multiplayer.is_server():
+		spawn_big_slime()
 
 
 func _on_replication_spawned(player: Node) -> void:
@@ -95,3 +100,14 @@ func remove_player(peer_id: int) -> void:
 
 	if player:
 		player.queue_free()
+
+func spawn_big_slime() -> void:
+	if not multiplayer.is_server():
+		return
+		
+	var slime: BigSlime = SLIME_SCENE.instantiate()
+
+	slime.slime_size = BigSlime.SlimeSize.BIG
+	slime.position = Vector2(100, 100)
+
+	enemies.add_child(slime, true)
