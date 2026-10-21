@@ -72,6 +72,7 @@ func on_death_finished() -> void:
 		var offset = Vector2(-20, 0) if i == 0 else Vector2(20, 0)
 
 		spawner.spawn({
+			"type" : "slime",
 			"size": new_slime_size,
 			"position": position + offset
 		})

@@ -3,6 +3,7 @@ extends Node2D
 
 const PLAYER_SCENE : Resource = preload("res://scenes/player.tscn")
 const SLIME_SCENE : Resource = preload("res://scenes/big_slime.tscn")
+const ZOMBIE_SCENE : Resource = preload("res://scenes/zombie.tscn")
 
 @onready var players = $Players
 @onready var enemies = $Enemies
@@ -13,7 +14,7 @@ const MAX_SPAWN_ATTEMPTS := 10
 
 
 func _ready() -> void:
-	enemy_spawner.spawn_function = create_slime
+	enemy_spawner.spawn_function = create_enemy
 
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	$MultiplayerSpawner.spawned.connect(_on_replication_spawned)
@@ -23,14 +24,7 @@ func _ready() -> void:
 
 	if multiplayer.multiplayer_peer is WebSocketMultiplayerPeer and multiplayer.is_server():
 		spawn_big_slime()
-
-func create_slime(data: Variant) -> Node:
-	var slime: BigSlime = SLIME_SCENE.instantiate()
-
-	slime.slime_size = data["size"]
-	slime.position = data["position"]
-
-	return slime
+		spawn_zombie()
 	
 func _on_replication_spawned(player: Node) -> void:
 	print("MultiplayerSpawner created player ", player.name, " on peer ", multiplayer.get_unique_id())
@@ -120,6 +114,36 @@ func spawn_big_slime() -> void:
 		return
 
 	enemy_spawner.spawn({
+		"type" : "slime",
 		"size": BigSlime.SlimeSize.BIG,
 		"position": Vector2(50, 0)
 	})
+
+func spawn_zombie() -> void:
+	if not multiplayer.is_server():
+		return
+
+	enemy_spawner.spawn({
+		"type": "zombie",
+		"position": Vector2(200, 100)
+	})
+
+func create_enemy(data: Dictionary) -> Node:
+	var enemy: Enemy
+
+	match data["type"]:
+		"slime":
+			var slime: BigSlime = SLIME_SCENE.instantiate()
+			slime.slime_size = data["size"]
+			enemy = slime
+
+		"zombie":
+			enemy = ZOMBIE_SCENE.instantiate()
+
+		_:
+			push_error("Unknown enemy type")
+			return null
+
+	enemy.position = data["position"]
+
+	return enemy
