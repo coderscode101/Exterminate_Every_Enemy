@@ -323,12 +323,28 @@ var profanity_list = [
 
 #Sees if a word is okay
 func is_word_ok(word: String) -> bool:
-	var delimiters = [' ', '_', '-']
-	
-	for d in delimiters:
-		for s in word.split(d):
-			print("checking")
-			if profanity_list.has(s):
-				return false
-	
+	var regex := RegEx.new()
+	regex.compile("[^a-z0-9]+")
+
+	var normalized_text = regex.sub(
+		word.to_lower(),
+		" ",
+		true
+	).strip_edges()
+
+	normalized_text = " " + normalized_text + " "
+
+	for bad_word in profanity_list:
+		var normalized_bad_word = regex.sub(
+			str(bad_word).to_lower(),
+			" ",
+			true
+		).strip_edges()
+
+		if normalized_bad_word.is_empty():
+			continue
+
+		if normalized_text.contains(" " + normalized_bad_word + " "):
+			return false
+
 	return true

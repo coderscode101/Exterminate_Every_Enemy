@@ -29,14 +29,29 @@ func _physics_process(_delta: float) -> void:
 	else:
 		updateAnimations(char.animation_direction)
 
+		
 		if int(char.name) == multiplayer.get_unique_id():
-			var direction = Input.get_vector(
-				"move_left",
-				"move_right",
-				"move_up",
-				"move_down"
+			var direction = Vector2.ZERO
+
+			var chat_input = char.get_node_or_null(
+				"CanvasLayer/ChatPanel/ChatLayout/ChatInput"
 			)
+
+			var is_typing = (
+				chat_input != null
+				and chat_input.has_focus()
+			)
+
+			if not is_typing:
+				direction = Input.get_vector(
+					"move_left",
+					"move_right",
+					"move_up",
+					"move_down"
+					)
+
 			submit_input.rpc_id(1, direction)
+
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")

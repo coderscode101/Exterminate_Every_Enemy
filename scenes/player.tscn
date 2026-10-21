@@ -210,5 +210,24 @@ metadata/_edit_use_anchors_ = true
 root_path = NodePath("../..")
 replication_config = SubResource("SceneReplicationConfig_qhqgy")
 
+[node name="ChatPanel" type="PanelContainer" parent="CanvasLayer" unique_id=1326330496]
+offset_left = 1.0
+offset_top = 56.0
+offset_right = 305.0
+offset_bottom = 321.0
+
+[node name="ChatLayout" type="VBoxContainer" parent="CanvasLayer/ChatPanel" unique_id=1152309091]
+layout_mode = 2
+
+[node name="ChatHistory" type="RichTextLabel" parent="CanvasLayer/ChatPanel/ChatLayout" unique_id=882543645]
+layout_mode = 2
+size_flags_vertical = 3
+scroll_following = true
+
+[node name="ChatInput" type="LineEdit" parent="CanvasLayer/ChatPanel/ChatLayout" unique_id=1584391278]
+layout_mode = 2
+placeholder_text = "Press Enter to Chat"
+keep_editing_on_text_submit = true
+
 [connection signal="movement_speed_changed" from="." to="Movement" method="_on_player_movement_speed_changed"]
 [connection signal="animation_finished" from="white_slash" to="." method="_on_white_slash_animation_finished"]
