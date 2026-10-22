@@ -11,7 +11,7 @@ var last_chat_times: Dictionary = {}
 
 
 var lobby_token: String = ""
-var server_ip: String = "54.227.17.49"
+var server_ip: String = "44.222.228.175"
 
 var active_players: Dictionary = {}
 var shutting_down := false
