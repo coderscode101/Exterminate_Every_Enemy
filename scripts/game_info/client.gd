@@ -3,7 +3,7 @@ extends Node
 @onready var http_request = $HTTPRequest
 @onready var error_label = $ErrorLabel
 
-const SERVER_IP = "54.227.17.49"
+const SERVER_IP = "44.222.228.175"
 
 func _ready():
 	http_request.request_completed.connect(_on_http_response)
