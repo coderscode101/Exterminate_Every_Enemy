@@ -60,7 +60,7 @@ func button_pressed() -> void:
 	#Sends request to server and sees if their a error
 	http_request.set_tls_options(TLSOptions.client_unsafe())
 	var error = http_request.request(
-		"https://54.227.17.49/php_files/signup.php",
+		"https://44.222.228.175/php_files/signup.php",
 		["Content-Type: application/json"],
 		HTTPClient.METHOD_POST,
 		JSON.stringify({
