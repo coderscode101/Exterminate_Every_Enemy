@@ -1,6 +1,15 @@
 
 extends Node
 
+signal chat_message_received(sender_id: int, message: String)
+
+const MAX_CHAT_LENGTH := 200
+const CHAT_COOLDOWN_MS := 500
+
+var chat_filter = preload("res://scripts/game_info/bad_words_filter.gd").new()
+var last_chat_times: Dictionary = {}
+
+
 var lobby_token: String = ""
 var server_ip: String = "54.227.17.49"
 
@@ -70,6 +79,7 @@ func _return_to_menu() -> void:
 func set_server_lobby(token: String) -> void:
 	lobby_token = token
 	active_players.clear()
+	last_chat_times.clear()
 	shutting_down = false
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -122,6 +132,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 		return
 
 	active_players.erase(peer_id)
+	last_chat_times.erase(peer_id)
 
 	var game = get_tree().current_scene
 
@@ -156,3 +167,56 @@ func close_empty_lobby() -> void:
 
 	http.queue_free()
 	get_tree().quit()
+	
+
+# Called by a client when they submit a chat message.
+@rpc("any_peer", "call_remote", "reliable")
+func submit_chat_message(message: String) -> void:
+	
+	if not multiplayer.is_server():
+		return
+
+	var sender_id = multiplayer.get_remote_sender_id()
+
+	if sender_id <= 1:
+		return
+
+	if not multiplayer.get_peers().has(sender_id):
+		return
+
+	if not active_players.has(sender_id):
+		return
+
+	message = message.strip_edges()
+
+	if message.is_empty():
+		return
+
+	if message.length() > MAX_CHAT_LENGTH:
+		return
+
+	var current_time = Time.get_ticks_msec()
+	var previous_time = int(last_chat_times.get(sender_id, 0))
+
+	if current_time - previous_time < CHAT_COOLDOWN_MS:
+		return
+
+	last_chat_times[sender_id] = current_time
+
+	if not chat_filter.is_word_ok(message):
+		send_chat_error.rpc_id(
+			sender_id,
+			"Message blocked by chat filter."
+		)
+		return
+
+	receive_chat_message.rpc(sender_id, message)
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_chat_message(sender_id: int, message: String) -> void:
+	chat_message_received.emit(sender_id, message)
+
+@rpc("authority", "call_remote", "reliable")
+func send_chat_error(error_message: String) -> void:
+	chat_message_received.emit(0, error_message)

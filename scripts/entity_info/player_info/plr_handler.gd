@@ -61,6 +61,11 @@ signal face_direction_changed
 @onready var lobby_id_label: Label = $CanvasLayer/LobbyId
 @onready var username_label : Label = $Username
 
+@onready var chat_history: RichTextLabel = $CanvasLayer/ChatPanel/ChatLayout/ChatHistory
+@onready var chat_input: LineEdit = $CanvasLayer/ChatPanel/ChatLayout/ChatInput
+
+var is_local_player_chat := false
+
 func _ready() -> void:
 	player_hurtbox.damage_received.connect(_on_damage_received)
 	username_label.text = username
@@ -74,6 +79,15 @@ func _ready() -> void:
 		not multiplayer.is_server()
 		and int(name) == multiplayer.get_unique_id()
 	)
+	
+	
+	is_local_player_chat = is_local_player
+
+	if is_local_player_chat:
+		chat_input.text_submitted.connect(_on_chat_submitted)
+		GameNetwork.chat_message_received.connect(_on_chat_received)
+		chat_input.focus_mode = Control.FOCUS_ALL
+
 	
 	health_ui.visible = is_local_player
 
@@ -90,6 +104,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not int(name) == multiplayer.get_unique_id():
 			return
+			
+	if is_local_player_chat and chat_input.has_focus():
+		return
 	
 	if Input.is_action_just_pressed("basic_attack") and can_attack:
 		if multiplayer.is_server():
@@ -180,3 +197,54 @@ func basic_atk() -> void:
 	
 	await get_tree().create_timer(1).timeout
 	can_attack = true
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not is_local_player_chat:
+		return
+
+	if not event is InputEventKey:
+		return
+
+	if not event.pressed or event.echo:
+		return
+
+	if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
+		if not chat_input.has_focus():
+			chat_input.grab_focus()
+			get_viewport().set_input_as_handled()
+
+func _on_chat_submitted(message: String) -> void:
+	if not is_local_player_chat:
+		return
+
+	message = message.strip_edges()
+
+	chat_input.clear()
+	chat_input.release_focus()
+
+	if message.is_empty():
+		return
+
+	if message.length() > GameNetwork.MAX_CHAT_LENGTH:
+		_on_chat_received(
+			0,
+			"Message is too long (maximum 200 characters)."
+		)
+		return
+
+	GameNetwork.submit_chat_message.rpc_id(1, message)
+
+func _on_chat_received(sender_id: int, message: String) -> void:
+	if not is_local_player_chat:
+		return
+
+	if sender_id == 0:
+		chat_history.add_text("[System] " + message + "\n")
+	else:
+		chat_history.add_text(
+			"[Player " + str(sender_id) + "] " + message + "\n"
+		)
+
+func _exit_tree() -> void:
+	if GameNetwork.chat_message_received.is_connected(_on_chat_received):
+		GameNetwork.chat_message_received.disconnect(_on_chat_received)
