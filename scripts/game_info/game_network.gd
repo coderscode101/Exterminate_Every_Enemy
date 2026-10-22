@@ -1,7 +1,7 @@
 
 extends Node
 
-signal chat_message_received(sender_id: int, message: String)
+signal chat_message_received(sender_id: int, username: String, message: String)
 
 const MAX_CHAT_LENGTH := 200
 const CHAT_COOLDOWN_MS := 500
@@ -186,6 +186,19 @@ func submit_chat_message(message: String) -> void:
 
 	if not active_players.has(sender_id):
 		return
+		
+	var game = get_tree().current_scene
+	
+	if game == null:
+		return
+	
+	var player = game.get_node_or_null("Players/" + str(sender_id))
+	
+	if player == null:
+		print("Player not found ", sender_id)
+		return
+	
+	var player_username = player.username
 
 	message = message.strip_edges()
 
@@ -210,13 +223,13 @@ func submit_chat_message(message: String) -> void:
 		)
 		return
 
-	receive_chat_message.rpc(sender_id, message)
+	receive_chat_message.rpc(sender_id, player_username, message)
 
 
 @rpc("authority", "call_remote", "reliable")
-func receive_chat_message(sender_id: int, message: String) -> void:
-	chat_message_received.emit(sender_id, message)
+func receive_chat_message(sender_id: int, username: String, message: String) -> void:
+	chat_message_received.emit(sender_id, username, message)
 
 @rpc("authority", "call_remote", "reliable")
 func send_chat_error(error_message: String) -> void:
-	chat_message_received.emit(0, error_message)
+	chat_message_received.emit(0, "System", error_message)

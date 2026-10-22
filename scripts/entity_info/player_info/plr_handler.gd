@@ -228,13 +228,14 @@ func _on_chat_submitted(message: String) -> void:
 	if message.length() > GameNetwork.MAX_CHAT_LENGTH:
 		_on_chat_received(
 			0,
+			"system",
 			"Message is too long (maximum 200 characters)."
 		)
 		return
 
 	GameNetwork.submit_chat_message.rpc_id(1, message)
 
-func _on_chat_received(sender_id: int, message: String) -> void:
+func _on_chat_received(sender_id: int, username: String, message: String) -> void:
 	if not is_local_player_chat:
 		return
 
@@ -242,7 +243,7 @@ func _on_chat_received(sender_id: int, message: String) -> void:
 		chat_history.add_text("[System] " + message + "\n")
 	else:
 		chat_history.add_text(
-			"[Player " + str(sender_id) + "] " + message + "\n"
+			"[" + username + "] " + message + "\n"
 		)
 
 func _exit_tree() -> void:
