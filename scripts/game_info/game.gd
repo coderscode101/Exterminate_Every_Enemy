@@ -1,21 +1,31 @@
 
 extends Node2D
 
-const PLAYER_SCENE = preload("res://scenes/player.tscn")
+const PLAYER_SCENE : Resource = preload("res://scenes/player.tscn")
+const SLIME_SCENE : Resource = preload("res://scenes/big_slime.tscn")
+const ZOMBIE_SCENE : Resource = preload("res://scenes/zombie.tscn")
 
 @onready var players = $Players
+@onready var enemies = $Enemies
+@onready var enemy_spawner: MultiplayerSpawner = $EnemySpawner
 
 var spawn_request_running := false
 const MAX_SPAWN_ATTEMPTS := 10
 
 
 func _ready() -> void:
+	enemy_spawner.spawn_function = create_enemy
+
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	$MultiplayerSpawner.spawned.connect(_on_replication_spawned)
+
 	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
 		request_spawn_until_present()
 
-
+	if multiplayer.multiplayer_peer is WebSocketMultiplayerPeer and multiplayer.is_server():
+		spawn_big_slime()
+		spawn_zombie()
+	
 func _on_replication_spawned(player: Node) -> void:
 	print("MultiplayerSpawner created player ", player.name, " on peer ", multiplayer.get_unique_id())
 
@@ -36,8 +46,10 @@ func request_spawn_until_present() -> void:
 			return
 
 		var local_id = multiplayer.get_unique_id()
+		
 		if local_id > 1 and players.has_node(str(local_id)):
 			print("Local player successfully spawned: ", local_id)
+			GameNetwork.submit_username.rpc_id(1,GameNetwork.username)
 			spawn_request_running = false
 			return
 
@@ -93,3 +105,45 @@ func remove_player(peer_id: int) -> void:
 
 	if player:
 		player.queue_free()
+
+func spawn_big_slime() -> void:
+	if not multiplayer.is_server():
+		return
+
+	if not multiplayer.multiplayer_peer is WebSocketMultiplayerPeer:
+		return
+
+	enemy_spawner.spawn({
+		"type" : "slime",
+		"size": BigSlime.SlimeSize.BIG,
+		"position": Vector2(50, 0)
+	})
+
+func spawn_zombie() -> void:
+	if not multiplayer.is_server():
+		return
+
+	enemy_spawner.spawn({
+		"type": "zombie",
+		"position": Vector2(200, 100)
+	})
+
+func create_enemy(data: Dictionary) -> Node:
+	var enemy: Enemy
+
+	match data["type"]:
+		"slime":
+			var slime: BigSlime = SLIME_SCENE.instantiate()
+			slime.slime_size = data["size"]
+			enemy = slime
+
+		"zombie":
+			enemy = ZOMBIE_SCENE.instantiate()
+
+		_:
+			push_error("Unknown enemy type")
+			return null
+
+	enemy.position = data["position"]
+
+	return enemy

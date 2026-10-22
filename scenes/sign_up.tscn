@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b6jisnw6d4g2d"]
 
-[ext_resource type="Script" uid="uid://b7ax1pc38oxy6" path="res://scripts/sign_up.gd" id="1_yik2u"]
+[ext_resource type="Script" uid="uid://b7ax1pc38oxy6" path="res://scripts/game_info/sign_up.gd" id="1_yik2u"]
 
 [node name="SignUp" type="Control" unique_id=888465323]
 layout_mode = 3

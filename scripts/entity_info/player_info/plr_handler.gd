@@ -2,6 +2,7 @@ extends CharacterBody2D
 var last_input_time: int = 0
 var char = PlayerCharacter.new() #Do with this what you will
 var can_attack = true
+
 #custom character signals, add or remove as needed
 signal health_changed
 signal movement_speed_changed
@@ -43,6 +44,13 @@ signal face_direction_changed
 		char_face_direction = value
 		face_direction_changed.emit()
 		
+@export var username: String = "":
+	set(value):
+		username = value
+
+		if is_node_ready():
+			username_label.text = username
+		
 @export var animation_direction: Vector2 = Vector2.ZERO
 
 @onready var basic_attack_anim = $white_slash
@@ -51,6 +59,7 @@ signal face_direction_changed
 @onready var hitbox_collision = $Hitbox/CollisionShape2D
 @onready var health_ui : CanvasLayer = $CanvasLayer
 @onready var lobby_id_label: Label = $CanvasLayer/LobbyId
+@onready var username_label : Label = $Username
 
 @onready var chat_history: RichTextLabel = $CanvasLayer/ChatPanel/ChatLayout/ChatHistory
 @onready var chat_input: LineEdit = $CanvasLayer/ChatPanel/ChatLayout/ChatInput
@@ -59,6 +68,7 @@ var is_local_player_chat := false
 
 func _ready() -> void:
 	player_hurtbox.damage_received.connect(_on_damage_received)
+	username_label.text = username
 	var camera = $Camera2D
 	
 	print("Player name: ", name)

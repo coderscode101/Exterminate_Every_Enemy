@@ -1,0 +1,127 @@
+[gd_scene format=3 uid="uid://0xyrnjgicekm"]
+
+[ext_resource type="Script" uid="uid://c0r00ve5dh1lx" path="res://scripts/entity_info/enemy_info/zombie.gd" id="1_xepks"]
+[ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/entity_info/HurtBox.gd" id="2_4gx57"]
+[ext_resource type="Texture2D" uid="uid://dqhlb00tqjh33" path="res://assets/enemies/zombie sprite sheet/zombie_spritesheet.png" id="2_ycv6i"]
+[ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/entity_info/HitBox.gd" id="3_ycv6i"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4gx57"]
+atlas = ExtResource("2_ycv6i")
+region = Rect2(0, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ycv6i"]
+atlas = ExtResource("2_ycv6i")
+region = Rect2(32, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pjjxt"]
+atlas = ExtResource("2_ycv6i")
+region = Rect2(64, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7pfmu"]
+atlas = ExtResource("2_ycv6i")
+region = Rect2(96, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3fthk"]
+atlas = ExtResource("2_ycv6i")
+region = Rect2(128, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aetfh"]
+atlas = ExtResource("2_ycv6i")
+region = Rect2(160, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jjlcg"]
+atlas = ExtResource("2_ycv6i")
+region = Rect2(192, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iblsu"]
+atlas = ExtResource("2_ycv6i")
+region = Rect2(224, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ida1p"]
+atlas = ExtResource("2_ycv6i")
+region = Rect2(256, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u6hpf"]
+atlas = ExtResource("2_ycv6i")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_4gx57"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4gx57")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ycv6i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pjjxt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7pfmu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3fthk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aetfh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jjlcg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iblsu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ida1p")
+}],
+"loop": 0,
+"name": &"die",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u6hpf")
+}],
+"loop": 0,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4gx57"]
+size = Vector2(7.25, 21)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xw5by"]
+size = Vector2(9, 31.5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ksve4"]
+size = Vector2(5, 28)
+
+[node name="Zombie" type="CharacterBody2D" unique_id=64995231]
+z_index = 1
+script = ExtResource("1_xepks")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=260993815]
+position = Vector2(0, -2)
+sprite_frames = SubResource("SpriteFrames_4gx57")
+animation = &"die"
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=1132786109]
+script = ExtResource("3_ycv6i")
+metadata/_custom_type_script = "uid://bebscrit4x05l"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=940148129]
+position = Vector2(4, -1)
+shape = SubResource("RectangleShape2D_4gx57")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=963479835]
+script = ExtResource("2_4gx57")
+metadata/_custom_type_script = "uid://cuoexhomjrin0"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=11190957]
+position = Vector2(-4.5, -1.75)
+shape = SubResource("RectangleShape2D_xw5by")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2132505368]
+position = Vector2(-5, -2)
+shape = SubResource("RectangleShape2D_ksve4")

@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://di7eounxkg0uh"]
 
+[ext_resource type="Script" uid="uid://dpf2o3lfnhg0h" path="res://scripts/entity_info/enemy_info/ShellEnemy.gd" id="1_feae6"]
 [ext_resource type="Texture2D" uid="uid://c64vg8rnjl50x" path="res://assets/Training Dummy Sprite Sheet.png" id="1_g6poa"]
-[ext_resource type="Script" uid="uid://ndkh12kgfnkr" path="res://scripts/enemy_shell_handler.gd" id="1_yrq15"]
-[ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/HurtBox.gd" id="3_feae6"]
-[ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/HitBox.gd" id="4_utvwh"]
+[ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/entity_info/HurtBox.gd" id="3_feae6"]
+[ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/entity_info/HitBox.gd" id="4_utvwh"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_yrq15"]
 atlas = ExtResource("1_g6poa")
@@ -31,7 +31,7 @@ size = Vector2(7.25, 21)
 
 [node name="ShellEnemy" type="CharacterBody2D" unique_id=982090294]
 z_index = 1
-script = ExtResource("1_yrq15")
+script = ExtResource("1_feae6")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=388104211]
 position = Vector2(0, -2)

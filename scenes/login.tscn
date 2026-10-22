@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://m7vkim8jsl8r"]
 
-[ext_resource type="Script" uid="uid://b6c4y007tnqf1" path="res://scripts/login.gd" id="1_pymad"]
+[ext_resource type="Script" uid="uid://b6c4y007tnqf1" path="res://scripts/game_info/login.gd" id="1_pymad"]
 
 [node name="Login" type="Control" unique_id=1834667859]
 layout_mode = 3
