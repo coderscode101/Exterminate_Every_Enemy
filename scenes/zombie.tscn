@@ -97,6 +97,11 @@ size = Vector2(9, 31.5)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ksve4"]
 size = Vector2(5, 28)
 
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_4gx57"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+
 [node name="Zombie" type="CharacterBody2D" unique_id=64995231]
 z_index = 1
 script = ExtResource("1_xepks")
@@ -125,3 +130,6 @@ shape = SubResource("RectangleShape2D_xw5by")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2132505368]
 position = Vector2(-5, -2)
 shape = SubResource("RectangleShape2D_ksve4")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=358815179]
+replication_config = SubResource("SceneReplicationConfig_4gx57")
