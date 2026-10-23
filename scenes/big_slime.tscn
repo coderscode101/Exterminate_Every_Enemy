@@ -94,6 +94,9 @@ properties/0/path = NodePath(".:position")
 properties/0/spawn = true
 properties/0/replication_mode = 1
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_6sj1v"]
+radius = 7.0
+
 [node name="Big Slime" type="CharacterBody2D" unique_id=64995231]
 z_index = 1
 script = ExtResource("1_l533r")
@@ -122,3 +125,7 @@ shape = SubResource("CircleShape2D_oicr7")
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1428882693]
 replication_config = SubResource("SceneReplicationConfig_l533r")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1775431666]
+position = Vector2(0, -2)
+shape = SubResource("CircleShape2D_6sj1v")

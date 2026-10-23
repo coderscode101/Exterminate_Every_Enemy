@@ -26,19 +26,19 @@ func set_up_slime() -> void:
 		
 		SlimeSize.SMALL:
 			max_health = 20
-			speed = 100
+			speed = 80
 			damage = 5
 			scale = Vector2(0.5,0.5)
 			
 		SlimeSize.MEDIUM:
 			max_health = 30
-			speed = 80
+			speed = 50
 			damage = 10
 			scale = Vector2(0.75,0.75)
 			
 		SlimeSize.BIG:
 			max_health = 50
-			speed = 50
+			speed = 20
 			damage = 20
 			scale = Vector2(1.5,1.5)
 			
