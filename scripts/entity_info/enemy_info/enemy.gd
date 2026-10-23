@@ -106,7 +106,6 @@ func die() -> void:
 		await animation_sprite.animation_finished
 
 	on_death_finished()
-	died.emit()
 	queue_free()
 
 @rpc("authority", "call_local", "reliable")
@@ -127,6 +126,8 @@ func play_death_animation() -> void:
 
 	if animation_sprite.sprite_frames.has_animation("die"):
 		animation_sprite.play("die")
+	
+	died.emit()
 
 func on_death_finished() -> void:
 	pass
