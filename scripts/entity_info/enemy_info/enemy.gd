@@ -1,6 +1,7 @@
 class_name Enemy
 extends CharacterBody2D
 
+signal died
 
 var max_health : int
 var current_health : int
@@ -105,6 +106,7 @@ func die() -> void:
 		await animation_sprite.animation_finished
 
 	on_death_finished()
+	died.emit()
 	queue_free()
 
 @rpc("authority", "call_local", "reliable")
