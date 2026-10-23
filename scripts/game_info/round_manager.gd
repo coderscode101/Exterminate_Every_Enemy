@@ -1,7 +1,11 @@
 class_name RoundManager
 extends Node
 
+<<<<<<< HEAD
 const ROUNDS : Array[Dictionary] = [
+=======
+const ROUNDS = [
+>>>>>>> dc4c9bc (Temeplate to experiment for round spawning)
 	{"zombie" : 3},
 	{"zombie": 5},
 	{"zombie": 5, "big_slime": 1},
@@ -14,36 +18,57 @@ const ROUNDS : Array[Dictionary] = [
 	{"zombie": 20, "big_slime": 4}
 ]
 
+<<<<<<< HEAD
 const ENEMY_SCENES : Dictionary =  {
 	"zombie" : preload("res://scenes/zombie.tscn"),
 	"big_slime" : preload("res://scenes/big_slime.tscn")
 }
 
 var spawn_delay : float = 0.5
+=======
+>>>>>>> dc4c9bc (Temeplate to experiment for round spawning)
 var time_between_rounds : float = 10.0
 var current_round : int = 0
 var game_won : bool = false
 
+<<<<<<< HEAD
 @onready var enemy_spawner : MultiplayerSpawner = $"../EnemySpawner"
 @onready var enemies : Node2D = $"../Enemies"
+=======
+@onready var enemy_spawner : Spawner = $"../EnemySpawner"
+>>>>>>> dc4c9bc (Temeplate to experiment for round spawning)
 
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+<<<<<<< HEAD
 	enemy_spawner.spawn_function = create_enemy
+=======
+	pass # Replace with function body.
+>>>>>>> dc4c9bc (Temeplate to experiment for round spawning)
 	
 	if not multiplayer.is_server():
 		return
 		
+<<<<<<< HEAD
 	await get_tree().create_timer(time_between_rounds).timeout
 	print("Start Round")
 	start_round()
 	
 func start_round() -> void:
+=======
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	pass
+
+func start_round() -> void:
+	
+>>>>>>> dc4c9bc (Temeplate to experiment for round spawning)
 	if current_round > ROUNDS.size():
 		game_won = true
 		return
 		
+<<<<<<< HEAD
 	spawn_round(ROUNDS[current_round])
 		
 #Takes in all the enmemies for a round and spwans them
@@ -105,3 +130,14 @@ func check_if_all_enemies_are_dead() -> void:
 		print("Round not done")
 		
 	
+=======
+	enemy_spawner.spawn_round(ROUNDS[current_round])
+	
+	
+func check_if_all_enemies_are_dead() -> bool:
+	return true
+		
+	
+	
+	
+>>>>>>> dc4c9bc (Temeplate to experiment for round spawning)

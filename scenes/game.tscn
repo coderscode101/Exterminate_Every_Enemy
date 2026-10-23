@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://c1xp340kvb4l3" path="res://scripts/game_info/game.gd" id="1_lnu2h"]
 [ext_resource type="Texture2D" uid="uid://c3tbwlsukxa7e" path="res://assets/forest-tileset.png" id="2_yqjtg"]
+[ext_resource type="Script" uid="uid://btyknc7revwa1" path="res://scripts/game_info/spawner.gd" id="4_iywne"]
 [ext_resource type="AudioStream" uid="uid://c1yfl7vxhh6ud" path="res://assets/music/Lobby Music.mp3" id="4_lbhrr"]
 [ext_resource type="Script" uid="uid://cp04mmr0c3aot" path="res://scripts/game_info/round_manager.gd" id="5_p57ef"]
 
@@ -49,6 +50,7 @@ autoplay = true
 
 [node name="EnemySpawner" type="MultiplayerSpawner" parent="." unique_id=1956737587]
 spawn_path = NodePath("../Enemies")
+script = ExtResource("4_iywne")
 
 [node name="Marker2D" type="Marker2D" parent="EnemySpawner" unique_id=984326607]
 position = Vector2(-3, -198)
@@ -59,11 +61,6 @@ position = Vector2(149, -152)
 [node name="Marker2D3" type="Marker2D" parent="EnemySpawner" unique_id=736919406]
 position = Vector2(-159, -153)
 
-[node name="Marker2D4" type="Marker2D" parent="EnemySpawner" unique_id=1735508430]
-position = Vector2(-199, -45)
-
-[node name="Marker2D5" type="Marker2D" parent="EnemySpawner" unique_id=518437926]
-position = Vector2(163, -49)
-
-[node name="RoundManager" type="Node" parent="." unique_id=143649019]
+[node name="RoundManager" type="Node" parent="." unique_id=1254729182]
 script = ExtResource("5_p57ef")
+metadata/_custom_type_script = "uid://cp04mmr0c3aot"

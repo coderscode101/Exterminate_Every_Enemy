@@ -106,6 +106,7 @@ func die() -> void:
 		await animation_sprite.animation_finished
 
 	on_death_finished()
+	died.emit()
 	queue_free()
 
 @rpc("authority", "call_local", "reliable")
