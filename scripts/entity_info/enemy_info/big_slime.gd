@@ -13,12 +13,8 @@ const SLIME_SCENE : Resource = preload("res://scenes/big_slime.tscn")
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	set_up_slime()
-	stop_distance = 0
-	
+	set_up_slime()	
 	super._ready()
-	if animation_sprite.sprite_frames.has_animation("idle"):
-		animation_sprite.play("idle")
 
 #sets the stats for different slime sizes
 func set_up_slime() -> void:
@@ -72,7 +68,7 @@ func on_death_finished() -> void:
 		var offset = Vector2(-20, 0) if i == 0 else Vector2(20, 0)
 
 		spawner.spawn({
-			"type" : "slime",
+			"type" : "big_slime",
 			"size": new_slime_size,
 			"position": position + offset
 		})

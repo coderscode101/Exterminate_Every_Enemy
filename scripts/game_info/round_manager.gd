@@ -88,9 +88,13 @@ func spawn_round(enemy_counts : Dictionary) -> void:
 #function used to create a enemy at a specific location
 func create_enemy(data: Dictionary) -> Enemy:
 	var enemy : Enemy = ENEMY_SCENES[data["type"]].instantiate()
+	
+	if enemy is BigSlime and data.has("size"):
+		enemy.slime_size = data["size"]
+	
 	enemy.position = data["position"]
 	enemy.died.connect(check_if_all_enemies_are_dead)
-
+	print("Spawn ", enemy)
 	return enemy
 	
 #checks if all enemies are dead to start new round
@@ -99,7 +103,7 @@ func check_if_all_enemies_are_dead() -> void:
 		print("Round done")
 		current_round += 1
 		await get_tree().create_timer(time_between_rounds).timeout
-		print("Starting round again")
+		print("Starting round again Round", current_round)
 		start_round()
 	else:
 		print("Round not done")
