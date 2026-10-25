@@ -17,6 +17,43 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	if multiplayer.is_server():
+		if not char.char_alive or char.is_spectating:
+			server_input = Vector2.ZERO
+			char.velocity = Vector2.ZERO
+			return
+
+		if Time.get_ticks_msec() - last_input_time > 250:
+			server_input = Vector2.ZERO
+
+		char.velocity = server_input * plrSpeed
+		char.move_and_slide()
+
+		char.animation_direction = server_input
+		updateAnimations(server_input)
+
+	else:
+		if not char.char_alive or char.is_spectating:
+			return
+
+		updateAnimations(char.animation_direction)
+
+		if int(char.name) == multiplayer.get_unique_id():
+			var direction = Vector2.ZERO
+
+			var chat_input = char.get_node_or_null("CanvasLayer/ChatPanel/ChatLayout/ChatInput")
+
+			var is_typing = (chat_input != null and chat_input.has_focus())
+
+			if not is_typing:
+				direction = Input.get_vector(
+					"move_left",
+					"move_right",
+					"move_up",
+					"move_down"
+				)
+
+			submit_input.rpc_id(1, direction)
+	if multiplayer.is_server():
 		if Time.get_ticks_msec() - last_input_time > 250:
 			server_input = Vector2.ZERO
 
@@ -62,6 +99,10 @@ func submit_input(direction: Vector2) -> void:
 	var sender = multiplayer.get_remote_sender_id()
 
 	if sender != int(char.name):
+		return
+		
+	if not char.char_alive or char.is_spectating:
+		server_input = Vector2.ZERO
 		return
 	
 	last_input_time = Time.get_ticks_msec()
