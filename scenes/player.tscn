@@ -265,5 +265,17 @@ layout_mode = 2
 placeholder_text = "Press Enter to Chat"
 keep_editing_on_text_submit = true
 
+[node name="DeathAnnouncement" type="PanelContainer" parent="CanvasLayer" unique_id=631564086]
+offset_left = 293.0
+offset_top = 1.0
+offset_right = 910.0
+offset_bottom = 41.0
+
+[node name="AnnouncementLabel" type="Label" parent="CanvasLayer/DeathAnnouncement" unique_id=759022924]
+layout_mode = 2
+
+[node name="AnnouncementTimer" type="Timer" parent="CanvasLayer" unique_id=1094710147]
+
+[connection signal="character_died" from="." to="." method="_on_character_died"]
 [connection signal="movement_speed_changed" from="." to="Movement" method="_on_player_movement_speed_changed"]
 [connection signal="animation_finished" from="white_slash" to="." method="_on_white_slash_animation_finished"]

@@ -64,6 +64,12 @@ signal face_direction_changed
 @onready var chat_history: RichTextLabel = $CanvasLayer/ChatPanel/ChatLayout/ChatHistory
 @onready var chat_input: LineEdit = $CanvasLayer/ChatPanel/ChatLayout/ChatInput
 
+@onready var announcement_label: Label = \
+	$CanvasLayer/DeathAnnouncement/AnnouncementLabel
+
+@onready var announcement_timer: Timer = \
+	$CanvasLayer/AnnouncementTimer
+
 var is_local_player_chat := false
 
 func _ready() -> void:
@@ -90,6 +96,7 @@ func _ready() -> void:
 
 	
 	health_ui.visible = is_local_player
+	$CanvasLayer/DeathAnnouncement.visible = false
 
 	camera.enabled = is_local_player
 
@@ -97,6 +104,13 @@ func _ready() -> void:
 		camera.make_current()
 		lobby_id_label.text = "Lobby ID: " + GameNetwork.lobby_id
 		print("Camera activated for player ", name)
+		
+		GameNetwork.announcement_received.connect(
+			_on_announcement_received
+		)
+		announcement_timer.timeout.connect(
+			_on_announcement_timeout
+		)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -148,7 +162,10 @@ func _on_damage_received(amount: int, dealer: Hitbox) -> void:
 
 # Handles player death
 func _on_character_died() -> void:
-	queue_free()
+	if not multiplayer.is_server():
+		return
+
+	GameNetwork.announce_player_death(username)
 
 @rpc("any_peer", "call_remote", "reliable")
 func submit_atk() -> void:
@@ -249,3 +266,17 @@ func _on_chat_received(sender_id: int, username: String, message: String) -> voi
 func _exit_tree() -> void:
 	if GameNetwork.chat_message_received.is_connected(_on_chat_received):
 		GameNetwork.chat_message_received.disconnect(_on_chat_received)
+	if GameNetwork.announcement_received.is_connected(_on_announcement_received):
+		GameNetwork.announcement_received.disconnect(_on_announcement_received)
+
+func _on_announcement_received(message: String) -> void:
+	if not is_local_player_chat:
+		return
+
+	announcement_label.text = message
+	$CanvasLayer/DeathAnnouncement.visible = true
+	announcement_timer.start()
+
+
+func _on_announcement_timeout() -> void:
+	$CanvasLayer/DeathAnnouncement.visible = false
