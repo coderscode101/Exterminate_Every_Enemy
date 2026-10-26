@@ -8,6 +8,8 @@ var movement_speed : int = 200
 var char_alive : bool = true
 var player_name : String = ""
 
+var special_ability_scene : PackedScene = null
+
 #constructor
 func _init() -> void:
 	curr_health = max_health

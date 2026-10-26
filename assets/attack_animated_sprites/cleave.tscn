@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://d3ou5g0ohj3rq"]
+
+[ext_resource type="Script" uid="uid://bm8cas0mxhswl" path="res://scripts/abilities/cleave_ability.gd" id="1_c2ydx"]
+[ext_resource type="PackedScene" uid="uid://cvjodcygaa3a0" path="res://assets/attack_animated_sprites/white_slash.tscn" id="2_slash"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_cleave"]
+radius = 17.0
+
+[node name="Cleave" type="Area2D" unique_id=593362650]
+script = ExtResource("1_c2ydx")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1217925123]
+shape = SubResource("CircleShape2D_cleave")
+disabled = true
+
+[node name="Slash" parent="." unique_id=1041370055 instance=ExtResource("2_slash")]
+visible = false
+modulate = Color(1, 0.6, 0.6, 1)
+z_index = 1
+scale = Vector2(2, 2)

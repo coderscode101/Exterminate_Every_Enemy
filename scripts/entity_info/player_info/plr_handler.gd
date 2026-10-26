@@ -1,7 +1,8 @@
 extends CharacterBody2D
 var last_input_time: int = 0
-var char = PlayerCharacter.new() #Do with this what you will
+var char = KnightCharacter.new()
 var can_attack = true
+var special_ability = null
 
 #custom character signals, add or remove as needed
 signal health_changed
@@ -98,7 +99,8 @@ func _ready() -> void:
 		lobby_id_label.text = "Lobby ID: " + GameNetwork.lobby_id
 		print("Camera activated for player ", name)
 
-
+	equip_special_ability()
+	
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 
 func _process(delta: float) -> void:
@@ -108,14 +110,40 @@ func _process(delta: float) -> void:
 	if is_local_player_chat and chat_input.has_focus():
 		return
 	
-	if Input.is_action_just_pressed("basic_attack") and can_attack:
+	if (Input.is_action_just_pressed("basic_attack") 
+		or Input.is_action_just_pressed("basic_ability")) and can_attack:
 		if multiplayer.is_server():
 			basic_atk.rpc()
 		else:
 			submit_atk.rpc_id(1)
 	
+	if Input.is_action_just_pressed("special_ability") and special_ability != null and special_ability.can_use:
+		if multiplayer.is_server():
+			special_atk.rpc(get_face_vector())
+		else:
+			submit_special.rpc_id(1)
 
+func equip_special_ability() -> void:
+	if special_ability != null:
+		special_ability.queue_free()
+		special_ability = null
+ 
+	if char.special_ability_scene == null:
+		return
+ 
+	special_ability = char.special_ability_scene.instantiate()
+	add_child(special_ability)
+ 
 
+func get_face_vector() -> Vector2:
+	if char_face_direction == "up":
+		return Vector2.UP
+	elif char_face_direction == "down":
+		return Vector2.DOWN
+	elif char_face_direction == "left":
+		return Vector2.LEFT
+	else:
+		return Vector2.RIGHT
 
 func updateFaceDirection(direction: float):
 	if direction < 0: #left
@@ -197,6 +225,28 @@ func basic_atk() -> void:
 	
 	await get_tree().create_timer(1).timeout
 	can_attack = true
+
+@rpc("any_peer", "call_remote", "reliable")
+func submit_special() -> void:
+	if not multiplayer.is_server():
+		return
+ 
+	var sender = multiplayer.get_remote_sender_id()
+ 
+	if sender != int(name):
+		return
+ 
+	if special_ability == null or not special_ability.can_use:
+		return
+ 
+	special_atk.rpc(get_face_vector())
+ 
+@rpc("authority", "call_local", "reliable")
+func special_atk(direction: Vector2) -> void:
+	if special_ability == null:
+		return
+ 
+	special_ability.activate(get_face_vector())
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not is_local_player_chat:
