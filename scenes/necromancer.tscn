@@ -280,6 +280,7 @@ metadata/_custom_type_script = "uid://bebscrit4x05l"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=940148129]
 position = Vector2(4, -1)
 shape = SubResource("RectangleShape2D_4gx57")
+disabled = true
 
 [node name="Hurtbox" type="Area2D" parent="." unique_id=963479835]
 script = ExtResource("5_y0fdo")

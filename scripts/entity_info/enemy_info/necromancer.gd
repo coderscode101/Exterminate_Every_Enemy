@@ -45,7 +45,7 @@ func _physics_process(delta: float) -> void:
 		summon_timer -= delta
 		if summon_timer <= 0.0:
 			summon_timer = summon_cooldown
-			var offset := Vector2.from_angle(randf() * TAU) * randf_range(20, 25.0)
+			var offset := Vector2.from_angle(randf() * TAU) * randf_range(27.5, 32.5)
 			minion_spawner.spawn(target.global_position + offset)
 
 	run_from_player()
