@@ -1,3 +1,4 @@
+
 class_name RoundManager
 extends Node
 
@@ -14,7 +15,7 @@ const ROUNDS : Array[Dictionary] = [
 	{"zombie": 20, "big_slime": 4}
 ]
 
-const ENEMY_SCENES : Dictionary =  {
+const ENEMY_SCENES : Dictionary = {
 	"zombie" : preload("res://scenes/zombie.tscn"),
 	"big_slime" : preload("res://scenes/big_slime.tscn")
 }
@@ -36,16 +37,36 @@ func _ready() -> void:
 		return
 		
 	await get_tree().create_timer(time_between_rounds).timeout
+	
+	if not is_inside_tree():
+		return
+		
 	print("Start Round")
 	start_round()
 	
 func start_round() -> void:
-	if current_round > ROUNDS.size():
-		game_won = true
+	if not multiplayer.is_server() or game_won:
 		return
 		
-	spawn_round(ROUNDS[current_round])
+	if current_round >= ROUNDS.size():
+		update_game_won.rpc()
+		return
 		
+	if enemy_spawner.get_child_count() < 1:
+		print("No spawn points, cant spawn enemies")
+		return
+		
+	update_round.rpc(current_round)
+	
+	await spawn_round(ROUNDS[current_round])
+	
+	if not is_inside_tree():
+		return
+		
+	enemies.child_exiting_tree.connect(on_enemy_removed)
+	
+	check_if_all_enemies_are_dead()
+
 #Takes in all the enmemies for a round and spwans them
 func spawn_round(enemy_counts : Dictionary) -> void:
 	if not multiplayer.is_server():
@@ -54,7 +75,7 @@ func spawn_round(enemy_counts : Dictionary) -> void:
 	if enemy_spawner.get_child_count() < 1:
 		print("No spawn points, cant spawn enemies")
 		return
-	
+		
 	var spawn_queue : Array[String] = []
 	
 	#Gets the amount of enemys for each type and puts their names
@@ -66,11 +87,10 @@ func spawn_round(enemy_counts : Dictionary) -> void:
 		if not ENEMY_SCENES.has(enemy_name):
 			print("Unknown enemy type " + enemy_name)
 			continue
-		
+			
 		for i in range(amount):
 			spawn_queue.append(enemy_name)
-		
-		
+			
 	spawn_queue.shuffle()
 	
 	for enemy in spawn_queue:
@@ -79,7 +99,7 @@ func spawn_round(enemy_counts : Dictionary) -> void:
 		print("Spawning Enemy ", enemy)
 		enemy_spawner.spawn({
 			"type": enemy,
-			"position": marker.global_position
+			"position": enemies.to_local(marker.global_position)
 		})
 		
 		if spawn_delay > 0:
@@ -88,20 +108,54 @@ func spawn_round(enemy_counts : Dictionary) -> void:
 #function used to create a enemy at a specific location
 func create_enemy(data: Dictionary) -> Enemy:
 	var enemy : Enemy = ENEMY_SCENES[data["type"]].instantiate()
-	enemy.position = data["position"]
-	enemy.died.connect(check_if_all_enemies_are_dead)
-
-	return enemy
 	
+	if enemy is BigSlime and data.has("size"):
+		enemy.slime_size = data["size"]
+		
+	enemy.position = data["position"]
+	print("Spawn ", enemy)
+	return enemy
+
 #checks if all enemies are dead to start new round
 func check_if_all_enemies_are_dead() -> void:
-	if enemies.get_child_count() == 1:
-		print("Round done")
-		current_round += 1
-		await get_tree().create_timer(time_between_rounds).timeout
-		print("Starting round again")
-		start_round()
-	else:
-		print("Round not done")
+	if not multiplayer.is_server():
+		return
 		
+	print("Enemies remaining: ", enemies.get_child_count())
 	
+	if enemies.get_child_count() > 0:
+		return
+		
+	# Stop tracking deaths until the next round
+	enemies.child_exiting_tree.disconnect(on_enemy_removed)
+	
+	current_round += 1
+	print("Round ", current_round, " completed!")
+	
+	await get_tree().create_timer(time_between_rounds).timeout
+	
+	if not is_inside_tree():
+		return
+		
+	start_round()
+
+func on_enemy_removed(enemy: Node) -> void:
+	if not multiplayer.is_server():
+		return
+		
+	if not enemy is Enemy:
+		return
+		
+	print("Enemy removed: ", enemy.name)
+	
+	call_deferred("check_if_all_enemies_are_dead")
+	
+@rpc("authority", "call_local", "reliable")
+func update_round(round_number: int) -> void:
+	current_round = round_number
+	print("Starting Round ", current_round + 1)
+	
+@rpc("authority", "call_local", "reliable")
+func update_game_won() -> void:
+	game_won = true
+	print("Game Won!")

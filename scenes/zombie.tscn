@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://c0r00ve5dh1lx" path="res://scripts/entity_info/enemy_info/zombie.gd" id="1_xepks"]
 [ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/entity_info/HurtBox.gd" id="2_4gx57"]
 [ext_resource type="Texture2D" uid="uid://dqhlb00tqjh33" path="res://assets/enemies/zombie sprite sheet/zombie_spritesheet.png" id="2_ycv6i"]
+[ext_resource type="PackedScene" uid="uid://cvjodcygaa3a0" path="res://assets/attack_animated_sprites/white_slash.tscn" id="3_pjjxt"]
 [ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/entity_info/HitBox.gd" id="3_ycv6i"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4gx57"]
@@ -88,8 +89,8 @@ animations = [{
 "speed": 5.0
 }]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_4gx57"]
-size = Vector2(7.25, 21)
+[sub_resource type="CircleShape2D" id="CircleShape2D_ycv6i"]
+radius = 6.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xw5by"]
 size = Vector2(9, 31.5)
@@ -111,13 +112,18 @@ position = Vector2(0, -2)
 sprite_frames = SubResource("SpriteFrames_4gx57")
 animation = &"die"
 
+[node name="ZombieAttack" parent="." unique_id=1846212999 instance=ExtResource("3_pjjxt")]
+z_index = 1
+position = Vector2(17, 0)
+scale = Vector2(0.9436159, 1)
+
 [node name="Hitbox" type="Area2D" parent="." unique_id=1132786109]
 script = ExtResource("3_ycv6i")
 metadata/_custom_type_script = "uid://bebscrit4x05l"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=940148129]
-position = Vector2(4, -1)
-shape = SubResource("RectangleShape2D_4gx57")
+position = Vector2(-5, -2)
+shape = SubResource("CircleShape2D_ycv6i")
 
 [node name="Hurtbox" type="Area2D" parent="." unique_id=963479835]
 script = ExtResource("2_4gx57")
