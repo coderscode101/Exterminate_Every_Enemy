@@ -1,7 +1,8 @@
 [gd_scene format=3 uid="uid://bvb03siiy6rb1"]
 
-[ext_resource type="Script" uid="uid://c0r00ve5dh1lx" path="res://scripts/entity_info/enemy_info/zombie.gd" id="1_bnirc"]
+[ext_resource type="Script" uid="uid://ceglhp1lpy00d" path="res://scripts/entity_info/enemy_info/skeleton.gd" id="1_5pgwy"]
 [ext_resource type="Texture2D" uid="uid://cad0fnp102loi" path="res://assets/enemies/Skeleton/skeleton-assets.png" id="2_bnirc"]
+[ext_resource type="PackedScene" uid="uid://cvjodcygaa3a0" path="res://assets/attack_animated_sprites/white_slash.tscn" id="3_5pgwy"]
 [ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/entity_info/HitBox.gd" id="3_ssl1b"]
 [ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/entity_info/HurtBox.gd" id="4_w4hcs"]
 
@@ -123,12 +124,17 @@ properties/0/replication_mode = 1
 
 [node name="Skeleton" type="CharacterBody2D" unique_id=64995231]
 z_index = 1
-script = ExtResource("1_bnirc")
+script = ExtResource("1_5pgwy")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=260993815]
 position = Vector2(0, -2)
 sprite_frames = SubResource("SpriteFrames_ssl1b")
 animation = &"back_walk"
+
+[node name="SkeletonAttack" parent="." unique_id=1846212999 instance=ExtResource("3_5pgwy")]
+z_index = 1
+position = Vector2(17, 0)
+scale = Vector2(0.9436159, 1)
 
 [node name="Hitbox" type="Area2D" parent="." unique_id=1132786109]
 script = ExtResource("3_ssl1b")

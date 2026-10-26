@@ -9,7 +9,6 @@ var damage : int
 var face_direction : String
 var stop_distance : float = 0
 
-
 var is_dead : bool = false
 var target : CharacterBody2D = null
 
@@ -72,7 +71,7 @@ func chase_player() -> void:
 		update_anims(Vector2.ZERO)
 
 	move_and_slide()
-	
+
 
 func update_anims(direction : Vector2) -> void:
 	if direction.x < 0:
