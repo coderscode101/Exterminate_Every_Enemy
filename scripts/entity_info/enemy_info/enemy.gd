@@ -8,6 +8,7 @@ var current_health : int
 var speed : int
 var damage : int
 var stop_distance : float
+var face_direction : String
 
 var is_dead : bool = false
 var target : CharacterBody2D = null
@@ -46,11 +47,36 @@ func chase_player() -> void:
 	if distance > stop_distance:
 		var direction = global_position.direction_to(target.global_position)
 		velocity = direction * speed
+		update_anims(direction)
 	else:
 		velocity = Vector2.ZERO
+		update_anims(Vector2.ZERO)
 
 	move_and_slide()
 	
+
+func update_anims(direction : Vector2) -> void:
+	if direction.x < 0:
+		if animation_sprite.sprite_frames.has_animation("side_walk"):
+			animation_sprite.play("side_walk")
+			animation_sprite.flip_h = true
+		face_direction = "left"
+	elif direction.x > 0:
+		if animation_sprite.sprite_frames.has_animation("side_walk"):
+			animation_sprite.play("side_walk")
+			animation_sprite.flip_h = false
+		face_direction = "right"
+	elif direction.y < 0:
+		if animation_sprite.sprite_frames.has_animation("back_walk"):
+			animation_sprite.play("side_walk")
+		face_direction = "up"
+	elif direction.y > 0:
+		if animation_sprite.sprite_frames.has_animation("front_walk"):
+			animation_sprite.play("front_walk")
+		face_direction = "down"
+	else:
+		animation_sprite.pause()
+
 func take_damage(amount: int, dealer: Hitbox) -> void:
 	if not multiplayer.is_server() or is_dead:
 		return
