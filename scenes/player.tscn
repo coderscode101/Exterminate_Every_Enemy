@@ -18,7 +18,7 @@ bg_color = Color(0.06975145, 0.44557595, 0.12876979, 1)
 radius = 8.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kjit8"]
-size = Vector2(14, 27)
+size = Vector2(14, 25)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_fjrip"]
 atlas = ExtResource("2_g2els")
@@ -123,7 +123,7 @@ animations = [{
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vrfhb"]
-size = Vector2(11, 22)
+size = Vector2(7, 21)
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_qhqgy"]
 properties/0/path = NodePath(".:position")
@@ -191,7 +191,7 @@ script = ExtResource("2_tuyoq")
 metadata/_custom_type_script = "uid://cuoexhomjrin0"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=626864322]
-position = Vector2(1, 0.5)
+position = Vector2(0, 1.5)
 shape = SubResource("RectangleShape2D_kjit8")
 
 [node name="white_slash" parent="." unique_id=1846212999 instance=ExtResource("2_dqkch")]
@@ -205,7 +205,7 @@ sprite_frames = SubResource("SpriteFrames_lbhrr")
 animation = &"back_walk"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1387710044]
-position = Vector2(1.5, 2)
+position = Vector2(0, 1)
 shape = SubResource("RectangleShape2D_vrfhb")
 
 [node name="Movement" type="Node" parent="." unique_id=1526513650]
