@@ -1,7 +1,6 @@
 class_name Enemy
 extends CharacterBody2D
 
-signal died
 
 var max_health : int
 var current_health : int
@@ -150,7 +149,6 @@ func play_death_animation() -> void:
 	if animation_sprite.sprite_frames.has_animation("die"):
 		animation_sprite.play("die")
 	
-	died.emit()
 
 func on_death_finished() -> void:
 	pass

@@ -8,29 +8,33 @@ extends Enemy
 func _ready() -> void:
 	max_health = 50
 	speed = 50
-	damage = 0
-	attack_range = 20.0
+	damage = 10
+	attack_range = 12.0
 	
 	super._ready()
 
 
 @rpc("authority", "call_local", "reliable")
 func attack(direction: Vector2) -> void:	
+	#Makes sure when enemy cant move when attack
 	can_attack = false
 	is_attacking = true
 	
 	var facing: Vector2
 	
+	#finds what direction do to the attack
 	if abs(direction.x) > abs(direction.y):
 		facing = Vector2.RIGHT if direction.x >= 0 else Vector2.LEFT
 	else:
 		facing = Vector2.DOWN if direction.y >= 0 else Vector2.UP
 		
+	#moves attack to the correct position
 	hitbox_collision.position = facing * attack_offset
 	attack_anim.position = facing * attack_offset
-	
 	attack_anim.rotation_degrees = rad_to_deg(facing.angle())
 	
+	#Make animation show
+	attack_anim.visible = true
 	attack_anim.stop()
 	attack_anim.play("default")
 	
@@ -38,9 +42,6 @@ func attack(direction: Vector2) -> void:
 		hitbox_collision.set_deferred("disabled", false)
 		
 	await attack_anim.animation_finished
-	
-	if not is_inside_tree():
-		return
 		
 	if multiplayer.is_server():
 		hitbox_collision.set_deferred("disabled", true)
@@ -55,8 +56,9 @@ func attack(direction: Vector2) -> void:
 	if is_dead:
 		return
 		
+	#cooldown is set to wait for enemies next attack
 	if multiplayer.is_server():
 		await get_tree().create_timer(attack_cooldown).timeout
 		
-		if is_inside_tree() and not is_dead:
+		if not is_dead:
 			can_attack = true
