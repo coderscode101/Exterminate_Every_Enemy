@@ -407,6 +407,7 @@ func _apply_spectator_state() -> void:
 
 	$AnimatedSprite2D.visible = character_present
 	$Username.visible = character_present
+	$ProgressBar.visible = character_present
 
 	$white_slash.visible = false
 
