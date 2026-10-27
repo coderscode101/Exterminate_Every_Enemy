@@ -1,8 +1,7 @@
 extends CharacterBody2D
 var last_input_time: int = 0
-var char = KnightCharacter.new()
+var char = PlayerCharacter.new() #Do with this what you will
 var can_attack = true
-var special_ability = null
 
 #custom character signals, add or remove as needed
 signal health_changed
@@ -54,6 +53,20 @@ signal face_direction_changed
 		
 @export var animation_direction: Vector2 = Vector2.ZERO
 
+@export var auto_spectate_on_death: bool = true
+
+@export var is_spectating: bool = false:
+	set(value):
+		if is_spectating == value:
+			return
+
+		is_spectating = value
+
+		if is_node_ready():
+			_apply_spectator_state()
+
+var spectated_player_id: int = -1
+
 @onready var basic_attack_anim = $white_slash
 @onready var player_hurtbox = $Hurtbox
 @onready var player_hitbox = $Hitbox
@@ -64,6 +77,12 @@ signal face_direction_changed
 
 @onready var chat_history: RichTextLabel = $CanvasLayer/ChatPanel/ChatLayout/ChatHistory
 @onready var chat_input: LineEdit = $CanvasLayer/ChatPanel/ChatLayout/ChatInput
+
+@onready var announcement_label: Label = \
+	$CanvasLayer/DeathAnnouncement/AnnouncementLabel
+
+@onready var announcement_timer: Timer = \
+	$CanvasLayer/AnnouncementTimer
 
 var is_local_player_chat := false
 
@@ -91,6 +110,7 @@ func _ready() -> void:
 
 	
 	health_ui.visible = is_local_player
+	$CanvasLayer/DeathAnnouncement.visible = false
 
 	camera.enabled = is_local_player
 
@@ -98,52 +118,53 @@ func _ready() -> void:
 		camera.make_current()
 		lobby_id_label.text = "Lobby ID: " + GameNetwork.lobby_id
 		print("Camera activated for player ", name)
+		
+		GameNetwork.announcement_received.connect(
+			_on_announcement_received
+		)
+		announcement_timer.timeout.connect(
+			_on_announcement_timeout
+		)
+	_apply_spectator_state()
 
-	equip_special_ability()
-	
+
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 
-func _process(delta: float) -> void:
-	if not int(name) == multiplayer.get_unique_id():
-			return
-			
-	if is_local_player_chat and chat_input.has_focus():
+func _process(_delta: float) -> void:
+	if not is_local_player_chat:
 		return
-	
-	if (Input.is_action_just_pressed("basic_attack") 
-		or Input.is_action_just_pressed("basic_ability")) and can_attack:
+
+	if is_spectating:
+		var target = get_parent().get_node_or_null(str(spectated_player_id))
+
+		if (target == null or not target.char_alive or target.is_spectating):
+			_update_spectator_camera()
+
+		if chat_input.has_focus():
+			return
+
+		if Input.is_action_just_pressed("move_right"):
+			_cycle_spectator_target(1)
+
+		elif Input.is_action_just_pressed("move_left"):
+			_cycle_spectator_target(-1)
+
+		return
+
+	if not char_alive:
+		return
+
+	if chat_input.has_focus():
+		return
+
+	if Input.is_action_just_pressed("basic_attack") and can_attack:
 		if multiplayer.is_server():
 			basic_atk.rpc()
 		else:
 			submit_atk.rpc_id(1)
 	
-	if Input.is_action_just_pressed("special_ability") and special_ability != null and special_ability.can_use:
-		if multiplayer.is_server():
-			special_atk.rpc(get_face_vector())
-		else:
-			submit_special.rpc_id(1)
 
-func equip_special_ability() -> void:
-	if special_ability != null:
-		special_ability.queue_free()
-		special_ability = null
- 
-	if char.special_ability_scene == null:
-		return
- 
-	special_ability = char.special_ability_scene.instantiate()
-	add_child(special_ability)
- 
 
-func get_face_vector() -> Vector2:
-	if char_face_direction == "up":
-		return Vector2.UP
-	elif char_face_direction == "down":
-		return Vector2.DOWN
-	elif char_face_direction == "left":
-		return Vector2.LEFT
-	else:
-		return Vector2.RIGHT
 
 func updateFaceDirection(direction: float):
 	if direction < 0: #left
@@ -172,11 +193,24 @@ func _on_white_slash_animation_finished() -> void:
 # Receives damage details from any enemy Hitbox when hit
 
 func _on_damage_received(amount: int, dealer: Hitbox) -> void:
+	if not multiplayer.is_server():
+		return
+
+	if not char_alive:
+		return
 	curr_health -= amount
 
 # Handles player death
 func _on_character_died() -> void:
-	queue_free()
+	if not multiplayer.is_server():
+		return
+
+	can_attack = false
+
+	if auto_spectate_on_death:
+		is_spectating = true
+
+	GameNetwork.announce_player_death(username)
 
 @rpc("any_peer", "call_remote", "reliable")
 func submit_atk() -> void:
@@ -189,10 +223,16 @@ func submit_atk() -> void:
 	if sender != int(name):
 		return
 	
+	if not char_alive or is_spectating:
+		return
+
 	basic_atk.rpc()
 
 @rpc("authority", "call_local", "reliable")
 func basic_atk() -> void:
+	if not char_alive or is_spectating:
+		return
+		
 	if not can_attack:
 		return
 	
@@ -224,29 +264,7 @@ func basic_atk() -> void:
 		hitbox_collision.set_deferred("disabled", false)
 	
 	await get_tree().create_timer(1).timeout
-	can_attack = true
-
-@rpc("any_peer", "call_remote", "reliable")
-func submit_special() -> void:
-	if not multiplayer.is_server():
-		return
- 
-	var sender = multiplayer.get_remote_sender_id()
- 
-	if sender != int(name):
-		return
- 
-	if special_ability == null or not special_ability.can_use:
-		return
- 
-	special_atk.rpc(get_face_vector())
- 
-@rpc("authority", "call_local", "reliable")
-func special_atk(direction: Vector2) -> void:
-	if special_ability == null:
-		return
- 
-	special_ability.activate(get_face_vector())
+	can_attack = char_alive and not is_spectating
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not is_local_player_chat:
@@ -299,3 +317,124 @@ func _on_chat_received(sender_id: int, username: String, message: String) -> voi
 func _exit_tree() -> void:
 	if GameNetwork.chat_message_received.is_connected(_on_chat_received):
 		GameNetwork.chat_message_received.disconnect(_on_chat_received)
+	if GameNetwork.announcement_received.is_connected(_on_announcement_received):
+		GameNetwork.announcement_received.disconnect(_on_announcement_received)
+
+func _on_announcement_received(message: String) -> void:
+	if not is_local_player_chat:
+		return
+
+	announcement_label.text = message
+	$CanvasLayer/DeathAnnouncement.visible = true
+	announcement_timer.start()
+
+
+func _on_announcement_timeout() -> void:
+	$CanvasLayer/DeathAnnouncement.visible = false
+	
+func _apply_spectator_state() -> void:
+	var character_present := char_alive and not is_spectating
+
+	$AnimatedSprite2D.visible = character_present
+	$Username.visible = character_present
+
+	$white_slash.visible = false
+
+	if not character_present:
+		can_attack = false
+
+	if multiplayer.is_server():
+		$CollisionShape2D.set_deferred("disabled", not character_present)
+		$Hurtbox.set_deferred("monitoring", character_present)
+		$Hurtbox/CollisionShape2D.set_deferred("disabled", not character_present)
+		$Hitbox/CollisionShape2D.set_deferred("disabled", true)
+
+	if is_local_player_chat:
+		_update_spectator_camera()
+
+func _get_spectator_targets() -> Array[Node]:
+	var targets: Array[Node] = []
+
+	var players = get_parent()
+
+	for player in players.get_children():
+		if player == self:
+			continue
+
+		if not player.char_alive:
+			continue
+
+		if player.is_spectating:
+			continue
+
+		targets.append(player)
+
+	return targets
+	
+func _watch_player(player: Node) -> void:
+	var camera: Camera2D = player.get_node("Camera2D")
+
+	var previous_camera: Camera2D = get_viewport().get_camera_2d()
+
+	if previous_camera != null and previous_camera != camera:
+		previous_camera.enabled = false
+
+	camera.enabled = true
+	camera.make_current()
+
+	spectated_player_id = int(player.name)
+	
+func _cycle_spectator_target(direction: int) -> void:
+	var targets = _get_spectator_targets()
+
+	if targets.is_empty():
+		_clear_spectator_camera()
+		return
+
+	var current_index := -1
+
+	for i in range(targets.size()):
+		if int(targets[i].name) == spectated_player_id:
+			current_index = i
+			break
+
+	var next_index: int
+
+	if current_index == -1:
+		next_index = 0
+	else:
+		next_index = posmod(current_index + direction, targets.size())
+
+	_watch_player(targets[next_index])
+
+func _clear_spectator_camera() -> void:
+	var previous_camera = get_viewport().get_camera_2d()
+
+	if previous_camera != null and previous_camera != $Camera2D:
+		previous_camera.enabled = false
+
+	spectated_player_id = -1
+
+	$Camera2D.enabled = true
+	$Camera2D.make_current()
+	
+func _update_spectator_camera() -> void:
+	if not is_local_player_chat:
+		return
+
+	if not is_spectating:
+		_clear_spectator_camera()
+		return
+
+	var targets = _get_spectator_targets()
+
+	if targets.is_empty():
+		_clear_spectator_camera()
+		return
+
+	for player in targets:
+		if int(player.name) == spectated_player_id:
+			_watch_player(player)
+			return
+
+	_watch_player(targets[0])

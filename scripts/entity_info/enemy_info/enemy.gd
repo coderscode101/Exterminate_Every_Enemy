@@ -6,10 +6,17 @@ var max_health : int
 var current_health : int
 var speed : int
 var damage : int
-var stop_distance : float
+var face_direction : String
+var stop_distance : float = 0
 
 var is_dead : bool = false
 var target : CharacterBody2D = null
+
+var attack_range: float = 0.0
+var attack_cooldown: float = 1.5
+var attack_offset: float = 20.0
+var can_attack: bool = true
+var is_attacking: bool = false
 
 @onready var hurtbox : Hurtbox = $Hurtbox
 @onready var hitbox : Hitbox = $Hitbox
@@ -38,18 +45,56 @@ func _physics_process(delta: float) -> void:
 	
 	chase_player()
 
-func chase_player() -> void:	
+func chase_player() -> void:
+	if is_attacking:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		return
+		
 	var distance = global_position.distance_to(target.global_position)
-
+	var direction = global_position.direction_to(target.global_position)
+	
+	
+	#Sees if enemy is in attacking range
+	if attack_range > 0.0 and distance <= attack_range:
+		velocity = Vector2.ZERO
+		
+		if can_attack:
+			attack.rpc(direction)
+			
 	#checks when the enemy should stop chasing (this is mainly for ranged enemies)
-	if distance > stop_distance:
-		var direction = global_position.direction_to(target.global_position)
+	elif distance > stop_distance:
 		velocity = direction * speed
+		update_anims(direction)
 	else:
 		velocity = Vector2.ZERO
+		update_anims(Vector2.ZERO)
 
 	move_and_slide()
-	
+
+
+func update_anims(direction : Vector2) -> void:
+	if direction.x < 0:
+		if animation_sprite.sprite_frames.has_animation("side_walk"):
+			animation_sprite.play("side_walk")
+			animation_sprite.flip_h = true
+		face_direction = "left"
+	elif direction.x > 0:
+		if animation_sprite.sprite_frames.has_animation("side_walk"):
+			animation_sprite.play("side_walk")
+			animation_sprite.flip_h = false
+		face_direction = "right"
+	elif direction.y < 0:
+		if animation_sprite.sprite_frames.has_animation("back_walk"):
+			animation_sprite.play("side_walk")
+		face_direction = "up"
+	elif direction.y > 0:
+		if animation_sprite.sprite_frames.has_animation("front_walk"):
+			animation_sprite.play("front_walk")
+		face_direction = "down"
+	else:
+		animation_sprite.pause()
+
 func take_damage(amount: int, dealer: Hitbox) -> void:
 	if not multiplayer.is_server() or is_dead:
 		return
@@ -125,6 +170,11 @@ func play_death_animation() -> void:
 
 	if animation_sprite.sprite_frames.has_animation("die"):
 		animation_sprite.play("die")
+	
 
 func on_death_finished() -> void:
+	pass
+
+@rpc("authority", "call_local", "reliable")
+func attack(direction : Vector2) -> void:
 	pass

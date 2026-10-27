@@ -2,9 +2,19 @@
 extends Node
 
 signal chat_message_received(sender_id: int, username: String, message: String)
+signal announcement_received(message: String)
 
 const MAX_CHAT_LENGTH := 200
 const CHAT_COOLDOWN_MS := 500
+
+const DEATH_MESSAGES: Array[String] = [
+	"has died!",
+	"could not keep living!",
+	"was unprepared for battle!",
+	"met an unfortunate end!",
+	"fell in battle!",
+    "ran out of luck!"
+]
 
 var chat_filter = preload("res://scripts/game_info/bad_words_filter.gd").new()
 var last_chat_times: Dictionary = {}
@@ -233,3 +243,29 @@ func receive_chat_message(sender_id: int, username: String, message: String) -> 
 @rpc("authority", "call_remote", "reliable")
 func send_chat_error(error_message: String) -> void:
 	chat_message_received.emit(0, "System", error_message)
+func announce(message: String, also_send_to_chat: bool = true) -> void:
+	if not multiplayer.is_server():
+		return
+
+	receive_announcement.rpc(message)
+
+	if also_send_to_chat:
+		receive_chat_message.rpc(0, "System", message)
+
+
+@rpc("authority", "call_local", "reliable")
+func receive_announcement(message: String) -> void:
+	announcement_received.emit(message)
+	
+func announce_player_death(player_username: String) -> void:
+	if not multiplayer.is_server():
+		return
+
+	var display_name = player_username.strip_edges()
+
+	if display_name.is_empty():
+		display_name = "A player"
+
+	var message = display_name + " " + DEATH_MESSAGES.pick_random()
+
+	announce(message, true)

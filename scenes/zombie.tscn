@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://c0r00ve5dh1lx" path="res://scripts/entity_info/enemy_info/zombie.gd" id="1_xepks"]
 [ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/entity_info/HurtBox.gd" id="2_4gx57"]
 [ext_resource type="Texture2D" uid="uid://dqhlb00tqjh33" path="res://assets/enemies/zombie sprite sheet/zombie_spritesheet.png" id="2_ycv6i"]
+[ext_resource type="Texture2D" uid="uid://sx3vjm4ndngg" path="res://assets/enemies/zombie sprite sheet/zombie-assets.png" id="3_7pfmu"]
+[ext_resource type="PackedScene" uid="uid://cvjodcygaa3a0" path="res://assets/attack_animated_sprites/white_slash.tscn" id="3_pjjxt"]
 [ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/entity_info/HitBox.gd" id="3_ycv6i"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4gx57"]
@@ -42,8 +44,56 @@ atlas = ExtResource("2_ycv6i")
 region = Rect2(256, 96, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_u6hpf"]
-atlas = ExtResource("2_ycv6i")
+atlas = ExtResource("3_7pfmu")
+region = Rect2(0, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eskk2"]
+atlas = ExtResource("3_7pfmu")
+region = Rect2(32, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_us5qj"]
+atlas = ExtResource("3_7pfmu")
+region = Rect2(64, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xtb48"]
+atlas = ExtResource("3_7pfmu")
+region = Rect2(96, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f78au"]
+atlas = ExtResource("3_7pfmu")
 region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5ncdm"]
+atlas = ExtResource("3_7pfmu")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mxyu1"]
+atlas = ExtResource("3_7pfmu")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3fsw7"]
+atlas = ExtResource("3_7pfmu")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1nid1"]
+atlas = ExtResource("3_7pfmu")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fyb12"]
+atlas = ExtResource("3_7pfmu")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oscyj"]
+atlas = ExtResource("3_7pfmu")
+region = Rect2(32, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dnsdx"]
+atlas = ExtResource("3_7pfmu")
+region = Rect2(64, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_118du"]
+atlas = ExtResource("3_7pfmu")
+region = Rect2(96, 32, 32, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_4gx57"]
 animations = [{
@@ -76,26 +126,82 @@ animations = [{
 "texture": SubResource("AtlasTexture_ida1p")
 }],
 "loop": 0,
-"name": &"die",
+"name": &"_die",
 "speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_u6hpf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eskk2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_us5qj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xtb48")
+}],
+"loop": 1,
+"name": &"back_walk",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f78au")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5ncdm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mxyu1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3fsw7")
+}],
+"loop": 1,
+"name": &"front_walk",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1nid1")
 }],
 "loop": 0,
 "name": &"idle",
 "speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fyb12")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oscyj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dnsdx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_118du")
+}],
+"loop": 1,
+"name": &"side_walk",
+"speed": 5.0
 }]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_4gx57"]
-size = Vector2(7.25, 21)
+[sub_resource type="CircleShape2D" id="CircleShape2D_ycv6i"]
+radius = 6.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xw5by"]
 size = Vector2(9, 31.5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ksve4"]
 size = Vector2(5, 28)
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_4gx57"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
 
 [node name="Zombie" type="CharacterBody2D" unique_id=64995231]
 z_index = 1
@@ -104,15 +210,20 @@ script = ExtResource("1_xepks")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=260993815]
 position = Vector2(0, -2)
 sprite_frames = SubResource("SpriteFrames_4gx57")
-animation = &"die"
+animation = &"_die"
+
+[node name="ZombieAttack" parent="." unique_id=1846212999 instance=ExtResource("3_pjjxt")]
+z_index = 1
+position = Vector2(17, 0)
+scale = Vector2(0.9436159, 1)
 
 [node name="Hitbox" type="Area2D" parent="." unique_id=1132786109]
 script = ExtResource("3_ycv6i")
 metadata/_custom_type_script = "uid://bebscrit4x05l"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=940148129]
-position = Vector2(4, -1)
-shape = SubResource("RectangleShape2D_4gx57")
+position = Vector2(-5, -2)
+shape = SubResource("CircleShape2D_ycv6i")
 
 [node name="Hurtbox" type="Area2D" parent="." unique_id=963479835]
 script = ExtResource("2_4gx57")
@@ -125,3 +236,6 @@ shape = SubResource("RectangleShape2D_xw5by")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2132505368]
 position = Vector2(-5, -2)
 shape = SubResource("RectangleShape2D_ksve4")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=358815179]
+replication_config = SubResource("SceneReplicationConfig_4gx57")
