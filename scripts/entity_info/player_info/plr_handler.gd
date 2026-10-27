@@ -1,7 +1,8 @@
 extends CharacterBody2D
 var last_input_time: int = 0
-var char = PlayerCharacter.new() #Do with this what you will
+var char = KnightCharacter.new()
 var can_attack = true
+var special_ability = null
 
 #custom character signals, add or remove as needed
 signal health_changed
@@ -125,6 +126,7 @@ func _ready() -> void:
 		announcement_timer.timeout.connect(
 			_on_announcement_timeout
 		)
+	equip_special_ability()
 	_apply_spectator_state()
 
 
@@ -157,14 +159,48 @@ func _process(_delta: float) -> void:
 	if chat_input.has_focus():
 		return
 
-	if Input.is_action_just_pressed("basic_attack") and can_attack:
+	if (Input.is_action_just_pressed("basic_attack") 
+		or Input.is_action_just_pressed("basic_ability")) and can_attack:
 		if multiplayer.is_server():
 			basic_atk.rpc()
 		else:
 			submit_atk.rpc_id(1)
 	
+	if Input.is_action_just_pressed("special_ability") and special_ability != null and special_ability.can_use:
+		var aim := get_aim_vector()
+		if multiplayer.is_server():
+			special_atk.rpc(aim)
+		else:
+			submit_special.rpc_id(1, aim)
 
+func equip_special_ability() -> void:
+	if special_ability != null:
+		special_ability.queue_free()
+		special_ability = null
+ 
+	if char.special_ability_scene == null:
+		return
+ 
+	special_ability = char.special_ability_scene.instantiate()
+	add_child(special_ability)
+ 
 
+func get_face_vector() -> Vector2:
+	if char_face_direction == "up":
+		return Vector2.UP
+	elif char_face_direction == "down":
+		return Vector2.DOWN
+	elif char_face_direction == "left":
+		return Vector2.LEFT
+	else:
+		return Vector2.RIGHT
+
+# Direction from the player to the mouse cursor
+func get_aim_vector() -> Vector2:
+	var aim := get_global_mouse_position() - global_position
+	if aim.length() < 1.0:
+		return get_face_vector()
+	return aim.normalized()
 
 func updateFaceDirection(direction: float):
 	if direction < 0: #left
@@ -265,6 +301,40 @@ func basic_atk() -> void:
 	
 	await get_tree().create_timer(1).timeout
 	can_attack = char_alive and not is_spectating
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func submit_special(direction: Vector2) -> void:
+	if not multiplayer.is_server():
+		return
+ 
+	var sender = multiplayer.get_remote_sender_id()
+ 
+	if sender != int(name):
+		return
+
+	if not char_alive or is_spectating:
+		return
+
+	if special_ability == null or not special_ability.can_use:
+		return
+
+	if not direction.is_finite() or direction.length() < 0.1:
+		direction = get_face_vector()
+ 
+	special_atk.rpc(direction.normalized())
+
+
+@rpc("authority", "call_local", "reliable")
+func special_atk(direction: Vector2) -> void:
+	if not char_alive or is_spectating:
+		return
+	
+	if special_ability == null:
+		return
+ 
+	special_ability.activate(direction)
+
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not is_local_player_chat:

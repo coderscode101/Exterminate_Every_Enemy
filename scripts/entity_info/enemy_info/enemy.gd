@@ -18,6 +18,10 @@ var attack_offset: float = 20.0
 var can_attack: bool = true
 var is_attacking: bool = false
 
+var knockback_resistance: float = 0.0
+var knockback_velocity: Vector2 = Vector2.ZERO
+const KNOCKBACK_DECAY: float = 600.0
+
 @onready var hurtbox : Hurtbox = $Hurtbox
 @onready var hitbox : Hitbox = $Hitbox
 @onready var animation_sprite : AnimatedSprite2D = $AnimatedSprite2D
@@ -35,7 +39,10 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		velocity = Vector2.ZERO
 		return
-	
+
+	if update_knockback(delta):
+		return
+
 	target = find_nearest_player()
 	
 	if target == null:
@@ -109,7 +116,37 @@ func take_damage(amount: int, dealer: Hitbox) -> void:
 
 	if current_health <= 0:
 		die()
-		
+	
+	apply_knockback(dealer)
+
+func apply_knockback(dealer: Hitbox) -> void:
+	if dealer.knockback_distance <= 0.0:
+		return
+	
+	var distance: float = dealer.knockback_distance * (1.0 - knockback_resistance)
+	if distance <= 0.0:
+		return
+	
+	var attacker := dealer.get_parent() as Node2D
+	if attacker == null:
+		return
+	
+	var direction: Vector2 = attacker.global_position.direction_to(global_position)
+	
+	# starting speed needed to slide exactly x distance pixels while slowing down
+	knockback_velocity = direction * sqrt(2.0 * KNOCKBACK_DECAY * distance)
+ 
+# Moves the enemy along the knockback push. Returns true while a push is active.
+func update_knockback(delta: float) -> bool:
+	if knockback_velocity == Vector2.ZERO:
+		return false
+	
+	velocity = knockback_velocity
+	move_and_slide()
+	knockback_velocity = knockback_velocity.move_toward(Vector2.ZERO, KNOCKBACK_DECAY * delta)
+	return true
+
+
 func find_nearest_player() -> CharacterBody2D:
 	var game = get_tree().current_scene
 

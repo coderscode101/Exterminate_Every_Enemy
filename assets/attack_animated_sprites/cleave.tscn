@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bm8cas0mxhswl" path="res://scripts/abilities/cleave_ability.gd" id="1_c2ydx"]
 [ext_resource type="PackedScene" uid="uid://cvjodcygaa3a0" path="res://assets/attack_animated_sprites/white_slash.tscn" id="2_slash"]
+[ext_resource type="AudioStream" uid="uid://d2miet82smnum" path="res://assets/attacks/cleave_swing.wav" id="3_cc80d"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_cleave"]
 radius = 17.0
@@ -18,3 +19,7 @@ visible = false
 modulate = Color(1, 0.6, 0.6, 1)
 z_index = 1
 scale = Vector2(2, 2)
+
+[node name="SwingSound" type="AudioStreamPlayer2D" parent="." unique_id=1327851079]
+stream = ExtResource("3_cc80d")
+max_distance = 70.0

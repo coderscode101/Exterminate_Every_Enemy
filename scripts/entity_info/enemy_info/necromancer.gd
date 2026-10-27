@@ -34,6 +34,9 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		return
 
+	if update_knockback(delta):
+		return
+
 	target = find_nearest_player()
 
 	if target == null:
