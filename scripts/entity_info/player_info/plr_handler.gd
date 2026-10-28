@@ -7,6 +7,13 @@ const BASIC_ATTACK_COOLDOWN: float = 1.0
 var basic_cooldown_left: float = 0.0
 var ability_cooldown_left: float = 0.0
 var ability_cooldown_duration: float = 0.0
+@export var heal_amount: int = 5
+@export var heal_interval: float = 1.0
+@export var heal_delay: float = 5.0
+
+var time_since_damage: float = 0.0
+var heal_elapsed: float = 0.0
+
 
 #custom character signals, add or remove as needed
 signal health_changed
@@ -187,7 +194,28 @@ func _process(delta: float) -> void:
 			special_atk.rpc(aim)
 		else:
 			submit_special.rpc_id(1, aim)
+			
+func _physics_process(delta: float) -> void:
+	if not multiplayer.is_server():
+		return
 
+	if not char_alive or is_spectating:
+		return
+
+	if curr_health >= max_health:
+		heal_elapsed = 0.0
+		return
+
+	time_since_damage += delta
+
+	if time_since_damage < heal_delay:
+		return
+
+	heal_elapsed += delta
+
+	if heal_elapsed >= heal_interval:
+		heal_elapsed -= heal_interval
+		curr_health = mini(curr_health + heal_amount, max_health)
 func equip_special_ability() -> void:
 	if special_ability != null:
 		special_ability.queue_free()
@@ -254,6 +282,14 @@ func _on_damage_received(amount: int, dealer: Hitbox) -> void:
 
 	if not char_alive:
 		return
+
+	if amount <= 0:
+		return
+
+	# Restart the healing delay after taking damage
+	time_since_damage = 0.0
+	heal_elapsed = 0.0
+
 	curr_health -= amount
 
 # Handles player death
