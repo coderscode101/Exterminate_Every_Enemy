@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://c1xp340kvb4l3" path="res://scripts/game_info/game.gd" id="1_1l615"]
 [ext_resource type="Texture2D" uid="uid://c3tbwlsukxa7e" path="res://assets/forest-tileset.png" id="2_31g0r"]
 [ext_resource type="AudioStream" uid="uid://c1yfl7vxhh6ud" path="res://assets/music/Lobby Music.mp3" id="3_1soge"]
+[ext_resource type="PackedScene" uid="uid://b7os3xjlt3fc1" path="res://scenes/enemy_death_sound.tscn" id="4_31g0r"]
 [ext_resource type="Script" uid="uid://cp04mmr0c3aot" path="res://scripts/game_info/round_manager.gd" id="4_fl2v4"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lnu2h"]
@@ -46,6 +47,8 @@ stream = ExtResource("3_1soge")
 autoplay = true
 
 [node name="Enemies" type="Node2D" parent="." unique_id=11458640]
+
+[node name="EnemyDeathSound" parent="Enemies" unique_id=1872338296 instance=ExtResource("4_31g0r")]
 
 [node name="EnemySpawner" type="MultiplayerSpawner" parent="." unique_id=1956737587]
 spawn_path = NodePath("../Enemies")
