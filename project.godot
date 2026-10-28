@@ -19,6 +19,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 GameNetwork="*uid://u8x6vc7ikcyl"
 User="*uid://c8n3cgx88b5gd"
+StartRoundController="*uid://b8itvqj7mgpxj"
 
 [display]
 

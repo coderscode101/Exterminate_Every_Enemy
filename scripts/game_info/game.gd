@@ -94,3 +94,7 @@ func remove_player(peer_id: int) -> void:
 
 	if player:
 		player.queue_free()
+
+
+func _on_start_round_button_pressed() -> void:
+	pass # Replace with function body.
