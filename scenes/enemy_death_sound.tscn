@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://b7os3xjlt3fc1"]
+
+[ext_resource type="AudioStream" uid="uid://dcslvtq3m357d" path="res://assets/music/Enemies death sound.mp3" id="1_1i2o1"]
+[ext_resource type="Script" uid="uid://dqgg6g2cj6w3p" path="res://scripts/entity_info/enemy_info/death_sound.gd" id="2_jdryr"]
+
+[node name="EnemyDeathSound" type="Node2D" unique_id=1872338296]
+
+[node name="DeathSound" type="AudioStreamPlayer2D" parent="." unique_id=1601944082]
+stream = ExtResource("1_1i2o1")
+script = ExtResource("2_jdryr")

@@ -30,6 +30,7 @@ const KNOCKBACK_DECAY: float = 600.0
 @onready var hurtbox : Hurtbox = $Hurtbox
 @onready var hitbox : Hitbox = $Hitbox
 @onready var animation_sprite : AnimatedSprite2D = $AnimatedSprite2D
+@onready var death_sound: AudioStreamPlayer2D = $DeathSound
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -191,9 +192,13 @@ func die() -> void:
 	if animation_sprite.sprite_frames.has_animation("die"):
 		await animation_sprite.animation_finished
 
+	if death_sound.stream != null:
+		death_sound.play()
+		
 	on_death_finished()
 	queue_free()
-
+	
+	
 @rpc("authority", "call_local", "reliable")
 func play_death_animation() -> void:
 	is_dead = true
