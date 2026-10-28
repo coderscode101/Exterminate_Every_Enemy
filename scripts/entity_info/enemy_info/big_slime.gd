@@ -38,7 +38,7 @@ func set_up_slime() -> void:
 			damage = 20
 			scale = Vector2(1.5,1.5)
 			
-	current_health = max_health
+	curr_health = max_health
 	
 #When slime dies function finds whats the next slide the slime will be 
 #and spawn those slimes

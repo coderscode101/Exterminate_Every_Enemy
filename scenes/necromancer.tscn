@@ -2,10 +2,17 @@
 
 [ext_resource type="Script" uid="uid://1sfqghqj4iio" path="res://scripts/entity_info/enemy_info/necromancer.gd" id="1_k0f2p"]
 [ext_resource type="Texture2D" uid="uid://dryjct4fo6ngr" path="res://assets/enemies/necromancer/necromancer-assets.png" id="2_k0f2p"]
+[ext_resource type="Script" uid="uid://cmwkiofl8lp5s" path="res://scripts/entity_info/health_bar.gd" id="2_xohch"]
 [ext_resource type="PackedScene" uid="uid://cvjodcygaa3a0" path="res://assets/attack_animated_sprites/white_slash.tscn" id="3_xohch"]
 [ext_resource type="Texture2D" uid="uid://bf6hwwgwtp3ys" path="res://assets/enemies/necromancer/smoke_explosion.png" id="4_k0f2p"]
 [ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/entity_info/HitBox.gd" id="4_lw05v"]
 [ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/entity_info/HurtBox.gd" id="5_y0fdo"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lw05v"]
+bg_color = Color(0.070220344, 0.30176237, 0.10890301, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y0fdo"]
+bg_color = Color(0.06975145, 0.44557595, 0.12876979, 1)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_klkqf"]
 atlas = ExtResource("2_k0f2p")
@@ -254,10 +261,28 @@ size = Vector2(5, 28)
 properties/0/path = NodePath(".:position")
 properties/0/spawn = true
 properties/0/replication_mode = 1
+properties/1/path = NodePath(".:curr_health")
+properties/1/spawn = true
+properties/1/replication_mode = 1
 
 [node name="Necromancer" type="CharacterBody2D" unique_id=64995231]
 z_index = 1
 script = ExtResource("1_k0f2p")
+
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=32433030]
+anchors_preset = -1
+anchor_right = 0.11805555
+anchor_bottom = 0.013888889
+offset_left = -18.0
+offset_top = -23.0
+offset_right = 10.0
+offset_bottom = -19.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_lw05v")
+theme_override_styles/fill = SubResource("StyleBoxFlat_y0fdo")
+show_percentage = false
+script = ExtResource("2_xohch")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=260993815]
 position = Vector2(0, -2)
