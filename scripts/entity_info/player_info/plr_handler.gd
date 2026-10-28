@@ -3,6 +3,10 @@ var last_input_time: int = 0
 var char = KnightCharacter.new()
 var can_attack = true
 var special_ability = null
+const BASIC_ATTACK_COOLDOWN: float = 1.0
+var basic_cooldown_left: float = 0.0
+var ability_cooldown_left: float = 0.0
+var ability_cooldown_duration: float = 0.0
 
 #custom character signals, add or remove as needed
 signal health_changed
@@ -85,6 +89,10 @@ var spectated_player_id: int = -1
 @onready var announcement_timer: Timer = \
 	$CanvasLayer/AnnouncementTimer
 
+@onready var attack_cooldown_bar: ProgressBar = $CanvasLayer/CooldownDisplay/AttackColumn/AttackCooldown
+@onready var ability_cooldown_bar: ProgressBar = $CanvasLayer/CooldownDisplay/AbilityColumn/AbilityCooldown
+@onready var ability_cooldown_column: VBoxContainer = $CanvasLayer/CooldownDisplay/AbilityColumn
+
 var is_local_player_chat := false
 
 func _ready() -> void:
@@ -127,12 +135,19 @@ func _ready() -> void:
 			_on_announcement_timeout
 		)
 	equip_special_ability()
+	_update_cooldown_display()
 	_apply_spectator_state()
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	basic_cooldown_left = maxf(0.0, basic_cooldown_left - delta)
+	ability_cooldown_left = maxf(0.0, ability_cooldown_left - delta)
+
+	if is_local_player_chat:
+		_update_cooldown_display()
+
 	if not is_local_player_chat:
 		return
 
@@ -180,9 +195,14 @@ func equip_special_ability() -> void:
  
 	if char.special_ability_scene == null:
 		return
- 
+		
+	ability_cooldown_left = 0.0
+	ability_cooldown_duration = 0.0
+	
 	special_ability = char.special_ability_scene.instantiate()
 	add_child(special_ability)
+	
+	ability_cooldown_duration = maxf(0.0, float(special_ability.get("cooldown")))
  
 
 func get_face_vector() -> Vector2:
@@ -273,6 +293,7 @@ func basic_atk() -> void:
 		return
 	
 	can_attack = false
+	basic_cooldown_left = BASIC_ATTACK_COOLDOWN
 	
 	#Attack position based on face direction
 	if char_face_direction == "up":
@@ -299,7 +320,7 @@ func basic_atk() -> void:
 	if hitbox_collision:
 		hitbox_collision.set_deferred("disabled", false)
 	
-	await get_tree().create_timer(1).timeout
+	await get_tree().create_timer(BASIC_ATTACK_COOLDOWN).timeout
 	can_attack = char_alive and not is_spectating
 
 
@@ -333,7 +354,11 @@ func special_atk(direction: Vector2) -> void:
 	if special_ability == null:
 		return
  
+	if not special_ability.can_use:
+		return
+
 	special_ability.activate(direction)
+	ability_cooldown_left = ability_cooldown_duration
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -509,3 +534,13 @@ func _update_spectator_camera() -> void:
 			return
 
 	_watch_player(targets[0])
+
+func _update_cooldown_display() -> void:
+	attack_cooldown_bar.value = 1.0 - basic_cooldown_left / BASIC_ATTACK_COOLDOWN
+
+	ability_cooldown_column.visible = special_ability != null
+
+	if ability_cooldown_duration > 0.0:
+		ability_cooldown_bar.value = 1.0 - ability_cooldown_left / ability_cooldown_duration
+	else:
+		ability_cooldown_bar.value = 1.0

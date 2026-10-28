@@ -145,6 +145,18 @@ properties/5/path = NodePath(".:is_spectating")
 properties/5/spawn = true
 properties/5/replication_mode = 1
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3v2ag"]
+bg_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y4r1p"]
+bg_color = Color(0, 0.6, 0.6, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jej6c"]
+bg_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d2wvv"]
+bg_color = Color(0.9706858, 0.28817594, 0.68681103, 1)
+
 [node name="Player" type="CharacterBody2D" unique_id=435094689]
 y_sort_enabled = true
 position = Vector2(-31, -1)
@@ -281,6 +293,49 @@ offset_bottom = 41.0
 layout_mode = 2
 
 [node name="AnnouncementTimer" type="Timer" parent="CanvasLayer" unique_id=1094710147]
+
+[node name="CooldownDisplay" type="HBoxContainer" parent="CanvasLayer" unique_id=1322085260]
+offset_top = 324.0
+offset_right = 133.0
+offset_bottom = 460.0
+
+[node name="AttackColumn" type="VBoxContainer" parent="CanvasLayer/CooldownDisplay" unique_id=1216799462]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AttackCooldown" type="ProgressBar" parent="CanvasLayer/CooldownDisplay/AttackColumn" unique_id=489372844]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/background = SubResource("StyleBoxFlat_3v2ag")
+theme_override_styles/fill = SubResource("StyleBoxFlat_y4r1p")
+max_value = 1.0
+value = 1.0
+fill_mode = 3
+show_percentage = false
+
+[node name="AttackLabel" type="Label" parent="CanvasLayer/CooldownDisplay/AttackColumn" unique_id=2091431001]
+layout_mode = 2
+text = "Attack"
+horizontal_alignment = 1
+
+[node name="AbilityColumn" type="VBoxContainer" parent="CanvasLayer/CooldownDisplay" unique_id=1695465701]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AbilityCooldown" type="ProgressBar" parent="CanvasLayer/CooldownDisplay/AbilityColumn" unique_id=45047759]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/background = SubResource("StyleBoxFlat_jej6c")
+theme_override_styles/fill = SubResource("StyleBoxFlat_d2wvv")
+max_value = 1.0
+value = 1.0
+fill_mode = 3
+show_percentage = false
+
+[node name="AbilityLabel" type="Label" parent="CanvasLayer/CooldownDisplay/AbilityColumn" unique_id=1608973964]
+layout_mode = 2
+text = "Ability"
+horizontal_alignment = 1
 
 [connection signal="character_died" from="." to="." method="_on_character_died"]
 [connection signal="movement_speed_changed" from="." to="Movement" method="_on_player_movement_speed_changed"]
