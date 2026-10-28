@@ -1,9 +1,14 @@
 class_name Enemy
 extends CharacterBody2D
 
+signal health_changed
 
-var max_health : int
-var current_health : int
+@export var max_health : int
+@export var curr_health : int:
+	set(value):
+		curr_health = value
+		health_changed.emit()
+
 var speed : int
 var damage : int
 var face_direction : String
@@ -28,7 +33,7 @@ const KNOCKBACK_DECAY: float = 600.0
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	current_health = max_health
+	curr_health = max_health
 	hurtbox.damage_received.connect(take_damage)
 	
 	if hitbox:
@@ -109,12 +114,12 @@ func take_damage(amount: int, dealer: Hitbox) -> void:
 	if dealer.get_parent() is Enemy:
 		return
 
-	current_health -= amount
+	curr_health -= amount
 
 	print("Enemy taking damage: ", name)
-	print("Health remaining: ", current_health)
+	print("Health remaining: ", curr_health)
 
-	if current_health <= 0:
+	if curr_health <= 0:
 		die()
 	
 	apply_knockback(dealer)

@@ -2,10 +2,17 @@
 
 [ext_resource type="Script" uid="uid://c0r00ve5dh1lx" path="res://scripts/entity_info/enemy_info/zombie.gd" id="1_xepks"]
 [ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/entity_info/HurtBox.gd" id="2_4gx57"]
+[ext_resource type="Script" uid="uid://cmwkiofl8lp5s" path="res://scripts/entity_info/health_bar.gd" id="2_7pfmu"]
 [ext_resource type="Texture2D" uid="uid://dqhlb00tqjh33" path="res://assets/enemies/zombie sprite sheet/zombie_spritesheet.png" id="2_ycv6i"]
 [ext_resource type="Texture2D" uid="uid://sx3vjm4ndngg" path="res://assets/enemies/zombie sprite sheet/zombie-assets.png" id="3_7pfmu"]
 [ext_resource type="PackedScene" uid="uid://cvjodcygaa3a0" path="res://assets/attack_animated_sprites/white_slash.tscn" id="3_pjjxt"]
 [ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/entity_info/HitBox.gd" id="3_ycv6i"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3fthk"]
+bg_color = Color(0.070220344, 0.30176237, 0.10890301, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_aetfh"]
+bg_color = Color(0.06975145, 0.44557595, 0.12876979, 1)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4gx57"]
 atlas = ExtResource("2_ycv6i")
@@ -202,10 +209,28 @@ size = Vector2(5, 28)
 properties/0/path = NodePath(".:position")
 properties/0/spawn = true
 properties/0/replication_mode = 1
+properties/1/path = NodePath(".:curr_health")
+properties/1/spawn = true
+properties/1/replication_mode = 1
 
 [node name="Zombie" type="CharacterBody2D" unique_id=64995231]
 z_index = 1
 script = ExtResource("1_xepks")
+
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=1110773608]
+anchors_preset = -1
+anchor_right = 0.11805555
+anchor_bottom = 0.013888889
+offset_left = -18.0
+offset_top = -23.0
+offset_right = 10.0
+offset_bottom = -19.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_3fthk")
+theme_override_styles/fill = SubResource("StyleBoxFlat_aetfh")
+show_percentage = false
+script = ExtResource("2_7pfmu")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=260993815]
 position = Vector2(0, -2)
