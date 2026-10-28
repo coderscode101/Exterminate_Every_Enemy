@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dcslvtq3m357d"
+path="res://.godot/imported/Enemies death sound.mp3-fa6e11e49a9609a2b21a57379c104d17.mp3str"
+
+[deps]
+
+source_file="res://assets/music/Enemies death sound.mp3"
+dest_files=["res://.godot/imported/Enemies death sound.mp3-fa6e11e49a9609a2b21a57379c104d17.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
