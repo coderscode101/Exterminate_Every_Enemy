@@ -1,7 +1,7 @@
 class_name Necromancer
 extends Enemy
 
-var summon_cooldown : int = 15
+var summon_cooldown : int = 5
 var can_summon = true
 
 
@@ -27,7 +27,7 @@ func _ready() -> void:
 	super._ready()
 
 
-var summon_timer : float = 8
+var summon_timer : float = 4
 
 func _physics_process(delta: float) -> void:
 	if is_dead:
@@ -48,7 +48,7 @@ func _physics_process(delta: float) -> void:
 		summon_timer -= delta
 		if summon_timer <= 0.0:
 			summon_timer = summon_cooldown
-			var offset := Vector2.from_angle(randf() * TAU) * randf_range(27.5, 32.5)
+			var offset := Vector2.from_angle(randf() * TAU) * randf_range(40, 50)
 			minion_spawner.spawn(target.global_position + offset)
 
 	run_from_player()
