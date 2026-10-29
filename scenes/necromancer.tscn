@@ -255,7 +255,7 @@ size = Vector2(7.25, 21)
 size = Vector2(9, 31.5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ksve4"]
-size = Vector2(5, 28)
+size = Vector2(12, 24)
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_4gx57"]
 properties/0/path = NodePath(".:position")
@@ -316,7 +316,7 @@ position = Vector2(-4.5, -1.75)
 shape = SubResource("RectangleShape2D_xw5by")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2132505368]
-position = Vector2(-5, -2)
+position = Vector2(0, 1)
 shape = SubResource("RectangleShape2D_ksve4")
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=358815179]
