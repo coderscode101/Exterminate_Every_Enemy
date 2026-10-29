@@ -6,13 +6,13 @@ const ROUNDS : Array[Dictionary] = [
 	{"necromancer" : 1},
 	{"zombie": 5},
 	{"zombie": 5, "big_slime": 1},
-	{"zombie": 7, "big_slime": 1},
-	{"zombie": 8, "big_slime": 2},
-	{"zombie": 10, "big_slime": 2},
-	{"zombie": 12, "big_slime": 2},
-	{"zombie": 14, "big_slime": 3},
-	{"zombie": 16, "big_slime": 3},
-	{"zombie": 20, "big_slime": 4}
+	{"zombie": 7, "big_slime": 1, "necromancer": 1},
+	{"zombie": 8, "big_slime": 3},
+	{"zombie": 10, "big_slime": 3, "necromancer" : 2},
+	{"zombie": 12, "big_slime": 5},
+	{"zombie": 14, "big_slime": 3, "necromancer" : 3},
+	{"zombie": 16, "big_slime": 6},
+	{"zombie": 20, "big_slime": 6, "necromancer" : 4}
 ]
 
 const ENEMY_SCENES : Dictionary = {
