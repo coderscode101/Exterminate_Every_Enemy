@@ -30,6 +30,9 @@ const KNOCKBACK_DECAY: float = 600.0
 @onready var hurtbox : Hurtbox = $Hurtbox
 @onready var hitbox : Hitbox = $Hitbox
 @onready var animation_sprite : AnimatedSprite2D = $AnimatedSprite2D
+@export var death_sound_stream: AudioStream = preload("res://assets/music/Enemies death sound.mp3")
+
+var death_sound: AudioStreamPlayer2D
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -190,15 +193,18 @@ func die() -> void:
 
 	if animation_sprite.sprite_frames.has_animation("die"):
 		await animation_sprite.animation_finished
-
+		
 	on_death_finished()
 	queue_free()
-
+	
+	
 @rpc("authority", "call_local", "reliable")
 func play_death_animation() -> void:
 	is_dead = true
 	velocity = Vector2.ZERO
-
+	
+	# Play death sound on all clients
+	play_death_sound()
 	#disables hurt and hit boxes so damages dont take or do damage
 	hurtbox.set_deferred("monitoring", false)
 	hurtbox.set_deferred("monitorable", false)
@@ -213,7 +219,15 @@ func play_death_animation() -> void:
 	if animation_sprite.sprite_frames.has_animation("die"):
 		animation_sprite.play("die")
 	
-
+func play_death_sound() -> void:
+	var player := AudioStreamPlayer2D.new()
+	player.stream = death_sound_stream
+	player.global_position = global_position
+	player.finished.connect(player.queue_free)
+	get_tree().current_scene.add_child(player)
+	player.play()
+	
+	
 func on_death_finished() -> void:
 	pass
 
