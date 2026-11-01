@@ -58,9 +58,8 @@ func typing_confirmed_password(new_text: String) -> void:
 #and makes a create user attempt
 func button_pressed() -> void:
 	#Sends request to server and sees if their a error
-	http_request.set_tls_options(TLSOptions.client_unsafe())
 	var error = http_request.request(
-		"https://44.222.228.175/php_files/signup.php",
+		"https://exterminateeveryenemy.online/php_files/signup.php",
 		["Content-Type: application/json"],
 		HTTPClient.METHOD_POST,
 		JSON.stringify({
