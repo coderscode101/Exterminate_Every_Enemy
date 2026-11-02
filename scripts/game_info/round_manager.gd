@@ -3,7 +3,7 @@ class_name RoundManager
 extends Node
 
 const ROUNDS : Array[Dictionary] = [
-	{"necromancer" : 1},
+	{"necromancer_boss" : 1},
 	{"zombie": 5},
 	{"zombie": 5, "big_slime": 1},
 	{"zombie": 7, "big_slime": 1, "necromancer": 1},
@@ -19,7 +19,8 @@ const ENEMY_SCENES : Dictionary = {
 	"zombie" : preload("res://scenes/zombie.tscn"),
 	"big_slime" : preload("res://scenes/big_slime.tscn"),
 	"skeleton" : preload("res://scenes/skeleton.tscn"),
-	"necromancer" : preload("res://scenes/necromancer.tscn")
+	"necromancer" : preload("res://scenes/necromancer.tscn"),
+	"necromancer_boss" : preload("res://scenes/necromancer_boss.tscn")
 }
 
 var spawn_delay : float = 0.5
