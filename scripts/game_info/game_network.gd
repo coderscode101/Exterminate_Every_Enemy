@@ -243,14 +243,15 @@ func receive_chat_message(sender_id: int, username: String, message: String) -> 
 @rpc("authority", "call_remote", "reliable")
 func send_chat_error(error_message: String) -> void:
 	chat_message_received.emit(0, "System", error_message)
-func announce(message: String, also_send_to_chat: bool = true) -> void:
+	
+func announce(message: String, also_send_to_chat: bool = true, sender_name: String = "System") -> void:
 	if not multiplayer.is_server():
 		return
 
 	receive_announcement.rpc(message)
 
 	if also_send_to_chat:
-		receive_chat_message.rpc(0, "System", message)
+		receive_chat_message.rpc(0, sender_name, message)
 
 
 @rpc("authority", "call_local", "reliable")

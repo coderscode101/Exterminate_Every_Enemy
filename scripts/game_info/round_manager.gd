@@ -3,7 +3,7 @@ class_name RoundManager
 extends Node
 
 const ROUNDS : Array[Dictionary] = [
-	{"necromancer_boss" : 1},
+	{"Necromancer" : 1},
 	{"zombie": 5},
 	{"zombie": 5, "big_slime": 1},
 	{"zombie": 7, "big_slime": 1, "necromancer": 1},
@@ -20,7 +20,11 @@ const ENEMY_SCENES : Dictionary = {
 	"big_slime" : preload("res://scenes/big_slime.tscn"),
 	"skeleton" : preload("res://scenes/skeleton.tscn"),
 	"necromancer" : preload("res://scenes/necromancer.tscn"),
-	"necromancer_boss" : preload("res://scenes/necromancer_boss.tscn")
+	"Necromancer" : preload("res://scenes/necromancer_boss.tscn")
+}
+
+const BOSSES : Dictionary = {
+	"Necromancer" : preload("res://scenes/necromancer_boss.tscn")
 }
 
 var spawn_delay : float = 0.5
@@ -59,6 +63,9 @@ func start_round() -> void:
 		print("No spawn points, cant spawn enemies")
 		return
 		
+	if announce_boss(ROUNDS[current_round]):
+		await get_tree().create_timer(3).timeout
+	
 	update_round.rpc(current_round)
 	
 	await spawn_round(ROUNDS[current_round])
@@ -162,3 +169,15 @@ func update_round(round_number: int) -> void:
 func update_game_won() -> void:
 	game_won = true
 	print("Game Won!")
+
+func announce_boss(enemy_count : Dictionary) -> bool:
+	if not multiplayer.is_server():
+		return false
+	
+	for enemy in enemy_count:
+		if BOSSES.has(enemy):
+			var enemy_scene = ENEMY_SCENES[enemy].instantiate()
+			GameNetwork.announce(enemy_scene.announce_boss(),true, enemy)
+			return true
+			
+	return false

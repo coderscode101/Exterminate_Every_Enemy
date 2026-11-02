@@ -438,12 +438,7 @@ func _on_chat_received(sender_id: int, username: String, message: String) -> voi
 	if not is_local_player_chat:
 		return
 
-	if sender_id == 0:
-		chat_history.add_text("[System] " + message + "\n")
-	else:
-		chat_history.add_text(
-			"[" + username + "] " + message + "\n"
-		)
+	chat_history.add_text("[" + username + "] " + message + "\n")
 
 func _exit_tree() -> void:
 	if GameNetwork.chat_message_received.is_connected(_on_chat_received):

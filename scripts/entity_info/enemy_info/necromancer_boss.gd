@@ -22,3 +22,5 @@ func attempt_summon(delta : float) -> void:
 			var offset := Vector2.from_angle(randf() * TAU) * randf_range(40, 50)
 			minion_spawner.spawn(self.global_position + offset)
 	
+func announce_boss() -> String:
+	return "I can feel your bones quiver"
