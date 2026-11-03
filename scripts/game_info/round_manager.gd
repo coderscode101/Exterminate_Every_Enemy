@@ -3,7 +3,7 @@ class_name RoundManager
 extends Node
 
 const ROUNDS : Array[Dictionary] = [
-	{"SUPER BIG SLIME" : 1},
+	{"Necromancer" : 1},
 	{"zombie": 5},
 	{"zombie": 5, "big_slime": 1},
 	{"zombie": 7, "big_slime": 1, "necromancer": 1},
