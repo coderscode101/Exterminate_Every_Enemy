@@ -45,14 +45,17 @@ func _physics_process(delta: float) -> void:
 		return
 
 	if multiplayer.is_server():
-		summon_timer -= delta
-		if summon_timer <= 0.0:
-			summon_timer = summon_cooldown
-			var offset := Vector2.from_angle(randf() * TAU) * randf_range(40, 50)
-			minion_spawner.spawn(target.global_position + offset)
+		attempt_summon(delta)
 
 	run_from_player()
 
+func attempt_summon(delta : float) -> void:
+	summon_timer -= delta
+	if summon_timer <= 0.0:
+		summon_timer = summon_cooldown
+		var offset := Vector2.from_angle(randf() * TAU) * randf_range(40, 50)
+		minion_spawner.spawn(target.global_position + offset)
+		
 #function used to create a enemy at a specific location
 func summon_undead(spawn_pos: Vector2) -> Enemy:
 	var enemy : Enemy = ENEMY_SCENES["skeleton"].instantiate()

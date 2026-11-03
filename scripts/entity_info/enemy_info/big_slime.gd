@@ -8,7 +8,7 @@ enum SlimeSize {
 	NULL
 }
 
-var slime_size : SlimeSize = SlimeSize.BIG
+var slime_size = SlimeSize.BIG
 const SLIME_SCENE : Resource = preload("res://scenes/big_slime.tscn")
 
 # Called when the node enters the scene tree for the first time.
@@ -17,28 +17,34 @@ func _ready() -> void:
 	super._ready()
 
 #sets the stats for different slime sizes
-func set_up_slime() -> void:
+func set_up_slime() -> bool:
+	print("Parent Setup")
+	print(slime_size)
 	match slime_size:
 		
 		SlimeSize.SMALL:
 			max_health = 20
-			speed = 80
+			speed = 120
 			damage = 5
 			scale = Vector2(0.5,0.5)
 			
 		SlimeSize.MEDIUM:
 			max_health = 30
-			speed = 50
+			speed = 100
 			damage = 10
 			scale = Vector2(0.75,0.75)
 			
 		SlimeSize.BIG:
 			max_health = 50
-			speed = 20
+			speed = 80
 			damage = 20
 			scale = Vector2(1.5,1.5)
 			
+		_:
+			return false
+			
 	curr_health = max_health
+	return true
 	
 #When slime dies function finds whats the next slide the slime will be 
 #and spawn those slimes
@@ -46,29 +52,38 @@ func on_death_finished() -> void:
 	if not multiplayer.is_server():
 		return
 
-	var new_slime_size: SlimeSize = SlimeSize.NULL
-
-	match slime_size:
-		SlimeSize.BIG:
-			new_slime_size = SlimeSize.MEDIUM
-
-		SlimeSize.MEDIUM:
-			new_slime_size = SlimeSize.SMALL
-
-		SlimeSize.SMALL:
-			new_slime_size = SlimeSize.NULL
+	var new_slime_size = find_next_size(slime_size)
 
 	if new_slime_size == SlimeSize.NULL:
 		return
 
 	var spawner: MultiplayerSpawner = get_tree().current_scene.get_node("EnemySpawner")
-
+	var slime_type = "big_slime"
+	
+	if new_slime_size == 4:
+		slime_type = "SUPER BIG SLIME"
+		
 	#spawns to slimes slightly of the original to match slit animation
 	for i in range(2):
 		var offset = Vector2(-20, 0) if i == 0 else Vector2(20, 0)
 
 		spawner.spawn({
-			"type" : "big_slime",
+			"type" : slime_type,
 			"size": new_slime_size,
 			"position": position + offset
 		})
+
+func find_next_size(slime_size) -> Variant:
+	match slime_size:
+		SlimeSize.BIG:
+			return SlimeSize.MEDIUM
+
+		SlimeSize.MEDIUM:
+			return SlimeSize.SMALL
+
+		SlimeSize.SMALL:
+			return SlimeSize.NULL
+			
+		_:
+			return SlimeSize.NULL
+	

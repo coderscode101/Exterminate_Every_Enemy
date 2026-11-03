@@ -293,6 +293,7 @@ offset_bottom = 41.0
 layout_mode = 2
 
 [node name="AnnouncementTimer" type="Timer" parent="CanvasLayer" unique_id=1094710147]
+wait_time = 3.0
 
 [node name="CooldownDisplay" type="HBoxContainer" parent="CanvasLayer" unique_id=1322085260]
 offset_top = 324.0
