@@ -24,7 +24,7 @@ var last_chat_times: Dictionary = {}
 
 
 var lobby_token: String = ""
-var server_ip: String = "44.222.228.175"
+var server_ip: String = "exterminateeveryenemy.online"
 
 var active_players: Dictionary = {}
 var shutting_down := false
@@ -64,7 +64,7 @@ func connect_to_lobby(ip: String, port: int) -> void:
 
 	print("Game scene and MultiplayerSpawner ready; connecting to ", ip, ":", port)
 	var ws_peer = WebSocketMultiplayerPeer.new()
-	var error = ws_peer.create_client("ws://" + ip + ":" + str(port))
+	var error = ws_peer.create_client("wss://" + ip + "/ws/" + str(port) + "/")
 	if error != OK:
 		joining_lobby = false
 		push_error("Could not initiate WebSocket connection: %s" % error)
@@ -275,14 +275,15 @@ func receive_chat_message(sender_id: int, username: String, message: String) -> 
 @rpc("authority", "call_remote", "reliable")
 func send_chat_error(error_message: String) -> void:
 	chat_message_received.emit(0, "System", error_message)
-func announce(message: String, also_send_to_chat: bool = true) -> void:
+	
+func announce(message: String, also_send_to_chat: bool = true, sender_name: String = "System") -> void:
 	if not multiplayer.is_server():
 		return
 
 	receive_announcement.rpc(message)
 
 	if also_send_to_chat:
-		receive_chat_message.rpc(0, "System", message)
+		receive_chat_message.rpc(0, sender_name, message)
 
 
 @rpc("authority", "call_local", "reliable")

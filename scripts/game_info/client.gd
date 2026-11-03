@@ -3,7 +3,7 @@ extends Node
 @onready var http_request = $HTTPRequest
 @onready var error_label = $ErrorLabel
 
-const SERVER_IP = "44.222.228.175"
+const SERVER_IP = "exterminateeveryenemy.online"
 
 func _ready():
 	http_request.request_completed.connect(_on_http_response)
@@ -16,7 +16,6 @@ func _on_join_pressed():
 
 func create_new_online_lobby():
 	var url = "https://" + SERVER_IP + "/php_files/matchmaker.php?action=create_lobby"
-	http_request.set_tls_options(TLSOptions.client_unsafe())
 
 	var err = http_request.request(url)
 	print("HTTP request start result: ", err)
@@ -39,6 +38,7 @@ func _on_http_response(result, response_code, headers, body):
 
 	if response.get("status") == "created":
 		print("Lobby created! Share this lobby key: ", response["port"])
+		await get_tree().create_timer(1.5).timeout
 		join_websocket_lobby(response["ip"], int(response["port"]))
 
 	elif response.get("status") == "found":
@@ -61,7 +61,6 @@ func join_lobby_by_port(port_text: String):
 	var port = int(port_text)
 	
 	var url = "https://" + SERVER_IP + "/php_files/matchmaker.php?action=find_lobby&port=" + port_text
-	http_request.set_tls_options(TLSOptions.client_unsafe())
 
 	var err = http_request.request(url)
 	print("Server Response: ", err)

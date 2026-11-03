@@ -200,7 +200,7 @@ animations = [{
 radius = 6.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xw5by"]
-size = Vector2(9, 31.5)
+size = Vector2(10.5, 23.75)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ksve4"]
 size = Vector2(5, 28)
@@ -235,7 +235,7 @@ script = ExtResource("2_7pfmu")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=260993815]
 position = Vector2(0, -2)
 sprite_frames = SubResource("SpriteFrames_4gx57")
-animation = &"_die"
+animation = &"front_walk"
 
 [node name="ZombieAttack" parent="." unique_id=1846212999 instance=ExtResource("3_pjjxt")]
 z_index = 1
@@ -255,7 +255,7 @@ script = ExtResource("2_4gx57")
 metadata/_custom_type_script = "uid://cuoexhomjrin0"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=11190957]
-position = Vector2(-4.5, -1.75)
+position = Vector2(0, 1.125)
 shape = SubResource("RectangleShape2D_xw5by")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2132505368]

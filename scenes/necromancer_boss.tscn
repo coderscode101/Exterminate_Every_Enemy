@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://dsoficm8dg0x1"]
+
+[ext_resource type="PackedScene" uid="uid://bbp0jttvru1dv" path="res://scenes/necromancer.tscn" id="1_cfbdb"]
+[ext_resource type="Script" uid="uid://dyglv67y2d55k" path="res://scripts/entity_info/enemy_info/necromancer_boss.gd" id="2_cr3rf"]
+
+[node name="Necromancer" unique_id=64995231 instance=ExtResource("1_cfbdb")]
+script = ExtResource("2_cr3rf")
+
+[node name="ProgressBar" parent="." index="0" unique_id=32433030]
+offset_left = -15.0
+offset_top = -39.0
+offset_right = 13.0
+offset_bottom = -35.0
+
+[node name="AnimatedSprite2D" parent="." index="1" unique_id=260993815]
+position = Vector2(-1, -1)
+scale = Vector2(2, 2)
+
+[node name="CollisionShape2D" parent="Hurtbox" parent_id_path=PackedInt32Array(963479835) index="0" unique_id=11190957]
+position = Vector2(-1, 0)
+scale = Vector2(2, 2)
+
+[node name="CollisionShape2D" parent="." index="5" unique_id=2132505368]
+position = Vector2(-1, 1)
+scale = Vector2(2, 2)
