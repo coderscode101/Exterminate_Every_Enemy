@@ -1,5 +1,8 @@
 
 extends Node
+const ROUND_GAME_SCENE := "res://scenes/round_game.tscn"
+var lobby_host_id: int = 0
+var round_started: bool = false
 
 signal chat_message_received(sender_id: int, username: String, message: String)
 signal announcement_received(message: String)
@@ -41,7 +44,10 @@ func connect_to_lobby(ip: String, port: int) -> void:
 		return
 	joining_lobby = true
 	lobby_id = str(port)
-
+	lobby_host_id = 0
+	round_started = false
+	
+	
 	var scene_error = get_tree().change_scene_to_file("res://scenes/game.tscn")
 	if scene_error != OK:
 		joining_lobby = false
@@ -92,17 +98,33 @@ func set_server_lobby(token: String) -> void:
 	last_chat_times.clear()
 	shutting_down = false
 
+	lobby_host_id = 0
+	round_started = false
+	
+	
+
 @rpc("any_peer", "call_remote", "reliable")
 func player_game_ready() -> void:
 	if not multiplayer.is_server():
 		return
 
-	var peer_id = multiplayer.get_remote_sender_id()
+	var peer_id: int = multiplayer.get_remote_sender_id()
+
 	print("Spawn request received from peer ", peer_id)
+
 	if peer_id <= 1 or not multiplayer.get_peers().has(peer_id):
 		return
 
+	# Assign first ready player as provisional host
+	if lobby_host_id == 0 and not round_started:
+		lobby_host_id = peer_id
+		print("Lobby host assigned: ", lobby_host_id)
+		sync_lobby_host.rpc(lobby_host_id)
+	else:
+		sync_lobby_host.rpc_id(peer_id, lobby_host_id)
+
 	var game = get_tree().current_scene
+
 	if game == null or not game.has_method("spawn_player"):
 		push_warning("Spawn requested before server game scene was ready")
 		return
@@ -112,6 +134,16 @@ func player_game_ready() -> void:
 
 	if game.spawn_player(peer_id):
 		active_players[peer_id] = true
+
+
+@rpc("authority", "call_remote", "reliable")
+func sync_lobby_host(host_id: int) -> void:
+	lobby_host_id = host_id
+
+	print("Lobby host updated: ", lobby_host_id)
+	print("My peer ID: ", multiplayer.get_unique_id())
+
+
 
 @rpc("any_peer","call_remote","reliable")
 func submit_username(username : String) -> void:
@@ -269,3 +301,44 @@ func announce_player_death(player_username: String) -> void:
 	var message = display_name + " " + DEATH_MESSAGES.pick_random()
 
 	announce(message, true)
+
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_start_round() -> void:
+	if not multiplayer.is_server():
+		return
+
+	var sender_id: int = multiplayer.get_remote_sender_id()
+
+	# Only the host can start
+	if sender_id != lobby_host_id:
+		print("Start Round denied for peer ", sender_id)
+		return
+
+	# Prevent starting twice
+	if round_started:
+		return
+
+	if not multiplayer.get_peers().has(sender_id):
+		return
+
+	round_started = true
+
+	print("Host started the game!")
+
+	load_round_scene.rpc()
+
+
+@rpc("authority", "call_local", "reliable")
+func load_round_scene() -> void:
+	round_started = true
+
+	print("Loading round game on peer ", multiplayer.get_unique_id())
+
+	var error = get_tree().change_scene_to_file(
+		ROUND_GAME_SCENE
+	)
+
+	if error != OK:
+		push_error("Failed to load round game")
