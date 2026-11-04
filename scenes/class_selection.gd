@@ -4,11 +4,15 @@ extends Node2D
 @onready var right_button = $Carousel/right_button
 
 var CLASSES : Dictionary = {
-	"Knight" : preload("res://scripts/entity_info/player_info/KnightCharacter.gd")
+	"Knight" : KnightCharacter.new(),
+	"Another" : KnightCharacter.new(),
+	"Chess" : KnightCharacter.new(),
+	"Sers" : KnightCharacter.new()
 }
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	set_up_carousel()
 	if carousel.size() == 1 or carousel.selected_index == 0 :
 		left_button.disabled = true
 	if carousel.size() == 1:
@@ -35,8 +39,11 @@ func right_button_pressed() -> void:
 		right_button.disabled = true
 
 func set_up_carousel() -> void:
-	var panel = Panel.new()
-	
-	panel.custom_minimum_size = Vector2(200, 150)
-	panel.position = Vector2(50, 50)
+	for clas in CLASSES:
+		print("Adding Panel")
+		
+		var panel = Panel.new()
+		var sprite = CLASSES[clas].animated_sprite.instantiate()
+		panel.add_child(sprite)
+		carousel.get_node("Control").add_child(panel)
 	

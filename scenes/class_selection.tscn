@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://bxoqct8gjydtk"]
+[gd_scene format=3 uid="uid://04ko6o2pik4a"]
 
 [ext_resource type="Script" uid="uid://cul41emgkbqgl" path="res://scenes/class_selection.gd" id="1_8eq6j"]
 [ext_resource type="Script" uid="uid://b6nfcvjhbfkd6" path="res://scripts/game_info/carousel.gd" id="1_sejwu"]
@@ -12,8 +12,7 @@ scale = Vector2(2, 2)
 script = ExtResource("1_sejwu")
 wraparound_enabled = true
 wraparound_radius = 50.0
-wraparound_height = 5.0
-selected_index = 1
+wraparound_height = 0.0
 position_offset_node = NodePath("Control")
 
 [node name="Control" type="Control" parent="Carousel" unique_id=886648878]
@@ -24,75 +23,19 @@ offset_bottom = 40.0
 scale = Vector2(2, 2)
 metadata/_edit_use_anchors_ = true
 
-[node name="Panel" type="Panel" parent="Carousel/Control" unique_id=42069354]
-modulate = Color(1, 1, 1, 0.65)
-z_index = -1
-layout_mode = 1
-anchors_preset = -1
-anchor_left = -0.3494831
-anchor_top = 0.13354626
-anchor_right = -0.3494831
-anchor_bottom = 0.13354626
-offset_left = -36.939163
-offset_top = -33.4337
-offset_right = 3.0608368
-offset_bottom = 6.5662994
-scale = Vector2(0.75, 0.75)
-pivot_offset = Vector2(20, 20)
-metadata/_edit_use_anchors_ = true
-
-[node name="Panel4" type="Panel" parent="Carousel/Control" unique_id=763155553]
-z_index = 1
-layout_mode = 0
-offset_left = -20.0
-offset_top = -25.0
-offset_right = 20.0
-offset_bottom = 15.0
-pivot_offset = Vector2(20, 20)
-metadata/_edit_use_anchors_ = true
-
-[node name="Panel3" type="Panel" parent="Carousel/Control" unique_id=1000108926]
-modulate = Color(1, 1, 1, 0.65)
-z_index = -1
-layout_mode = 1
-anchors_preset = -1
-anchor_left = -0.43176803
-anchor_top = -0.18979625
-anchor_right = -0.43176803
-anchor_bottom = -0.18979625
-offset_left = 28.18926
-offset_top = -14.316301
-offset_right = 68.18916
-offset_bottom = 25.683699
-scale = Vector2(0.75, 0.75)
-pivot_offset = Vector2(19.99995, 20)
-metadata/_edit_use_anchors_ = true
-
-[node name="Panel2" type="Panel" parent="Carousel/Control" unique_id=1119877519]
-modulate = Color(1, 1, 1, 0.3)
-z_index = -2
-layout_mode = 0
-offset_left = 22.0736
-offset_top = -20.792645
-offset_right = 62.073494
-offset_bottom = 19.207355
-scale = Vector2(0.5, 0.5)
-pivot_offset = Vector2(19.999947, 20)
-metadata/_edit_use_anchors_ = true
-
 [node name="right_button" type="Button" parent="Carousel" unique_id=793467497]
-offset_left = 201.0
-offset_top = -45.0
-offset_right = 231.0
-offset_bottom = -15.0
+offset_left = 187.0
+offset_top = -40.5
+offset_right = 227.0
+offset_bottom = -0.5
 scale = Vector2(2, 2)
 metadata/_edit_use_anchors_ = true
 
 [node name="left_button" type="Button" parent="Carousel" unique_id=203280647]
 offset_left = -273.0
-offset_top = -47.5
-offset_right = -243.0
-offset_bottom = -17.5
+offset_top = -40.5
+offset_right = -233.0
+offset_bottom = -0.5
 scale = Vector2(2, 2)
 metadata/_edit_use_anchors_ = true
 

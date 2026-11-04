@@ -9,6 +9,7 @@ var char_alive : bool = true
 var player_name : String = ""
 
 var special_ability_scene : PackedScene = null
+var animated_sprite : PackedScene = null
 
 #constructor
 func _init() -> void:

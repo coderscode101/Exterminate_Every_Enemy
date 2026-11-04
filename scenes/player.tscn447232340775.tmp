@@ -1,0 +1,343 @@
+[gd_scene format=3 uid="uid://ckudr8chj1kgo"]
+
+[ext_resource type="Script" uid="uid://bwh4r6d7kyy1e" path="res://scripts/entity_info/player_info/plr_movement.gd" id="1_g2els"]
+[ext_resource type="Script" uid="uid://dt4rop2omfvnw" path="res://scripts/entity_info/player_info/plr_handler.gd" id="1_qhqgy"]
+[ext_resource type="PackedScene" uid="uid://cvjodcygaa3a0" path="res://assets/attack_animated_sprites/white_slash.tscn" id="2_dqkch"]
+[ext_resource type="Texture2D" uid="uid://mbqpq1q8o0ui" path="res://assets/knight-assets.png" id="2_g2els"]
+[ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/entity_info/HurtBox.gd" id="2_tuyoq"]
+[ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/entity_info/HitBox.gd" id="4_fjrip"]
+[ext_resource type="Script" uid="uid://cmwkiofl8lp5s" path="res://scripts/entity_info/health_bar.gd" id="7_fjrip"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l7sj2"]
+bg_color = Color(0.070220344, 0.30176237, 0.10890301, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vrfhb"]
+bg_color = Color(0.06975145, 0.44557595, 0.12876979, 1)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_jcqdu"]
+radius = 8.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kjit8"]
+size = Vector2(14, 25)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fjrip"]
+atlas = ExtResource("2_g2els")
+region = Rect2(0, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_smehm"]
+atlas = ExtResource("2_g2els")
+region = Rect2(32, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ur7pv"]
+atlas = ExtResource("2_g2els")
+region = Rect2(64, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y4r1p"]
+atlas = ExtResource("2_g2els")
+region = Rect2(96, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d2wvv"]
+atlas = ExtResource("2_g2els")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3v2ag"]
+atlas = ExtResource("2_g2els")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jej6c"]
+atlas = ExtResource("2_g2els")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f1ej7"]
+atlas = ExtResource("2_g2els")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oprun"]
+atlas = ExtResource("2_g2els")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a8ls1"]
+atlas = ExtResource("2_g2els")
+region = Rect2(32, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qfm1y"]
+atlas = ExtResource("2_g2els")
+region = Rect2(64, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fulsm"]
+atlas = ExtResource("2_g2els")
+region = Rect2(96, 32, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_lbhrr"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fjrip")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_smehm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ur7pv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y4r1p")
+}],
+"loop": 1,
+"name": &"back_walk",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d2wvv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3v2ag")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jej6c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f1ej7")
+}],
+"loop": 1,
+"name": &"front_walk",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oprun")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a8ls1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qfm1y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fulsm")
+}],
+"loop": 1,
+"name": &"side_walk",
+"speed": 10.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vrfhb"]
+size = Vector2(7, 21)
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_qhqgy"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:animation_direction")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath(".:username")
+properties/2/spawn = true
+properties/2/replication_mode = 2
+properties/3/path = NodePath(".:curr_health")
+properties/3/spawn = true
+properties/3/replication_mode = 1
+properties/4/path = NodePath(".:char_alive")
+properties/4/spawn = true
+properties/4/replication_mode = 1
+properties/5/path = NodePath(".:is_spectating")
+properties/5/spawn = true
+properties/5/replication_mode = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3v2ag"]
+bg_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y4r1p"]
+bg_color = Color(0, 0.6, 0.6, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jej6c"]
+bg_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d2wvv"]
+bg_color = Color(0.9706858, 0.28817594, 0.68681103, 1)
+
+[node name="Player" type="CharacterBody2D" unique_id=435094689]
+y_sort_enabled = true
+position = Vector2(-31, -1)
+script = ExtResource("1_qhqgy")
+
+[node name="Username" type="Label" parent="." unique_id=1914109235]
+texture_filter = 1
+offset_left = -50.0
+offset_top = -42.0
+offset_right = 54.0
+offset_bottom = -19.0
+theme_override_colors/font_color = Color(0.0142752165, 0.014275218, 0.014275218, 1)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=2087003489]
+anchors_preset = -1
+anchor_right = 0.11805555
+anchor_bottom = 0.013888889
+offset_left = -13.0
+offset_top = -19.0
+offset_right = 15.0
+offset_bottom = -15.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_l7sj2")
+theme_override_styles/fill = SubResource("StyleBoxFlat_vrfhb")
+show_percentage = false
+script = ExtResource("7_fjrip")
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=818927547]
+script = ExtResource("4_fjrip")
+metadata/_custom_type_script = "uid://bebscrit4x05l"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=600869079]
+position = Vector2(17, 0)
+shape = SubResource("CircleShape2D_jcqdu")
+disabled = true
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=50026418]
+script = ExtResource("2_tuyoq")
+metadata/_custom_type_script = "uid://cuoexhomjrin0"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=626864322]
+position = Vector2(0, 1.5)
+shape = SubResource("RectangleShape2D_kjit8")
+
+[node name="white_slash" parent="." unique_id=1846212999 instance=ExtResource("2_dqkch")]
+z_index = 1
+position = Vector2(17, 0)
+scale = Vector2(0.9436159, 1)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=402220876]
+position = Vector2(0, -2)
+sprite_frames = SubResource("SpriteFrames_lbhrr")
+animation = &"front_walk"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1387710044]
+position = Vector2(0, 1)
+shape = SubResource("RectangleShape2D_vrfhb")
+
+[node name="Movement" type="Node" parent="." unique_id=1526513650]
+script = ExtResource("1_g2els")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1866783422]
+position = Vector2(2, 0)
+zoom = Vector2(3, 3)
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1708647269]
+replication_config = SubResource("SceneReplicationConfig_qhqgy")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=210051588]
+
+[node name="LobbyId" type="Label" parent="CanvasLayer" unique_id=1900676600]
+offset_left = 954.0
+offset_top = -1.0
+offset_right = 1153.0
+offset_bottom = 69.0
+theme_override_font_sizes/font_size = 24
+
+[node name="Label" type="Label" parent="CanvasLayer" unique_id=1415342461]
+offset_left = 17.0
+offset_top = 9.0
+offset_right = 57.0
+offset_bottom = 39.0
+theme_override_font_sizes/font_size = 21
+text = "HP"
+
+[node name="ProgressBar" type="ProgressBar" parent="CanvasLayer" unique_id=1149243501]
+anchors_preset = -1
+anchor_right = 0.11805555
+anchor_bottom = 0.013888889
+offset_left = 53.0
+offset_top = 6.0
+offset_right = 121.0
+offset_bottom = 33.0
+theme_override_styles/background = SubResource("StyleBoxFlat_l7sj2")
+theme_override_styles/fill = SubResource("StyleBoxFlat_vrfhb")
+script = ExtResource("7_fjrip")
+metadata/_edit_use_anchors_ = true
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="CanvasLayer" unique_id=536930684]
+root_path = NodePath("../..")
+replication_config = SubResource("SceneReplicationConfig_qhqgy")
+
+[node name="ChatPanel" type="PanelContainer" parent="CanvasLayer" unique_id=1326330496]
+offset_left = 1.0
+offset_top = 56.0
+offset_right = 305.0
+offset_bottom = 321.0
+
+[node name="ChatLayout" type="VBoxContainer" parent="CanvasLayer/ChatPanel" unique_id=1152309091]
+layout_mode = 2
+
+[node name="ChatHistory" type="RichTextLabel" parent="CanvasLayer/ChatPanel/ChatLayout" unique_id=882543645]
+layout_mode = 2
+size_flags_vertical = 3
+scroll_following = true
+
+[node name="ChatInput" type="LineEdit" parent="CanvasLayer/ChatPanel/ChatLayout" unique_id=1584391278]
+layout_mode = 2
+placeholder_text = "Press Enter to Chat"
+keep_editing_on_text_submit = true
+
+[node name="DeathAnnouncement" type="PanelContainer" parent="CanvasLayer" unique_id=631564086]
+offset_left = 293.0
+offset_top = 1.0
+offset_right = 910.0
+offset_bottom = 41.0
+
+[node name="AnnouncementLabel" type="Label" parent="CanvasLayer/DeathAnnouncement" unique_id=759022924]
+layout_mode = 2
+
+[node name="AnnouncementTimer" type="Timer" parent="CanvasLayer" unique_id=1094710147]
+wait_time = 3.0
+
+[node name="CooldownDisplay" type="HBoxContainer" parent="CanvasLayer" unique_id=1322085260]
+offset_top = 324.0
+offset_right = 133.0
+offset_bottom = 460.0
+
+[node name="AttackColumn" type="VBoxContainer" parent="CanvasLayer/CooldownDisplay" unique_id=1216799462]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AttackCooldown" type="ProgressBar" parent="CanvasLayer/CooldownDisplay/AttackColumn" unique_id=489372844]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/background = SubResource("StyleBoxFlat_3v2ag")
+theme_override_styles/fill = SubResource("StyleBoxFlat_y4r1p")
+max_value = 1.0
+value = 1.0
+fill_mode = 3
+show_percentage = false
+
+[node name="AttackLabel" type="Label" parent="CanvasLayer/CooldownDisplay/AttackColumn" unique_id=2091431001]
+layout_mode = 2
+text = "Attack"
+horizontal_alignment = 1
+
+[node name="AbilityColumn" type="VBoxContainer" parent="CanvasLayer/CooldownDisplay" unique_id=1695465701]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AbilityCooldown" type="ProgressBar" parent="CanvasLayer/CooldownDisplay/AbilityColumn" unique_id=45047759]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/background = SubResource("StyleBoxFlat_jej6c")
+theme_override_styles/fill = SubResource("StyleBoxFlat_d2wvv")
+max_value = 1.0
+value = 1.0
+fill_mode = 3
+show_percentage = false
+
+[node name="AbilityLabel" type="Label" parent="CanvasLayer/CooldownDisplay/AbilityColumn" unique_id=1608973964]
+layout_mode = 2
+text = "Ability"
+horizontal_alignment = 1
+
+[connection signal="character_died" from="." to="." method="_on_character_died"]
+[connection signal="movement_speed_changed" from="." to="Movement" method="_on_player_movement_speed_changed"]
+[connection signal="animation_finished" from="white_slash" to="." method="_on_white_slash_animation_finished"]
