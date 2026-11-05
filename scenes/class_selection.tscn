@@ -1,16 +1,20 @@
 [gd_scene format=3 uid="uid://04ko6o2pik4a"]
 
-[ext_resource type="Script" uid="uid://cul41emgkbqgl" path="res://scenes/class_selection.gd" id="1_8eq6j"]
+[ext_resource type="Script" uid="uid://cul41emgkbqgl" path="res://scripts/game_info/class_selection.gd" id="1_8eq6j"]
 [ext_resource type="Script" uid="uid://b6nfcvjhbfkd6" path="res://scripts/game_info/carousel.gd" id="1_sejwu"]
+[ext_resource type="Texture2D" uid="uid://c1h0t2fc4eok6" path="res://assets/play.png" id="3_xdinh"]
+[ext_resource type="Texture2D" uid="uid://dbw0gax0xj3dv" path="res://assets/keyboard_icons/keyboard_j.png" id="4_rvfke"]
+[ext_resource type="Texture2D" uid="uid://cbaemrlpko3xn" path="res://assets/keyboard_icons/keyboard_k.png" id="5_n43bg"]
+[ext_resource type="Texture2D" uid="uid://lf0fvuh8ck8i" path="res://assets/keyboard_icons/mouse_left.png" id="6_i2lxr"]
+[ext_resource type="Texture2D" uid="uid://duqitnaje6msc" path="res://assets/keyboard_icons/mouse_right.png" id="7_2ohqj"]
 
 [node name="ClassSelection" type="Node2D" unique_id=1269600410]
 script = ExtResource("1_8eq6j")
 
 [node name="Carousel" type="Node2D" parent="." unique_id=2075755636 node_paths=PackedStringArray("position_offset_node")]
-position = Vector2(584, 375)
+position = Vector2(584, 297)
 scale = Vector2(2, 2)
 script = ExtResource("1_sejwu")
-wraparound_enabled = true
 wraparound_radius = 50.0
 wraparound_height = 0.0
 position_offset_node = NodePath("Control")
@@ -24,20 +28,112 @@ scale = Vector2(2, 2)
 metadata/_edit_use_anchors_ = true
 
 [node name="right_button" type="Button" parent="Carousel" unique_id=793467497]
-offset_left = 187.0
-offset_top = -40.5
-offset_right = 227.0
-offset_bottom = -0.5
-scale = Vector2(2, 2)
+offset_left = 184.0
+offset_top = -38.0
+offset_right = 704.0
+offset_bottom = 482.0
+scale = Vector2(0.15, 0.15)
+icon = ExtResource("3_xdinh")
+flat = true
 metadata/_edit_use_anchors_ = true
 
 [node name="left_button" type="Button" parent="Carousel" unique_id=203280647]
-offset_left = -273.0
-offset_top = -40.5
-offset_right = -233.0
-offset_bottom = -0.5
-scale = Vector2(2, 2)
+offset_left = -195.0
+offset_top = 40.0
+offset_right = 325.0
+offset_bottom = 560.0
+rotation = 3.1415927
+scale = Vector2(0.15, 0.15)
+icon = ExtResource("3_xdinh")
+flat = true
 metadata/_edit_use_anchors_ = true
+
+[node name="Class Name" type="LineEdit" parent="." unique_id=2113591448]
+offset_left = 418.0
+offset_top = 93.0
+offset_right = 742.0
+offset_bottom = 137.85185
+alignment = 1
+
+[node name="AbilityDescriptions" type="Panel" parent="." unique_id=2106431376]
+offset_left = 275.0
+offset_top = 430.0
+offset_right = 890.0
+offset_bottom = 622.0
+
+[node name="Basic Attack" type="Label" parent="AbilityDescriptions" unique_id=326998816]
+layout_mode = 0
+offset_left = 99.0
+offset_top = 20.0
+offset_right = 198.0
+offset_bottom = 43.0
+text = "Basic Attack:"
+vertical_alignment = 1
+
+[node name="Label" type="Label" parent="AbilityDescriptions" unique_id=773318542]
+layout_mode = 0
+offset_left = 39.0
+offset_top = 20.0
+offset_right = 62.0
+offset_bottom = 43.0
+text = "OR"
+vertical_alignment = 1
+
+[node name="Label2" type="Label" parent="AbilityDescriptions" unique_id=1660202965]
+layout_mode = 0
+offset_left = 39.0
+offset_top = 104.0
+offset_right = 62.0
+offset_bottom = 127.0
+text = "OR"
+vertical_alignment = 1
+
+[node name="Basic Attack Description" type="Label" parent="AbilityDescriptions" unique_id=1859478096]
+layout_mode = 0
+offset_left = 98.0
+offset_top = 42.0
+offset_right = 583.0
+offset_bottom = 107.0
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="Special Ability" type="Label" parent="AbilityDescriptions" unique_id=1545348101]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 105.0
+offset_right = 212.0
+offset_bottom = 128.0
+text = "Special Ability:"
+vertical_alignment = 1
+
+[node name="Special Ability Description" type="Label" parent="AbilityDescriptions" unique_id=1351706680]
+layout_mode = 0
+offset_left = 102.0
+offset_top = 131.0
+offset_right = 602.0
+offset_bottom = 187.0
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="KeyboardJ" type="Sprite2D" parent="." unique_id=189118796]
+position = Vector2(354, 462)
+scale = Vector2(0.25, 0.234375)
+texture = ExtResource("4_rvfke")
+
+[node name="KeyboardK" type="Sprite2D" parent="." unique_id=1448391565]
+position = Vector2(356.00003, 545.99994)
+scale = Vector2(0.2506249, 0.234)
+texture = ExtResource("5_n43bg")
+
+[node name="MouseLeft" type="Sprite2D" parent="." unique_id=130208856]
+position = Vector2(298, 463.00003)
+scale = Vector2(0.3281251, 0.26953113)
+texture = ExtResource("6_i2lxr")
+
+[node name="MouseRight" type="Sprite2D" parent="." unique_id=1389621204]
+position = Vector2(298.00003, 547)
+scale = Vector2(0.32421875, 0.27734402)
+texture = ExtResource("7_2ohqj")
 
 [connection signal="pressed" from="Carousel/right_button" to="." method="right_button_pressed"]
 [connection signal="pressed" from="Carousel/left_button" to="." method="left_button_pressed"]

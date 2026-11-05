@@ -15,4 +15,9 @@ var animated_sprite : PackedScene = null
 func _init() -> void:
 	curr_health = max_health
 
-#class functions here ->
+func basic_attack_desc() -> String:
+	return ""
+
+	
+func special_ability_desc() -> String:
+	return ""
