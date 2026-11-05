@@ -5,23 +5,38 @@ const PLAYER_SCENE : Resource = preload("res://scenes/player.tscn")
 const MAX_SPAWN_ATTEMPTS := 10
 
 @onready var players = $Players
-@onready var class_selection_screen = $ClassSelectionScreen
-@onready var class_selection = $ClassSelectionScreen/ClassSelection
+@onready var class_selection_screen = get_node_or_null("ClassSelectionScreen")
+@onready var class_selection = get_node_or_null("ClassSelectionScreen/ClassSelection")
 
 var spawn_request_running := false
 var selected_class_id: String = ""
 var connected_to_lobby: bool = false
+@onready var start_round_button: Button = get_node_or_null("CanvasLayer/StartRoundButton") as Button
+
+var start_round_requested := false
+
 
 func _ready() -> void:
+	print("CURRENT SCENE: ", scene_file_path)
+	print("SCENE NODE: ", name)
+
+	if start_round_button != null:
+		start_round_button.hide()
+		start_round_button.disabled = true
+
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	$MultiplayerSpawner.spawned.connect(_on_replication_spawned)
 
-	$CanvasLayer/StartRoundButton.hide()
-
 	if GameNetwork.running_dedicated_server:
-		class_selection_screen.hide()
+		if class_selection_screen != null:
+			class_selection_screen.hide()
 		return
-		
+
+	if class_selection_screen == null:
+		if scene_file_path == GameNetwork.ROUND_GAME_SCENE:
+			call_deferred("request_spawn_until_present", true)
+		return
+
 	class_selection_screen.show()
 	class_selection.class_selected.connect(_on_class_selected)
 	
@@ -37,15 +52,16 @@ func _on_class_selected(class_id: String) -> void:
 		request_spawn_until_present()
 
 func _on_replication_spawned(player: Node) -> void:
-	print("MultiplayerSpawner created player ", player.name, " on peer ", multiplayer.get_unique_id())
+	print("MultiplayerSpawner created player ", player.name)
 
 	if GameNetwork.running_dedicated_server:
 		return
-		
+
 	if player.name == str(multiplayer.get_unique_id()):
-		print("Player spawned! Entering lobby.")
-		
-		class_selection_screen.hide()
+		print("Player spawned!")
+
+		if class_selection_screen != null:
+			class_selection_screen.hide()
 
 
 func _on_connected_to_server() -> void:
@@ -53,13 +69,16 @@ func _on_connected_to_server() -> void:
 	
 	print("Successfully connected to lobby! Local peer: ", multiplayer.get_unique_id())
 	
-	if not selected_class_id.is_empty():
+	if scene_file_path == GameNetwork.ROUND_GAME_SCENE:
+		request_spawn_until_present(true)
+	elif not selected_class_id.is_empty():
 		request_spawn_until_present()
 
 
-func request_spawn_until_present() -> void:
-	if selected_class_id.is_empty() or not connected_to_lobby:
-		return
+func request_spawn_until_present(skip_selection: bool = false) -> void:
+	if not skip_selection:
+		if selected_class_id.is_empty() or not connected_to_lobby:
+			return
 		
 	if spawn_request_running:
 		return
@@ -112,6 +131,25 @@ func spawn_player(peer_id: int) -> bool:
 func _process(_delta: float) -> void:
 	if multiplayer.is_server():
 		return
+	if start_round_button == null:
+		return
+	
+	var is_host: bool = (
+	multiplayer.has_multiplayer_peer()
+	and GameNetwork.lobby_host_id > 1
+	and multiplayer.get_unique_id() == GameNetwork.lobby_host_id
+	)
+
+	var can_start: bool = (
+	is_host
+	and players.has_node(str(multiplayer.get_unique_id()))
+	and (class_selection_screen == null or not class_selection_screen.visible)
+	and not GameNetwork.round_started
+	and not start_round_requested
+	)
+
+	start_round_button.visible = can_start
+	start_round_button.disabled = not can_start
 
 	if Input.is_action_just_pressed("ui_accept"):
 		print("MY PEER ID: ", multiplayer.get_unique_id())
@@ -122,7 +160,7 @@ func _process(_delta: float) -> void:
 				" MATCHES ME: ",
 				player.name == str(multiplayer.get_unique_id())
 			)
-
+			
 func remove_player(peer_id: int) -> void:
 	if not multiplayer.is_server():
 		return
@@ -134,4 +172,18 @@ func remove_player(peer_id: int) -> void:
 
 
 func _on_start_round_button_pressed() -> void:
-	pass # Replace with function body.
+	if start_round_requested:
+		return
+
+	if not multiplayer.has_multiplayer_peer() or multiplayer.is_server():
+		return
+
+	if multiplayer.get_unique_id() != GameNetwork.lobby_host_id:
+		return
+
+	start_round_requested = true
+
+	start_round_button.disabled = true
+	start_round_button.hide()
+
+	GameNetwork.request_start_round.rpc_id(1)
