@@ -28,6 +28,7 @@ var shutting_down := false
 var joining_lobby := false
 var lobby_id: String = ""
 var username : String = ""
+var running_dedicated_server: bool = false
 
 
 func _ready() -> void:

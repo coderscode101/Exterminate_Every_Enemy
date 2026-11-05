@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://c3tbwlsukxa7e" path="res://assets/forest-tileset.png" id="2_yqjtg"]
 [ext_resource type="AudioStream" uid="uid://c1yfl7vxhh6ud" path="res://assets/music/Lobby Music.mp3" id="4_lbhrr"]
 [ext_resource type="Script" uid="uid://dcta43v3ncq08" path="res://scripts/game_info/start_round_button.gd" id="4_p57ef"]
+[ext_resource type="PackedScene" uid="uid://04ko6o2pik4a" path="res://scenes/class_selection.tscn" id="5_iywne"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lnu2h"]
 texture = ExtResource("2_yqjtg")
@@ -53,13 +54,25 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -54.5
-offset_top = -15.5
-offset_right = 54.5
-offset_bottom = 15.5
+offset_left = -55.0
+offset_top = -68.0
+offset_right = 54.0
+offset_bottom = -37.0
 grow_horizontal = 2
 grow_vertical = 2
 text = "Start Round !"
 script = ExtResource("4_p57ef")
+
+[node name="ClassSelectionScreen" type="CanvasLayer" parent="." unique_id=1823093477]
+layer = 2
+
+[node name="ColorRect" type="ColorRect" parent="ClassSelectionScreen" unique_id=884242535]
+offset_left = -1.0
+offset_top = -1.0
+offset_right = 1150.0
+offset_bottom = 641.0
+color = Color(0.24985075, 0.24985075, 0.24985075, 1)
+
+[node name="ClassSelection" parent="ClassSelectionScreen" unique_id=1269600410 instance=ExtResource("5_iywne")]
 
 [connection signal="pressed" from="CanvasLayer/StartRoundButton" to="." method="_on_start_round_button_pressed"]

@@ -5,28 +5,65 @@ const PLAYER_SCENE : Resource = preload("res://scenes/player.tscn")
 const MAX_SPAWN_ATTEMPTS := 10
 
 @onready var players = $Players
+@onready var class_selection_screen = $ClassSelectionScreen
+@onready var class_selection = $ClassSelectionScreen/ClassSelection
 
 var spawn_request_running := false
+var selected_class_id: String = ""
+var connected_to_lobby: bool = false
 
 func _ready() -> void:
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	$MultiplayerSpawner.spawned.connect(_on_replication_spawned)
 
-	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
-		request_spawn_until_present()
+	$CanvasLayer/StartRoundButton.hide()
+
+	if GameNetwork.running_dedicated_server:
+		class_selection_screen.hide()
+		return
+		
+	class_selection_screen.show()
+	class_selection.class_selected.connect(_on_class_selected)
 	
+func _on_class_selected(class_id: String) -> void:
+	if not selected_class_id.is_empty():
+		return
+
+	selected_class_id = class_id
+
+	print("Class selected: ", selected_class_id)
+
+	if connected_to_lobby:
+		request_spawn_until_present()
+
 func _on_replication_spawned(player: Node) -> void:
 	print("MultiplayerSpawner created player ", player.name, " on peer ", multiplayer.get_unique_id())
 
+	if GameNetwork.running_dedicated_server:
+		return
+		
+	if player.name == str(multiplayer.get_unique_id()):
+		print("Player spawned! Entering lobby.")
+		
+		class_selection_screen.hide()
+
 
 func _on_connected_to_server() -> void:
+	connected_to_lobby = true
+	
 	print("Successfully connected to lobby! Local peer: ", multiplayer.get_unique_id())
-	request_spawn_until_present()
+	
+	if not selected_class_id.is_empty():
+		request_spawn_until_present()
 
 
 func request_spawn_until_present() -> void:
+	if selected_class_id.is_empty() or not connected_to_lobby:
+		return
+		
 	if spawn_request_running:
 		return
+		
 	spawn_request_running = true
 
 	for attempt in range(MAX_SPAWN_ATTEMPTS):

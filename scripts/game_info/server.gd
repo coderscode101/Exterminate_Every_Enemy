@@ -28,6 +28,7 @@ func start_websocket_server(port: int) -> void:
 	multiplayer.multiplayer_peer = peer
 
 	GameNetwork.set_server_lobby(lobby_token)
+	GameNetwork.running_dedicated_server = true
 
 	print("Dedicated server started on port: ", port)
 

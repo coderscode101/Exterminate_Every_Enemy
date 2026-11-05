@@ -12,7 +12,7 @@
 script = ExtResource("1_8eq6j")
 
 [node name="Carousel" type="Node2D" parent="." unique_id=2075755636 node_paths=PackedStringArray("position_offset_node")]
-position = Vector2(584, 297)
+position = Vector2(584, 267)
 scale = Vector2(2, 2)
 script = ExtResource("1_sejwu")
 wraparound_radius = 50.0
@@ -50,16 +50,16 @@ metadata/_edit_use_anchors_ = true
 
 [node name="Class Name" type="LineEdit" parent="." unique_id=2113591448]
 offset_left = 418.0
-offset_top = 93.0
+offset_top = 63.0
 offset_right = 742.0
-offset_bottom = 137.85185
+offset_bottom = 107.85185
 alignment = 1
 
 [node name="AbilityDescriptions" type="Panel" parent="." unique_id=2106431376]
 offset_left = 275.0
-offset_top = 430.0
+offset_top = 361.0
 offset_right = 890.0
-offset_bottom = 622.0
+offset_bottom = 553.0
 
 [node name="Basic Attack" type="Label" parent="AbilityDescriptions" unique_id=326998816]
 layout_mode = 0
@@ -116,24 +116,31 @@ theme_override_font_sizes/font_size = 12
 autowrap_mode = 3
 
 [node name="KeyboardJ" type="Sprite2D" parent="." unique_id=189118796]
-position = Vector2(354, 462)
+position = Vector2(354, 393)
 scale = Vector2(0.25, 0.234375)
 texture = ExtResource("4_rvfke")
 
 [node name="KeyboardK" type="Sprite2D" parent="." unique_id=1448391565]
-position = Vector2(356.00003, 545.99994)
+position = Vector2(356.00003, 476.99994)
 scale = Vector2(0.2506249, 0.234)
 texture = ExtResource("5_n43bg")
 
 [node name="MouseLeft" type="Sprite2D" parent="." unique_id=130208856]
-position = Vector2(298, 463.00003)
+position = Vector2(298, 394)
 scale = Vector2(0.3281251, 0.26953113)
 texture = ExtResource("6_i2lxr")
 
 [node name="MouseRight" type="Sprite2D" parent="." unique_id=1389621204]
-position = Vector2(298.00003, 547)
+position = Vector2(298.00003, 478)
 scale = Vector2(0.32421875, 0.27734402)
 texture = ExtResource("7_2ohqj")
+
+[node name="SelectClass" type="Button" parent="." unique_id=1547858206]
+offset_left = 423.0
+offset_top = 570.0
+offset_right = 735.0
+offset_bottom = 631.0
+text = "Select Class"
 
 [connection signal="pressed" from="Carousel/right_button" to="." method="right_button_pressed"]
 [connection signal="pressed" from="Carousel/left_button" to="." method="left_button_pressed"]
