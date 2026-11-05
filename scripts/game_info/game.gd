@@ -135,17 +135,22 @@ func _process(_delta: float) -> void:
 		return
 	
 	var is_host: bool = (
-	multiplayer.has_multiplayer_peer()
-	and GameNetwork.lobby_host_id > 1
-	and multiplayer.get_unique_id() == GameNetwork.lobby_host_id
+		multiplayer.has_multiplayer_peer()
+		and GameNetwork.lobby_host_id > 1
+		and multiplayer.get_unique_id() == GameNetwork.lobby_host_id
+	)
+
+	var can_show: bool = (
+		is_host
+		and players.has_node(str(multiplayer.get_unique_id()))
+		and (class_selection_screen == null or not class_selection_screen.visible)
+		and not GameNetwork.round_started
+		and not start_round_requested
 	)
 
 	var can_start: bool = (
-	is_host
-	and players.has_node(str(multiplayer.get_unique_id()))
-	and (class_selection_screen == null or not class_selection_screen.visible)
-	and not GameNetwork.round_started
-	and not start_round_requested
+		can_show
+		and GameNetwork.all_players_in_lobby
 	)
 
 	start_round_button.visible = can_start
@@ -181,6 +186,9 @@ func _on_start_round_button_pressed() -> void:
 	if multiplayer.get_unique_id() != GameNetwork.lobby_host_id:
 		return
 
+	if not GameNetwork.all_players_in_lobby:
+		return
+		
 	start_round_requested = true
 
 	start_round_button.disabled = true
