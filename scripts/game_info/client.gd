@@ -38,6 +38,7 @@ func _on_http_response(result, response_code, headers, body):
 
 	if response.get("status") == "created":
 		print("Lobby created! Share this lobby key: ", response["port"])
+		await get_tree().create_timer(1.5).timeout
 		join_websocket_lobby(response["ip"], int(response["port"]))
 
 	elif response.get("status") == "found":

@@ -128,6 +128,7 @@ func player_game_ready() -> void:
 		sync_lobby_host.rpc_id(peer_id, lobby_host_id)
 
 	var game = get_tree().current_scene
+	
 
 	if game == null or not game.has_method("spawn_player"):
 		push_warning("Spawn requested before server game scene was ready")
