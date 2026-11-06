@@ -11,6 +11,7 @@ signal class_selected(class_id: String)
 
 var CLASSES : Dictionary = {
 	"Knight" : KnightCharacter.new(),
+	"Fire Mage" : FireMageCharacter.new(),
 	"Another" : KnightCharacter.new(),
 	"Chess" : KnightCharacter.new(),
 	"Sers" : KnightCharacter.new(),
