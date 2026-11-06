@@ -6,9 +6,9 @@
 layout_mode = 3
 anchors_preset = 0
 offset_left = 129.0
-offset_top = 120.0
+offset_top = 61.0
 offset_right = 129.0
-offset_bottom = 120.0
+offset_bottom = 61.0
 script = ExtResource("1_yik2u")
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=1170315376]
