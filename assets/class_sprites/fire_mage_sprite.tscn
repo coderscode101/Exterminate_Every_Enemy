@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://lb3cijkw5njt"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_lbhrr"]
+animations = [{
+"frames": [],
+"loop": 1,
+"name": &"back_walk",
+"speed": 10.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"front_walk",
+"speed": 10.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"side_walk",
+"speed": 10.0
+}]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" unique_id=841776076]
+sprite_frames = SubResource("SpriteFrames_lbhrr")
+animation = &"back_walk"

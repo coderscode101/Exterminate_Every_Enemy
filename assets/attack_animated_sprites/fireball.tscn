@@ -1,33 +1,31 @@
 [gd_scene format=3 uid="uid://707fwadvbi5l"]
 
-[ext_resource type="Texture2D" uid="uid://c0orpposowf68" path="res://assets/attacks/fireball.png" id="1_x81w2"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_wbq86"]
-atlas = ExtResource("1_x81w2")
-region = Rect2(0, 0, 64, 32)
+[ext_resource type="Script" uid="uid://cxur7ii8nclpn" path="res://scripts/abilities/fireball.gd" id="1_wbq86"]
+[ext_resource type="Texture2D" uid="uid://c0orpposowf68" path="res://assets/attacks/fireball.png" id="2_wbq86"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_380r5"]
-atlas = ExtResource("1_x81w2")
-region = Rect2(64, 0, 64, 32)
+atlas = ExtResource("2_wbq86")
+region = Rect2(0, 0, 64, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_65uhh"]
-atlas = ExtResource("1_x81w2")
-region = Rect2(128, 0, 64, 32)
+atlas = ExtResource("2_wbq86")
+region = Rect2(64, 0, 64, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qujfw"]
-atlas = ExtResource("1_x81w2")
-region = Rect2(192, 0, 64, 32)
+atlas = ExtResource("2_wbq86")
+region = Rect2(128, 0, 64, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_v6ens"]
-atlas = ExtResource("1_x81w2")
+atlas = ExtResource("2_wbq86")
+region = Rect2(192, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bt8au"]
+atlas = ExtResource("2_wbq86")
 region = Rect2(0, 32, 64, 32)
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_cip48"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_wbq86"]
 animations = [{
 "frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_wbq86")
-}, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_380r5")
 }, {
@@ -39,12 +37,24 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_v6ens")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bt8au")
 }],
 "loop": 1,
 "name": &"default",
 "speed": 5.0
 }]
 
-[node name="Fireball" type="AnimatedSprite2D" unique_id=92341252]
-sprite_frames = SubResource("SpriteFrames_cip48")
-frame_progress = 0.7984318
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wbq86"]
+
+[node name="Hitbox" type="Area2D" unique_id=788892652]
+script = ExtResource("1_wbq86")
+metadata/_custom_type_script = "uid://bebscrit4x05l"
+
+[node name="fireball" type="AnimatedSprite2D" parent="." unique_id=33693241]
+sprite_frames = SubResource("SpriteFrames_wbq86")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1727639345]
+shape = SubResource("RectangleShape2D_wbq86")
+disabled = true

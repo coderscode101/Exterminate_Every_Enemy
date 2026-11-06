@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://mbqpq1q8o0ui"
-path="res://.godot/imported/knight-assets.png-6e7ce205b11370778240db8435fa9345.ctex"
+uid="uid://d1i7l4pw8nypr"
+path="res://.godot/imported/firemage_assets.png-83e486b77d97fb35693a307fe6f639a4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/knight-assets.png"
-dest_files=["res://.godot/imported/knight-assets.png-6e7ce205b11370778240db8435fa9345.ctex"]
+source_file="res://assets/class_assets/firemage_assets.png"
+dest_files=["res://.godot/imported/firemage_assets.png-83e486b77d97fb35693a307fe6f639a4.ctex"]
 
 [params]
 
