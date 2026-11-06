@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://707fwadvbi5l"]
+
+[ext_resource type="Texture2D" uid="uid://c0orpposowf68" path="res://assets/attacks/fireball.png" id="1_x81w2"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wbq86"]
+atlas = ExtResource("1_x81w2")
+region = Rect2(0, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_380r5"]
+atlas = ExtResource("1_x81w2")
+region = Rect2(64, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_65uhh"]
+atlas = ExtResource("1_x81w2")
+region = Rect2(128, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qujfw"]
+atlas = ExtResource("1_x81w2")
+region = Rect2(192, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v6ens"]
+atlas = ExtResource("1_x81w2")
+region = Rect2(0, 32, 64, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_cip48"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wbq86")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_380r5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_65uhh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qujfw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v6ens")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="Fireball" type="AnimatedSprite2D" unique_id=92341252]
+sprite_frames = SubResource("SpriteFrames_cip48")
+frame_progress = 0.7984318
