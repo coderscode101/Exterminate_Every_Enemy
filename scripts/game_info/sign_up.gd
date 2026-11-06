@@ -23,24 +23,31 @@ func _ready() -> void:
 #and if they wrote a valid password
 func typing_username(new_text: String) -> void:
 	username = new_text
-	if valid_username(username):
-		username_message.visible = false
-	else:
-		username_message.visible = true
+
+	var missing = get_username_requirements(username)
+
+	username_message.visible = not missing.is_empty()
+
+	if not missing.is_empty():
+		username_message.text = "Username needs:\n• " + "\n• ".join(missing)
+
 	update_signup_button()
+
 
 #Signal used to see if a user typing in their password
 #and if they wrote a valid password
 func typing_password(new_text: String) -> void:
 	password = new_text
-	if password != confirmed_password:
-		password_matches_message.visible = true
-		
-	if valid_password(password):
-		valid_password_message.visible = false
-	else:
-		valid_password_message.visible = true
-	
+
+	var missing = get_password_requirements(password)
+
+	valid_password_message.visible = not missing.is_empty()
+
+	if not missing.is_empty():
+		valid_password_message.text = "Password needs:\n• " + "\n• ".join(missing)
+
+	password_matches_message.visible = (not confirmed_password.is_empty() and password != confirmed_password)
+
 	update_signup_button()
 
 #Signal used to see if a user typing to confirm their passsword
@@ -147,8 +154,42 @@ func on_request_completed(result : int, response_code : int, headers : PackedStr
 			signup_message.text = "Unexpected server error"
 			print("Unexpected response: ", response_code)
 		
-	
-
 
 func link_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/login.tscn")
+
+
+func get_password_requirements(value: String) -> PackedStringArray:
+	var missing = PackedStringArray()
+
+	if value.length() < 8 or value.length() > 32:
+		missing.append("8-32 characters")
+
+	if RegEx.create_from_string("[a-z]").search(value) == null:
+		missing.append("lowercase")
+
+	if RegEx.create_from_string("[A-Z]").search(value) == null:
+		missing.append("uppercase")
+
+	if RegEx.create_from_string("[0-9]").search(value) == null:
+		missing.append("number")
+
+	if RegEx.create_from_string("[\\W_]").search(value) == null:
+		missing.append("symbol")
+
+	return missing
+
+
+func get_username_requirements(value: String) -> PackedStringArray:
+	var missing = PackedStringArray()
+
+	if value.strip_edges().is_empty():
+		missing.append("Enter a username")
+	else:
+		if value.length() < 3 or value.length() > 32 :
+			missing.append("3-32 characters")
+
+		if not filter.is_word_ok(value):
+			missing.append("Remove inappropriate words")
+
+	return missing
