@@ -31,12 +31,15 @@ var shutting_down := false
 var joining_lobby := false
 var lobby_id: String = ""
 var username : String = ""
+var running_dedicated_server: bool = false
+var all_players_in_lobby: bool = false
 
 
 func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connection_failed.connect(_on_connection_failed)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
+	multiplayer.peer_connected.connect(_on_peer_connected)
 
 
 func connect_to_lobby(ip: String, port: int) -> void:
@@ -100,6 +103,7 @@ func set_server_lobby(token: String) -> void:
 
 	lobby_host_id = 0
 	round_started = false
+	all_players_in_lobby = false
 	
 	
 
@@ -124,6 +128,7 @@ func player_game_ready() -> void:
 		sync_lobby_host.rpc_id(peer_id, lobby_host_id)
 
 	var game = get_tree().current_scene
+	
 
 	if game == null or not game.has_method("spawn_player"):
 		push_warning("Spawn requested before server game scene was ready")
@@ -134,6 +139,7 @@ func player_game_ready() -> void:
 
 	if game.spawn_player(peer_id):
 		active_players[peer_id] = true
+		update_lobby_status()
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -175,6 +181,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 
 	active_players.erase(peer_id)
 	last_chat_times.erase(peer_id)
+	update_lobby_status()
 
 	var game = get_tree().current_scene
 
@@ -317,6 +324,10 @@ func request_start_round() -> void:
 		print("Start Round denied for peer ", sender_id)
 		return
 
+	if not everyone_in_lobby():
+		print("Cannot start: A player is still selecting a class.")
+		return
+
 	# Prevent starting twice
 	if round_started:
 		return
@@ -343,3 +354,33 @@ func load_round_scene() -> void:
 
 	if error != OK:
 		push_error("Failed to load round game")
+
+func _on_peer_connected(peer_id: int) -> void:
+	if not multiplayer.is_server() or round_started:
+		return
+
+	update_lobby_status()
+
+
+func everyone_in_lobby() -> bool:
+	var peers = multiplayer.get_peers()
+
+	if peers.is_empty():
+		return false
+
+	for peer_id in peers:
+		if not active_players.has(peer_id):
+			return false
+
+	return true
+
+func update_lobby_status() -> void:
+	if not multiplayer.is_server():
+		return
+
+	all_players_in_lobby = everyone_in_lobby()
+	sync_lobby_status.rpc(all_players_in_lobby)
+
+@rpc("authority", "call_remote", "reliable")
+func sync_lobby_status(status: bool) -> void:
+	all_players_in_lobby = status
