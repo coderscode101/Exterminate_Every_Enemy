@@ -3,6 +3,7 @@ extends Node
 const ROUND_GAME_SCENE := "res://scenes/round_game.tscn"
 var lobby_host_id: int = 0
 var round_started: bool = false
+var selected_class_id: String = ""
 
 signal chat_message_received(sender_id: int, username: String, message: String)
 signal announcement_received(message: String)
@@ -34,8 +35,23 @@ var username : String = ""
 var running_dedicated_server: bool = false
 var all_players_in_lobby: bool = false
 
+var player_class_ids: Dictionary = {}
+@rpc("any_peer", "call_remote", "reliable")
+func register_player_class(class_id: String) -> void:
+	if not multiplayer.is_server():
+		return
 
+	var peer_id = multiplayer.get_remote_sender_id()
+
+	if not multiplayer.get_peers().has(peer_id):
+		return
+
+	player_class_ids[peer_id] = class_id
+	print("Player ", peer_id, " selected ", class_id)
+	
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connection_failed.connect(_on_connection_failed)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
@@ -341,10 +357,43 @@ func request_start_round() -> void:
 
 	load_round_scene.rpc()
 
+@rpc("any_peer", "call_remote", "reliable")
+func request_play_again() -> void:
+	if not multiplayer.is_server():
+		return
 
+	var sender_id: int = multiplayer.get_remote_sender_id()
+
+	# Only the original lobby host can replay
+	if sender_id != lobby_host_id:
+		return
+
+	if not round_started:
+		return
+
+	var game = get_tree().current_scene
+
+	if game == null or game.scene_file_path != ROUND_GAME_SCENE:
+		return
+
+	var result_panel = game.get_node_or_null(
+        "CanvasLayer/GameResultPanel"
+	)
+
+	# Only allow replay when the match has ended
+	if result_panel == null or not result_panel.visible:
+		return
+
+	print("Host requested Play Again!")
+	load_round_scene.rpc()
+	
+	
 @rpc("authority", "call_local", "reliable")
 func load_round_scene() -> void:
 	round_started = true
+
+	# Unpause before loading the new match
+	get_tree().paused = false
 
 	print("Loading round game on peer ", multiplayer.get_unique_id())
 
@@ -354,7 +403,7 @@ func load_round_scene() -> void:
 
 	if error != OK:
 		push_error("Failed to load round game")
-
+		
 func _on_peer_connected(peer_id: int) -> void:
 	if not multiplayer.is_server() or round_started:
 		return

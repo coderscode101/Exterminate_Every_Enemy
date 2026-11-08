@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://c3tbwlsukxa7e" path="res://assets/forest-tileset.png" id="2_31g0r"]
 [ext_resource type="AudioStream" uid="uid://c1yfl7vxhh6ud" path="res://assets/music/Lobby Music.mp3" id="3_1soge"]
 [ext_resource type="Script" uid="uid://cp04mmr0c3aot" path="res://scripts/game_info/round_manager.gd" id="4_fl2v4"]
+[ext_resource type="Script" uid="uid://ypq0vd2rbnqc" path="res://scripts/game_info/match_result_controller.gd" id="5_31g0r"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lnu2h"]
 texture = ExtResource("2_31g0r")
@@ -25,6 +26,7 @@ physics_layer_0/collision_layer = 1
 sources/1 = SubResource("TileSetAtlasSource_lnu2h")
 
 [node name="Game" type="Node2D" unique_id=680896895]
+process_mode = 3
 y_sort_enabled = true
 script = ExtResource("1_1l615")
 
@@ -71,7 +73,7 @@ script = ExtResource("4_fl2v4")
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=167096630]
 
 [node name="GameResultPanel" type="PanelContainer" parent="CanvasLayer" unique_id=1114026883]
-visible = false
+process_mode = 3
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -89,6 +91,12 @@ layout_mode = 2
 
 [node name="ResultLabel" type="Label" parent="CanvasLayer/GameResultPanel/VBoxContainer" unique_id=880735491]
 layout_mode = 2
+theme_override_font_sizes/font_size = 50
 
 [node name="PlayAgainButton" type="Button" parent="CanvasLayer/GameResultPanel/VBoxContainer" unique_id=1257175431]
+custom_minimum_size = Vector2(200, 50)
 layout_mode = 2
+text = "Play Again"
+
+[node name="MatchResultController" type="Node" parent="." unique_id=1045730875]
+script = ExtResource("5_31g0r")
