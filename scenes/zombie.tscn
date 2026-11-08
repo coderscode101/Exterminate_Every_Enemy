@@ -5,8 +5,8 @@
 [ext_resource type="Script" uid="uid://cmwkiofl8lp5s" path="res://scripts/entity_info/health_bar.gd" id="2_7pfmu"]
 [ext_resource type="Texture2D" uid="uid://dqhlb00tqjh33" path="res://assets/enemies/zombie sprite sheet/zombie_spritesheet.png" id="2_ycv6i"]
 [ext_resource type="Texture2D" uid="uid://sx3vjm4ndngg" path="res://assets/enemies/zombie sprite sheet/zombie-assets.png" id="3_7pfmu"]
-[ext_resource type="PackedScene" uid="uid://cvjodcygaa3a0" path="res://assets/attack_animated_sprites/white_slash.tscn" id="3_pjjxt"]
 [ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/entity_info/HitBox.gd" id="3_ycv6i"]
+[ext_resource type="Texture2D" uid="uid://b4ouse38ufw4c" path="res://assets/attacks/sword_animation.png" id="7_7pfmu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3fthk"]
 bg_color = Color(0.070220344, 0.30176237, 0.10890301, 1)
@@ -213,6 +213,56 @@ properties/1/path = NodePath(".:curr_health")
 properties/1/spawn = true
 properties/1/replication_mode = 1
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_r6vye"]
+atlas = ExtResource("7_7pfmu")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ul64k"]
+atlas = ExtResource("7_7pfmu")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ujrmm"]
+atlas = ExtResource("7_7pfmu")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kr53x"]
+atlas = ExtResource("7_7pfmu")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fcyai"]
+atlas = ExtResource("7_7pfmu")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_himce"]
+atlas = ExtResource("7_7pfmu")
+region = Rect2(80, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_rcbeq"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r6vye")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ul64k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ujrmm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kr53x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fcyai")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_himce")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 14.0
+}]
+
 [node name="Zombie" type="CharacterBody2D" unique_id=64995231]
 z_index = 1
 script = ExtResource("1_xepks")
@@ -237,11 +287,6 @@ position = Vector2(0, -2)
 sprite_frames = SubResource("SpriteFrames_4gx57")
 animation = &"front_walk"
 
-[node name="ZombieAttack" parent="." unique_id=1846212999 instance=ExtResource("3_pjjxt")]
-z_index = 1
-position = Vector2(17, 0)
-scale = Vector2(0.9436159, 1)
-
 [node name="Hitbox" type="Area2D" parent="." unique_id=1132786109]
 script = ExtResource("3_ycv6i")
 metadata/_custom_type_script = "uid://bebscrit4x05l"
@@ -264,3 +309,9 @@ shape = SubResource("RectangleShape2D_ksve4")
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=358815179]
 replication_config = SubResource("SceneReplicationConfig_4gx57")
+
+[node name="ZombieAttack" type="AnimatedSprite2D" parent="." unique_id=2094912993]
+z_index = 1
+scale = Vector2(0.944, 1)
+sprite_frames = SubResource("SpriteFrames_rcbeq")
+frame = 5

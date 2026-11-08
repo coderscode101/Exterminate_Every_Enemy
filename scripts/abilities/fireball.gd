@@ -3,57 +3,95 @@ extends Hitbox
 
 @export var cooldown: float = 1.2
 @export var reach: float = 25.0
-@export var duration: float = 4.0
-@export var speed: float = 200.0
+@export var duration: float = 2.0
+@export var speed: float = 100.0
 
-var aim : Vector2
-
+var aim: Vector2
 var can_use: bool = true
-var ability_active = false
+var ability_active: bool = false
+var home_position: Vector2
+var _cast_id: int = 0
 
 @onready var collision: CollisionShape2D = $CollisionShape2D
 @onready var fireball: AnimatedSprite2D = $fireball
-@onready var ability_sound: AudioStreamPlayer2D = $SwingSound
+@onready var ability_sound: AudioStreamPlayer2D = $AbilitySound
 
 func _ready() -> void:
 	damage = 25
 	crit_chance = 0.0
 	knockback_distance = 8
+	home_position = position
 	fireball.visible = false
 	collision.disabled = true
 
 
+# Total time before the fireball can be cast again (used by the cooldown bar)
+func get_lockout() -> float:
+	return duration + cooldown
+
+
 func activate(direction: Vector2) -> void:
-	if not can_use:
+	if not can_use or direction == Vector2.ZERO:
 		return
 
 	can_use = false
-	aim = direction.normalized()
+	_cast_id += 1
+	var my_cast := _cast_id
 
-	collision.position = aim * reach
-	fireball.position = aim * reach
-	fireball.rotation = aim.angle()
+	aim = direction.normalized()
+	var spawn_pos: Vector2 = global_position + aim * reach
+
+	# Stop following the player
+	top_level = true
+	global_position = spawn_pos
+	global_rotation = aim.angle()
+
+	collision.position = Vector2.ZERO
+	fireball.position = Vector2.ZERO
+	fireball.rotation = 0.0
 
 	fireball.frame = 0
 	fireball.visible = true
 	fireball.play("default")
 	ability_active = true
 
-	if ability_sound.stream != null:
+	if ability_sound != null:
 		ability_sound.play()
 
 	collision.set_deferred("disabled", false)
-	
+
 	await get_tree().create_timer(duration).timeout
-	
-	ability_active = false
-	fireball.visible = false
-	collision.set_deferred("disabled", true)
-	
+	if my_cast != _cast_id:
+		return # cancelled
+
+	_end_cast()
+
 	await get_tree().create_timer(cooldown).timeout
+	if my_cast != _cast_id:
+		return
+
 	can_use = true
 
+
+# Called by the player on death / spectate
+func cancel() -> void:
+	_cast_id += 1
+	_end_cast()
+	can_use = true
+
+
+func _end_cast() -> void:
+	ability_active = false
+	fireball.stop()
+	fireball.visible = false
+	collision.set_deferred("disabled", true)
+
+	# Reattach to the player
+	top_level = false
+	position = home_position
+	rotation = 0.0
+
+
 func _physics_process(delta: float) -> void:
-	if not aim == Vector2.ZERO and ability_active == true:
-		fireball.position += aim * speed * delta
-		fireball.position += aim * speed * delta
+	if ability_active:
+		global_position += aim * speed * delta

@@ -1,11 +1,61 @@
 [gd_scene format=3 uid="uid://d3ou5g0ohj3rq"]
 
 [ext_resource type="Script" uid="uid://bm8cas0mxhswl" path="res://scripts/abilities/cleave_ability.gd" id="1_c2ydx"]
-[ext_resource type="PackedScene" uid="uid://cvjodcygaa3a0" path="res://assets/attack_animated_sprites/white_slash.tscn" id="2_slash"]
 [ext_resource type="AudioStream" uid="uid://d2miet82smnum" path="res://assets/attacks/cleave_swing.wav" id="3_cc80d"]
+[ext_resource type="Texture2D" uid="uid://b4ouse38ufw4c" path="res://assets/attacks/sword_animation.png" id="4_1oa08"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_cleave"]
 radius = 17.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7e2xq"]
+atlas = ExtResource("4_1oa08")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b2yhu"]
+atlas = ExtResource("4_1oa08")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xr85f"]
+atlas = ExtResource("4_1oa08")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_syirq"]
+atlas = ExtResource("4_1oa08")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_veksi"]
+atlas = ExtResource("4_1oa08")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_54lwn"]
+atlas = ExtResource("4_1oa08")
+region = Rect2(80, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_rcbeq"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7e2xq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b2yhu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xr85f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_syirq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_veksi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_54lwn")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 14.0
+}]
 
 [node name="Cleave" type="Area2D" unique_id=593362650]
 script = ExtResource("1_c2ydx")
@@ -14,12 +64,13 @@ script = ExtResource("1_c2ydx")
 shape = SubResource("CircleShape2D_cleave")
 disabled = true
 
-[node name="Slash" parent="." unique_id=1041370055 instance=ExtResource("2_slash")]
+[node name="SwingSound" type="AudioStreamPlayer2D" parent="." unique_id=1327851079]
+stream = ExtResource("3_cc80d")
+max_distance = 70.0
+
+[node name="Slash" type="AnimatedSprite2D" parent="." unique_id=822727339]
 visible = false
 modulate = Color(1, 0.6, 0.6, 1)
 z_index = 1
 scale = Vector2(2, 2)
-
-[node name="SwingSound" type="AudioStreamPlayer2D" parent="." unique_id=1327851079]
-stream = ExtResource("3_cc80d")
-max_distance = 70.0
+sprite_frames = SubResource("SpriteFrames_rcbeq")

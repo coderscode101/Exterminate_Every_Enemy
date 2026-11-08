@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://1sfqghqj4iio" path="res://scripts/entity_info/enemy_info/necromancer.gd" id="1_k0f2p"]
 [ext_resource type="Texture2D" uid="uid://dryjct4fo6ngr" path="res://assets/enemies/necromancer/necromancer-assets.png" id="2_k0f2p"]
 [ext_resource type="Script" uid="uid://cmwkiofl8lp5s" path="res://scripts/entity_info/health_bar.gd" id="2_xohch"]
-[ext_resource type="PackedScene" uid="uid://cvjodcygaa3a0" path="res://assets/attack_animated_sprites/white_slash.tscn" id="3_xohch"]
 [ext_resource type="Texture2D" uid="uid://bf6hwwgwtp3ys" path="res://assets/enemies/necromancer/smoke_explosion.png" id="4_k0f2p"]
 [ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/entity_info/HitBox.gd" id="4_lw05v"]
 [ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/entity_info/HurtBox.gd" id="5_y0fdo"]
@@ -128,73 +127,93 @@ animations = [{
 "speed": 5.0
 }]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_xohch"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4gx57"]
+size = Vector2(7.25, 21)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xw5by"]
+size = Vector2(9, 31.5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ksve4"]
+size = Vector2(12, 24)
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_4gx57"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:curr_health")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k0f2p"]
 atlas = ExtResource("4_k0f2p")
 region = Rect2(0, 0, 800, 800)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_lw05v"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_xohch"]
 atlas = ExtResource("4_k0f2p")
 region = Rect2(800, 0, 800, 800)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_y0fdo"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_lw05v"]
 atlas = ExtResource("4_k0f2p")
 region = Rect2(1600, 0, 800, 800)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_s4fy3"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_y0fdo"]
 atlas = ExtResource("4_k0f2p")
 region = Rect2(2400, 0, 800, 800)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_nqnix"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_s4fy3"]
 atlas = ExtResource("4_k0f2p")
 region = Rect2(0, 800, 800, 800)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_i78vu"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_nqnix"]
 atlas = ExtResource("4_k0f2p")
 region = Rect2(800, 800, 800, 800)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_ox103"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_i78vu"]
 atlas = ExtResource("4_k0f2p")
 region = Rect2(1600, 800, 800, 800)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_qg7ue"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_ox103"]
 atlas = ExtResource("4_k0f2p")
 region = Rect2(2400, 800, 800, 800)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_o71c6"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_qg7ue"]
 atlas = ExtResource("4_k0f2p")
 region = Rect2(0, 1600, 800, 800)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_h6bww"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_o71c6"]
 atlas = ExtResource("4_k0f2p")
 region = Rect2(800, 1600, 800, 800)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_3ngkp"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_h6bww"]
 atlas = ExtResource("4_k0f2p")
 region = Rect2(1600, 1600, 800, 800)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_21ief"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_3ngkp"]
 atlas = ExtResource("4_k0f2p")
 region = Rect2(2400, 1600, 800, 800)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_u2fae"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_21ief"]
 atlas = ExtResource("4_k0f2p")
 region = Rect2(0, 2400, 800, 800)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_4p202"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_u2fae"]
 atlas = ExtResource("4_k0f2p")
 region = Rect2(800, 2400, 800, 800)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_tdhj4"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_4p202"]
 atlas = ExtResource("4_k0f2p")
 region = Rect2(1600, 2400, 800, 800)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_11as0"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_tdhj4"]
 atlas = ExtResource("4_k0f2p")
 region = Rect2(2400, 2400, 800, 800)
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_k0f2p"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_rcbeq"]
 animations = [{
 "frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k0f2p")
+}, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_xohch")
 }, {
@@ -239,31 +258,11 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_tdhj4")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_11as0")
 }],
-"loop": 0,
+"loop": 1,
 "name": &"minion_summon",
-"speed": 20.0
+"speed": 5.0
 }]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_4gx57"]
-size = Vector2(7.25, 21)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_xw5by"]
-size = Vector2(9, 31.5)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ksve4"]
-size = Vector2(12, 24)
-
-[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_4gx57"]
-properties/0/path = NodePath(".:position")
-properties/0/spawn = true
-properties/0/replication_mode = 1
-properties/1/path = NodePath(".:curr_health")
-properties/1/spawn = true
-properties/1/replication_mode = 1
 
 [node name="Necromancer" type="CharacterBody2D" unique_id=64995231]
 z_index = 1
@@ -288,15 +287,6 @@ script = ExtResource("2_xohch")
 position = Vector2(0, -2)
 sprite_frames = SubResource("SpriteFrames_xohch")
 animation = &"idle"
-
-[node name="MinionSummon" parent="." unique_id=1846212999 instance=ExtResource("3_xohch")]
-visible = false
-z_index = 2
-scale = Vector2(0.05, 0.05)
-sprite_frames = SubResource("SpriteFrames_k0f2p")
-animation = &"minion_summon"
-frame = 14
-frame_progress = 0.7364162
 
 [node name="Hitbox" type="Area2D" parent="." unique_id=1132786109]
 script = ExtResource("4_lw05v")
@@ -327,4 +317,9 @@ spawn_path = NodePath("../Minions")
 
 [node name="Minions" type="Node2D" parent="." unique_id=1676972560]
 
-[connection signal="animation_finished" from="MinionSummon" to="." method="_on_minion_summon_animation_finished"]
+[node name="MinionSummon" type="AnimatedSprite2D" parent="." unique_id=815157540]
+visible = false
+z_index = 2
+scale = Vector2(0.05, 0.05)
+sprite_frames = SubResource("SpriteFrames_rcbeq")
+animation = &"minion_summon"

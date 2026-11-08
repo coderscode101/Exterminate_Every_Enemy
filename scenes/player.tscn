@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bwh4r6d7kyy1e" path="res://scripts/entity_info/player_info/plr_movement.gd" id="1_g2els"]
 [ext_resource type="Script" uid="uid://dt4rop2omfvnw" path="res://scripts/entity_info/player_info/plr_handler.gd" id="1_qhqgy"]
-[ext_resource type="PackedScene" uid="uid://cvjodcygaa3a0" path="res://assets/attack_animated_sprites/white_slash.tscn" id="2_dqkch"]
 [ext_resource type="Texture2D" uid="uid://mbqpq1q8o0ui" path="res://assets/class_assets/knight-assets.png" id="2_g2els"]
 [ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/entity_info/HurtBox.gd" id="2_tuyoq"]
 [ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/entity_info/HitBox.gd" id="4_fjrip"]
@@ -144,6 +143,9 @@ properties/4/replication_mode = 1
 properties/5/path = NodePath(".:is_spectating")
 properties/5/spawn = true
 properties/5/replication_mode = 1
+properties/6/path = NodePath(".:class_id")
+properties/6/spawn = true
+properties/6/replication_mode = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3v2ag"]
 bg_color = Color(0, 0, 0, 1)
@@ -205,11 +207,6 @@ metadata/_custom_type_script = "uid://cuoexhomjrin0"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=626864322]
 position = Vector2(0, 1.5)
 shape = SubResource("RectangleShape2D_kjit8")
-
-[node name="white_slash" parent="." unique_id=1846212999 instance=ExtResource("2_dqkch")]
-z_index = 1
-position = Vector2(17, 0)
-scale = Vector2(0.9436159, 1)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=402220876]
 position = Vector2(0, -2)
@@ -340,4 +337,3 @@ horizontal_alignment = 1
 
 [connection signal="character_died" from="." to="." method="_on_character_died"]
 [connection signal="movement_speed_changed" from="." to="Movement" method="_on_player_movement_speed_changed"]
-[connection signal="animation_finished" from="white_slash" to="." method="_on_white_slash_animation_finished"]

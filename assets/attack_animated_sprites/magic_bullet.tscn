@@ -1,0 +1,61 @@
+[gd_scene format=3 uid="uid://8a8oyhoocare"]
+
+[ext_resource type="Script" uid="uid://cnbta8h0lvlak" path="res://scripts/abilities/magic_bullet.gd" id="1_mvduo"]
+[ext_resource type="Texture2D" uid="uid://cx548fj1gp450" path="res://assets/attacks/magic_bullet_asset.png" id="2_mvduo"]
+[ext_resource type="AudioStream" uid="uid://by5ejgmjy0iyv" path="res://assets/attacks/fireball_swoosh.mp3" id="3_hptlm"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2mpph"]
+atlas = ExtResource("2_mvduo")
+region = Rect2(0, 128, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hptlm"]
+atlas = ExtResource("2_mvduo")
+region = Rect2(32, 128, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1miea"]
+atlas = ExtResource("2_mvduo")
+region = Rect2(64, 128, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_84se4"]
+atlas = ExtResource("2_mvduo")
+region = Rect2(96, 128, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_wbq86"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2mpph")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hptlm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1miea")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_84se4")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wbq86"]
+
+[node name="Hitbox" type="Area2D" unique_id=788892652]
+script = ExtResource("1_mvduo")
+metadata/_custom_type_script = "uid://bebscrit4x05l"
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=33693241]
+scale = Vector2(0.5, 0.5)
+sprite_frames = SubResource("SpriteFrames_wbq86")
+frame_progress = 0.5132977
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1727639345]
+scale = Vector2(0.5, 0.5)
+shape = SubResource("RectangleShape2D_wbq86")
+disabled = true
+
+[node name="SwingSound" type="AudioStreamPlayer2D" parent="." unique_id=895390785]
+stream = ExtResource("3_hptlm")
+max_distance = 70.0

@@ -1,6 +1,9 @@
 [gd_scene format=3 uid="uid://cvjodcygaa3a0"]
 
 [ext_resource type="Texture2D" uid="uid://b4ouse38ufw4c" path="res://assets/attacks/sword_animation.png" id="1_7u0ya"]
+[ext_resource type="Script" uid="uid://b2y3sk7kcfxoj" path="res://scripts/abilities/white_slash.gd" id="1_vp1w0"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rcbeq"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_vp1w0"]
 atlas = ExtResource("1_7u0ya")
@@ -26,7 +29,7 @@ region = Rect2(64, 0, 16, 16)
 atlas = ExtResource("1_7u0ya")
 region = Rect2(80, 0, 16, 16)
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_rcbeq"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_nba5j"]
 animations = [{
 "frames": [{
 "duration": 1.0,
@@ -52,10 +55,13 @@ animations = [{
 "speed": 14.0
 }]
 
-[node name="white_slash" type="AnimatedSprite2D" unique_id=1846212999]
-position = Vector2(-1.9073486e-06, 0)
-scale = Vector2(2.5, 2.5)
-sprite_frames = SubResource("SpriteFrames_rcbeq")
-frame = 5
-frame_progress = 1.0
-offset = Vector2(4.7683716e-07, -4.7683716e-07)
+[node name="Hitbox" type="Area2D" unique_id=1970599588]
+script = ExtResource("1_vp1w0")
+metadata/_custom_type_script = "uid://bebscrit4x05l"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1228546667]
+scale = Vector2(0.4, 0.4)
+shape = SubResource("RectangleShape2D_rcbeq")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1945838499]
+sprite_frames = SubResource("SpriteFrames_nba5j")

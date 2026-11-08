@@ -1,18 +1,104 @@
 [gd_scene format=3 uid="uid://lb3cijkw5njt"]
 
+[ext_resource type="Texture2D" uid="uid://d1i7l4pw8nypr" path="res://assets/class_assets/firemage_assets.png" id="1_17u4e"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_17u4e"]
+atlas = ExtResource("1_17u4e")
+region = Rect2(0, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4td82"]
+atlas = ExtResource("1_17u4e")
+region = Rect2(32, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iu6jl"]
+atlas = ExtResource("1_17u4e")
+region = Rect2(64, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_88dny"]
+atlas = ExtResource("1_17u4e")
+region = Rect2(96, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7q6yk"]
+atlas = ExtResource("1_17u4e")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e2f4f"]
+atlas = ExtResource("1_17u4e")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ulujp"]
+atlas = ExtResource("1_17u4e")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_63xjt"]
+atlas = ExtResource("1_17u4e")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_injt1"]
+atlas = ExtResource("1_17u4e")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rlh7l"]
+atlas = ExtResource("1_17u4e")
+region = Rect2(32, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0n0jy"]
+atlas = ExtResource("1_17u4e")
+region = Rect2(64, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g6u7k"]
+atlas = ExtResource("1_17u4e")
+region = Rect2(96, 32, 32, 32)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_lbhrr"]
 animations = [{
-"frames": [],
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_17u4e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4td82")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iu6jl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_88dny")
+}],
 "loop": 1,
 "name": &"back_walk",
 "speed": 10.0
 }, {
-"frames": [],
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7q6yk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e2f4f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ulujp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_63xjt")
+}],
 "loop": 1,
 "name": &"front_walk",
 "speed": 10.0
 }, {
-"frames": [],
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_injt1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rlh7l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0n0jy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g6u7k")
+}],
 "loop": 1,
 "name": &"side_walk",
 "speed": 10.0
@@ -20,4 +106,4 @@ animations = [{
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" unique_id=841776076]
 sprite_frames = SubResource("SpriteFrames_lbhrr")
-animation = &"back_walk"
+animation = &"side_walk"

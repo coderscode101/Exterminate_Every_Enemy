@@ -20,6 +20,6 @@ scale = Vector2(2, 2)
 position = Vector2(-1, 0)
 scale = Vector2(2, 2)
 
-[node name="CollisionShape2D" parent="." index="5" unique_id=2132505368]
+[node name="CollisionShape2D" parent="." index="4" unique_id=2132505368]
 position = Vector2(-1, 1)
 scale = Vector2(2, 2)

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cxur7ii8nclpn" path="res://scripts/abilities/fireball.gd" id="1_wbq86"]
 [ext_resource type="Texture2D" uid="uid://c0orpposowf68" path="res://assets/attacks/fireball.png" id="2_wbq86"]
+[ext_resource type="AudioStream" uid="uid://by5ejgmjy0iyv" path="res://assets/attacks/fireball_swoosh.mp3" id="3_380r5"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_380r5"]
 atlas = ExtResource("2_wbq86")
@@ -58,3 +59,7 @@ sprite_frames = SubResource("SpriteFrames_wbq86")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1727639345]
 shape = SubResource("RectangleShape2D_wbq86")
 disabled = true
+
+[node name="AbilitySound" type="AudioStreamPlayer2D" parent="." unique_id=895390785]
+stream = ExtResource("3_380r5")
+max_distance = 70.0

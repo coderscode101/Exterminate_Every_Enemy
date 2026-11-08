@@ -1,12 +1,19 @@
 extends CharacterBody2D
 var last_input_time: int = 0
-var char = KnightCharacter.new()
-var can_attack = true
+var char = PlayerCharacter.create(PlayerCharacter.DEFAULT_CLASS)
+
+# Attack nodes are instanced from the character class (see _apply_class)
+var basic_attack = null
 var special_ability = null
-const BASIC_ATTACK_COOLDOWN: float = 1.0
+
+# The class's AnimatedSprite2D (swapped when the class changes)
+var sprite: AnimatedSprite2D
+
 var basic_cooldown_left: float = 0.0
+var basic_cooldown_duration: float = 0.0
 var ability_cooldown_left: float = 0.0
 var ability_cooldown_duration: float = 0.0
+
 @export var heal_amount: int = 5
 @export var heal_interval: float = 1.0
 @export var heal_delay: float = 5.0
@@ -22,6 +29,17 @@ signal character_died
 signal character_spawned
 signal character_name_changed
 signal face_direction_changed
+signal class_changed
+
+# Which class this player is. Set it on the server; sync it with the
+# MultiplayerSynchronizer so every peer swaps sprite/stats/attacks.
+@export var class_id: String = PlayerCharacter.DEFAULT_CLASS:
+	set(value):
+		if class_id == value:
+			return
+		class_id = value
+		if is_node_ready():
+			_apply_class()
 
 #base player stats, add or remove as needed
 @export var max_health = char.max_health
@@ -33,7 +51,7 @@ signal face_direction_changed
 		if curr_health <= 0 and char_alive:
 			char_alive = false
 
-@export var movement_speed : int = char.movement_speed: 
+@export var movement_speed : int = char.movement_speed:
 	set(value):
 		movement_speed = value
 		movement_speed_changed.emit()
@@ -51,18 +69,18 @@ signal face_direction_changed
 		player_name = value
 		character_name_changed.emit()
 
-@export var char_face_direction : String = "": 
+@export var char_face_direction : String = "":
 	set(value):
 		char_face_direction = value
 		face_direction_changed.emit()
-		
+
 @export var username: String = "":
 	set(value):
 		username = value
 
 		if is_node_ready():
 			username_label.text = username
-		
+
 @export var animation_direction: Vector2 = Vector2.ZERO
 
 @export var auto_spectate_on_death: bool = true
@@ -79,10 +97,7 @@ signal face_direction_changed
 
 var spectated_player_id: int = -1
 
-@onready var basic_attack_anim = $white_slash
 @onready var player_hurtbox = $Hurtbox
-@onready var player_hitbox = $Hitbox
-@onready var hitbox_collision = $Hitbox/CollisionShape2D
 @onready var health_ui : CanvasLayer = $CanvasLayer
 @onready var lobby_id_label: Label = $CanvasLayer/LobbyId
 @onready var username_label : Label = $Username
@@ -97,16 +112,20 @@ var spectated_player_id: int = -1
 	$CanvasLayer/AnnouncementTimer
 
 @onready var attack_cooldown_bar: ProgressBar = $CanvasLayer/CooldownDisplay/AttackColumn/AttackCooldown
+@onready var attack_cooldown_column: VBoxContainer = $CanvasLayer/CooldownDisplay/AttackColumn
 @onready var ability_cooldown_bar: ProgressBar = $CanvasLayer/CooldownDisplay/AbilityColumn/AbilityCooldown
 @onready var ability_cooldown_column: VBoxContainer = $CanvasLayer/CooldownDisplay/AbilityColumn
 
 var is_local_player_chat := false
 
 func _ready() -> void:
+	add_to_group("players")
+	sprite = $AnimatedSprite2D
+
 	player_hurtbox.damage_received.connect(_on_damage_received)
 	username_label.text = username
 	var camera = $Camera2D
-	
+
 	print("Player name: ", name)
 	print("My peer ID: ", multiplayer.get_unique_id())
 	print("Is server: ", multiplayer.is_server())
@@ -115,8 +134,8 @@ func _ready() -> void:
 		not multiplayer.is_server()
 		and int(name) == multiplayer.get_unique_id()
 	)
-	
-	
+
+
 	is_local_player_chat = is_local_player
 
 	if is_local_player_chat:
@@ -124,7 +143,7 @@ func _ready() -> void:
 		GameNetwork.chat_message_received.connect(_on_chat_received)
 		chat_input.focus_mode = Control.FOCUS_ALL
 
-	
+
 	health_ui.visible = is_local_player
 	$CanvasLayer/DeathAnnouncement.visible = false
 
@@ -134,15 +153,15 @@ func _ready() -> void:
 		camera.make_current()
 		lobby_id_label.text = "Lobby ID: " + GameNetwork.lobby_id
 		print("Camera activated for player ", name)
-		
+
 		GameNetwork.announcement_received.connect(
 			_on_announcement_received
 		)
 		announcement_timer.timeout.connect(
 			_on_announcement_timeout
 		)
-	equip_special_ability()
-	_update_cooldown_display()
+
+	_apply_class()
 	_apply_spectator_state()
 
 
@@ -151,6 +170,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	basic_cooldown_left = maxf(0.0, basic_cooldown_left - delta)
 	ability_cooldown_left = maxf(0.0, ability_cooldown_left - delta)
+
+	# Animations run on every peer from the synced animation_direction
+	if char_alive and not is_spectating:
+		_update_animations(animation_direction)
 
 	if is_local_player_chat:
 		_update_cooldown_display()
@@ -181,20 +204,25 @@ func _process(delta: float) -> void:
 	if chat_input.has_focus():
 		return
 
-	if (Input.is_action_just_pressed("basic_attack") 
-		or Input.is_action_just_pressed("basic_ability")) and can_attack:
+	# Basic attack: uses the direction the player is facing
+	if (Input.is_action_just_pressed("basic_attack")
+		or Input.is_action_just_pressed("basic_ability")) \
+		and basic_attack != null and basic_attack.can_use:
+		var face := get_face_vector()
 		if multiplayer.is_server():
-			basic_atk.rpc()
+			basic_atk.rpc(face)
 		else:
-			submit_atk.rpc_id(1)
-	
-	if Input.is_action_just_pressed("special_ability") and special_ability != null and special_ability.can_use:
+			submit_atk.rpc_id(1, face)
+
+	# Special ability: uses the mouse aim
+	if Input.is_action_just_pressed("special_ability") \
+		and special_ability != null and special_ability.can_use:
 		var aim := get_aim_vector()
 		if multiplayer.is_server():
 			special_atk.rpc(aim)
 		else:
 			submit_special.rpc_id(1, aim)
-			
+
 func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server():
 		return
@@ -216,22 +244,144 @@ func _physics_process(delta: float) -> void:
 	if heal_elapsed >= heal_interval:
 		heal_elapsed -= heal_interval
 		curr_health = mini(curr_health + heal_amount, max_health)
-func equip_special_ability() -> void:
-	if special_ability != null:
-		special_ability.queue_free()
-		special_ability = null
- 
-	if char.special_ability_scene == null:
+
+
+# ---------- Class setup ----------
+
+# Swaps stats, sprite and attacks to match class_id
+func _apply_class() -> void:
+	var new_char = PlayerCharacter.create(class_id)
+	if new_char == null:
+		push_warning("Unknown class_id: " + class_id)
 		return
-		
+
+	char = new_char
+
+	max_health = char.max_health
+	movement_speed = char.movement_speed
+
+	# Health is server-authoritative; clients get it through sync
+	if multiplayer.is_server():
+		curr_health = max_health
+
+	_swap_sprite()
+	equip_attacks()
+	_update_cooldown_display()
+
+	if sprite != null:
+		sprite.visible = char_alive and not is_spectating
+
+	class_changed.emit()
+
+func _swap_sprite() -> void:
+	if char.animated_sprite == null:
+		return
+
+	var new_sprite = char.animated_sprite.instantiate()
+	if not new_sprite is AnimatedSprite2D:
+		push_warning("Class sprite scene root must be an AnimatedSprite2D")
+		new_sprite.free()
+		return
+
+	var old := sprite
+	var index := -1
+
+	if old != null:
+		index = old.get_index()
+		new_sprite.position = old.position
+		remove_child(old)
+		old.queue_free()
+
+	# Same name as before so $AnimatedSprite2D keeps working
+	new_sprite.name = "AnimatedSprite2D"
+	add_child(new_sprite)
+	if index >= 0:
+		move_child(new_sprite, index)
+
+	sprite = new_sprite
+
+
+# ---------- Animations ----------
+
+func _update_animations(direction: Vector2) -> void:
+	if sprite == null:
+		return
+
+	if direction.x < 0:
+		_play_anim("side_walk")
+		sprite.flip_h = true
+		_set_face("left")
+	elif direction.x > 0:
+		_play_anim("side_walk")
+		sprite.flip_h = false
+		_set_face("right")
+	elif direction.y < 0:
+		_play_anim("back_walk")
+		_set_face("up")
+	elif direction.y > 0:
+		_play_anim("front_walk")
+		_set_face("down")
+	else:
+		sprite.pause()
+
+# Only plays animations the class's sprite actually has
+func _play_anim(anim_name: String) -> void:
+	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(anim_name):
+		sprite.play(anim_name)
+
+func _set_face(dir: String) -> void:
+	if char_face_direction != dir:
+		char_face_direction = dir
+
+
+# ---------- Attack setup ----------
+
+func equip_attacks() -> void:
+	basic_attack = _instance_attack(char.basic_attack_scene, basic_attack)
+	basic_cooldown_left = 0.0
+	basic_cooldown_duration = _get_lockout(basic_attack)
+
+	special_ability = _instance_attack(char.special_ability_scene, special_ability)
 	ability_cooldown_left = 0.0
-	ability_cooldown_duration = 0.0
-	
-	special_ability = char.special_ability_scene.instantiate()
-	add_child(special_ability)
-	
-	ability_cooldown_duration = maxf(0.0, float(special_ability.get("cooldown")))
- 
+	ability_cooldown_duration = _get_lockout(special_ability)
+
+# Kept so existing calls still work
+func equip_special_ability() -> void:
+	special_ability = _instance_attack(char.special_ability_scene, special_ability)
+	ability_cooldown_left = 0.0
+	ability_cooldown_duration = _get_lockout(special_ability)
+
+func _instance_attack(scene: PackedScene, old: Node) -> Node:
+	if old != null:
+		old.queue_free()
+
+	if scene == null:
+		return null
+
+	var node := scene.instantiate()
+	add_child(node)
+	return node
+
+# How long an attack blocks reuse; drives the cooldown bars
+func _get_lockout(attack: Node) -> float:
+	if attack == null:
+		return 0.0
+	if attack.has_method("get_lockout"):
+		return maxf(0.0, float(attack.get_lockout()))
+	var cd = attack.get("cooldown")
+	if cd == null:
+		return 0.0
+	return maxf(0.0, float(cd))
+
+func _cancel_attack(attack: Node) -> void:
+	if attack != null and attack.has_method("cancel"):
+		attack.cancel()
+
+func _sanitize_direction(direction: Vector2) -> Vector2:
+	if not direction.is_finite() or direction.length() < 0.1:
+		return get_face_vector()
+	return direction.normalized()
+
 
 func get_face_vector() -> Vector2:
 	if char_face_direction == "up":
@@ -261,19 +411,6 @@ func updateFaceDirection(direction: float):
 		char_face_direction = "down"
 
 
-func _on_white_slash_animation_finished() -> void:
-	basic_attack_anim.visible = false
-	
-	#reset static basic attack visual and hitbox position
-	hitbox_collision.position = Vector2.ZERO
-	basic_attack_anim.position = Vector2.ZERO
-	
-	
-	# Turn OFF the attack zone when the animation frames end
-	if hitbox_collision:
-		hitbox_collision.set_deferred("disabled", true)
-		hitbox_collision.position = Vector2(0,0)
-	
 # Receives damage details from any enemy Hitbox when hit
 
 func _on_damage_received(amount: int, dealer: Hitbox) -> void:
@@ -297,16 +434,16 @@ func _on_character_died() -> void:
 	if not multiplayer.is_server():
 		return
 
-	can_attack = false
-
 	if auto_spectate_on_death:
 		is_spectating = true
 
 	GameNetwork.announce_player_death(username)
 
+
+# ---------- Basic attack (same flow as the special ability) ----------
+
 @rpc("any_peer", "call_remote", "reliable")
-func submit_atk() -> void:
-	#print("reached submit atk")
+func submit_atk(direction: Vector2) -> void:
 	if not multiplayer.is_server():
 		return
 
@@ -314,59 +451,36 @@ func submit_atk() -> void:
 
 	if sender != int(name):
 		return
-	
+
 	if not char_alive or is_spectating:
 		return
 
-	basic_atk.rpc()
+	if basic_attack == null or not basic_attack.can_use:
+		return
+
+	basic_atk.rpc(_sanitize_direction(direction))
 
 @rpc("authority", "call_local", "reliable")
-func basic_atk() -> void:
+func basic_atk(direction: Vector2) -> void:
 	if not char_alive or is_spectating:
 		return
-		
-	if not can_attack:
-		return
-	
-	can_attack = false
-	basic_cooldown_left = BASIC_ATTACK_COOLDOWN
-	
-	#Attack position based on face direction
-	if char_face_direction == "up":
-		hitbox_collision.position = Vector2(0, -15)
-		basic_attack_anim.position = Vector2(0, -20)
-		basic_attack_anim.rotation_degrees = 270
-	elif char_face_direction == "down":
-		hitbox_collision.position = Vector2(0, 15)
-		basic_attack_anim.position = Vector2(0, 20)
-		basic_attack_anim.rotation_degrees = 90
-	elif char_face_direction == "left":
-		hitbox_collision.position = Vector2(-15, 0)
-		basic_attack_anim.position = Vector2(-15, 0)
-		basic_attack_anim.rotation_degrees = 180
-	else:
-		hitbox_collision.position = Vector2(15, 0)
-		basic_attack_anim.position = Vector2(15, 0)
-		basic_attack_anim.rotation_degrees = 0
-	
-	basic_attack_anim.visible = true
-	basic_attack_anim.play("default")
-	
-	# Turns ON the attack zone at the same time as visual slash
-	if hitbox_collision:
-		hitbox_collision.set_deferred("disabled", false)
-	
-	await get_tree().create_timer(BASIC_ATTACK_COOLDOWN).timeout
-	can_attack = char_alive and not is_spectating
 
+	if basic_attack == null or not basic_attack.can_use:
+		return
+
+	basic_attack.activate(direction)
+	basic_cooldown_left = basic_cooldown_duration
+
+
+# ---------- Special ability ----------
 
 @rpc("any_peer", "call_remote", "reliable")
 func submit_special(direction: Vector2) -> void:
 	if not multiplayer.is_server():
 		return
- 
+
 	var sender = multiplayer.get_remote_sender_id()
- 
+
 	if sender != int(name):
 		return
 
@@ -376,21 +490,15 @@ func submit_special(direction: Vector2) -> void:
 	if special_ability == null or not special_ability.can_use:
 		return
 
-	if not direction.is_finite() or direction.length() < 0.1:
-		direction = get_face_vector()
- 
-	special_atk.rpc(direction.normalized())
+	special_atk.rpc(_sanitize_direction(direction))
 
 
 @rpc("authority", "call_local", "reliable")
 func special_atk(direction: Vector2) -> void:
 	if not char_alive or is_spectating:
 		return
-	
-	if special_ability == null:
-		return
- 
-	if not special_ability.can_use:
+
+	if special_ability == null or not special_ability.can_use:
 		return
 
 	special_ability.activate(direction)
@@ -457,24 +565,24 @@ func _on_announcement_received(message: String) -> void:
 
 func _on_announcement_timeout() -> void:
 	$CanvasLayer/DeathAnnouncement.visible = false
-	
+
 func _apply_spectator_state() -> void:
 	var character_present := char_alive and not is_spectating
 
-	$AnimatedSprite2D.visible = character_present
+	if sprite != null:
+		sprite.visible = character_present
 	$Username.visible = character_present
 	$ProgressBar.visible = character_present
 
-	$white_slash.visible = false
-
+	# Stop any slash / bolt / fireball that's mid-flight
 	if not character_present:
-		can_attack = false
+		_cancel_attack(basic_attack)
+		_cancel_attack(special_ability)
 
 	if multiplayer.is_server():
 		$CollisionShape2D.set_deferred("disabled", not character_present)
 		$Hurtbox.set_deferred("monitoring", character_present)
 		$Hurtbox/CollisionShape2D.set_deferred("disabled", not character_present)
-		$Hitbox/CollisionShape2D.set_deferred("disabled", true)
 
 	if is_local_player_chat:
 		_update_spectator_camera()
@@ -497,7 +605,7 @@ func _get_spectator_targets() -> Array[Node]:
 		targets.append(player)
 
 	return targets
-	
+
 func _watch_player(player: Node) -> void:
 	var camera: Camera2D = player.get_node("Camera2D")
 
@@ -510,7 +618,7 @@ func _watch_player(player: Node) -> void:
 	camera.make_current()
 
 	spectated_player_id = int(player.name)
-	
+
 func _cycle_spectator_target(direction: int) -> void:
 	var targets = _get_spectator_targets()
 
@@ -544,7 +652,7 @@ func _clear_spectator_camera() -> void:
 
 	$Camera2D.enabled = true
 	$Camera2D.make_current()
-	
+
 func _update_spectator_camera() -> void:
 	if not is_local_player_chat:
 		return
@@ -567,10 +675,13 @@ func _update_spectator_camera() -> void:
 	_watch_player(targets[0])
 
 func _update_cooldown_display() -> void:
-	attack_cooldown_bar.value = 1.0 - basic_cooldown_left / BASIC_ATTACK_COOLDOWN
+	attack_cooldown_column.visible = basic_attack != null
+	if basic_cooldown_duration > 0.0:
+		attack_cooldown_bar.value = 1.0 - basic_cooldown_left / basic_cooldown_duration
+	else:
+		attack_cooldown_bar.value = 1.0
 
 	ability_cooldown_column.visible = special_ability != null
-
 	if ability_cooldown_duration > 0.0:
 		ability_cooldown_bar.value = 1.0 - ability_cooldown_left / ability_cooldown_duration
 	else:

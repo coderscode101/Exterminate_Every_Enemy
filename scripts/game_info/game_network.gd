@@ -10,6 +10,10 @@ signal announcement_received(message: String)
 const MAX_CHAT_LENGTH := 200
 const CHAT_COOLDOWN_MS := 500
 
+# peer_id -> class_id (server only)
+var player_classes: Dictionary = {}
+
+
 const DEATH_MESSAGES: Array[String] = [
 	"has died!",
 	"could not keep living!",
@@ -384,3 +388,20 @@ func update_lobby_status() -> void:
 @rpc("authority", "call_remote", "reliable")
 func sync_lobby_status(status: bool) -> void:
 	all_players_in_lobby = status
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func submit_class(class_id: String) -> void:
+	if not multiplayer.is_server():
+		return
+
+	if not PlayerCharacter.is_valid_class(class_id):
+		return
+
+	var peer_id := multiplayer.get_remote_sender_id()
+	player_classes[peer_id] = class_id
+
+	# If the player is already spawned, switch it now
+	for player in get_tree().get_nodes_in_group("players"):
+		if int(player.name) == peer_id:
+			player.class_id = class_id
