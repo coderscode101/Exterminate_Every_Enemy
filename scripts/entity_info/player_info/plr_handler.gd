@@ -265,6 +265,8 @@ func _physics_process(delta: float) -> void:
 
 # Swaps stats, sprite and attacks to match class_id
 func _apply_class() -> void:
+	print("Applying class ", class_id, " to player ", name)
+	
 	var new_char = PlayerCharacter.create(class_id)
 	if new_char == null:
 		push_warning("Unknown class_id: " + class_id)

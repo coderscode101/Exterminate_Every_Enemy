@@ -39,7 +39,6 @@ var username : String = ""
 var running_dedicated_server: bool = false
 var all_players_in_lobby: bool = false
 
-var player_class_ids: Dictionary = {}
 @rpc("any_peer", "call_remote", "reliable")
 func register_player_class(class_id: String) -> void:
 	if not multiplayer.is_server():
@@ -50,7 +49,10 @@ func register_player_class(class_id: String) -> void:
 	if not multiplayer.get_peers().has(peer_id):
 		return
 
-	player_class_ids[peer_id] = class_id
+	if not PlayerCharacter.is_valid_class(class_id):
+		return
+
+	player_classes[peer_id] = class_id
 	print("Player ", peer_id, " selected ", class_id)
 	
 func _ready() -> void:

@@ -69,12 +69,12 @@ func spawn_player(peer_id: int) -> bool:
 
 	var player = PLAYER_SCENE.instantiate()
 	player.name = player_name
-
-	player.position = Vector2(
-		-12 + players.get_child_count() * 24,
-		-48
-	)
 	
+	var selected_class = GameNetwork.player_classes.get(peer_id, PlayerCharacter.DEFAULT_CLASS)
+	player.class_id = selected_class
+
+	player.position = Vector2(-12 + players.get_child_count() * 24,-48)
+
 	players.add_child(player)
 
 	print("Spawned player: ", peer_id)
