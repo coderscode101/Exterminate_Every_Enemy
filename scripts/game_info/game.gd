@@ -45,12 +45,15 @@ func _on_class_selected(class_id: String) -> void:
 		return
 
 	selected_class_id = class_id
-
+	GameNetwork.selected_class_id = class_id
+	
 	print("Class selected: ", selected_class_id)
 
 	if connected_to_lobby:
+		GameNetwork.register_player_class.rpc_id(1, class_id)
 		request_spawn_until_present()
-
+		
+		
 func _on_replication_spawned(player: Node) -> void:
 	print("MultiplayerSpawner created player ", player.name)
 
@@ -72,8 +75,9 @@ func _on_connected_to_server() -> void:
 	if scene_file_path == GameNetwork.ROUND_GAME_SCENE:
 		request_spawn_until_present(true)
 	elif not selected_class_id.is_empty():
+		GameNetwork.register_player_class.rpc_id(1, selected_class_id)
 		request_spawn_until_present()
-
+	
 
 func request_spawn_until_present(skip_selection: bool = false) -> void:
 	if not skip_selection:
