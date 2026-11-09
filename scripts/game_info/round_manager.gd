@@ -34,9 +34,15 @@ var time_between_rounds : float = 10.0
 var current_round : int = 0
 var game_won : bool = false
 
+const ROUND_COMPLETE_MESSAGE_TIME : float = 3.0
+const ROUND_END_HEAL_PERCENT : float = 0.5
+ 
+# ids of the players who died during the current round
+var died_this_round : Array[int] = []
+
 @onready var enemy_spawner : MultiplayerSpawner = $"../EnemySpawner"
 @onready var enemies : Node2D = $"../Enemies"
-
+@onready var players : Node2D = $"../Players"
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -44,7 +50,11 @@ func _ready() -> void:
 	
 	if not multiplayer.is_server():
 		return
-		
+	
+	players.child_entered_tree.connect(_track_player)
+	for player in players.get_children():
+		_track_player(player)
+	
 	await get_tree().create_timer(time_between_rounds).timeout
 	
 	if not is_inside_tree():
@@ -67,6 +77,9 @@ func start_round() -> void:
 		
 	if announce_boss(ROUNDS[current_round]):
 		await get_tree().create_timer(3).timeout
+	
+	died_this_round.clear()
+	GameNetwork.announce("Round %d begins!" % (current_round + 1), false)
 	
 	update_round.rpc(current_round)
 	
@@ -137,6 +150,9 @@ func check_if_all_enemies_are_dead() -> void:
 	
 	if enemies.get_child_count() > 0:
 		return
+	
+	if not enemies.child_exiting_tree.is_connected(on_enemy_removed):
+		return
 		
 	# Stop tracking deaths until the next round
 	enemies.child_exiting_tree.disconnect(on_enemy_removed)
@@ -144,12 +160,82 @@ func check_if_all_enemies_are_dead() -> void:
 	current_round += 1
 	print("Round ", current_round, " completed!")
 	
-	await get_tree().create_timer(time_between_rounds).timeout
+	await end_round()
+	
+	if not is_inside_tree():
+		return
+	
+	await get_tree().create_timer(maxf(0.0, time_between_rounds - ROUND_COMPLETE_MESSAGE_TIME)).timeout
 	
 	if not is_inside_tree():
 		return
 		
 	start_round()
+
+
+func end_round() -> void:
+	if not multiplayer.is_server():
+		return
+	
+	GameNetwork.announce("Round %d complete! Next round in %d seconds." % [current_round, int(time_between_rounds)])
+	
+	# Heal everyone who is alive by 50%
+	for player in players.get_children():
+		player.heal_percent(ROUND_END_HEAL_PERCENT)
+	
+	# Give players time to read the message, then bring back the fallen
+	await get_tree().create_timer(ROUND_COMPLETE_MESSAGE_TIME).timeout
+	
+	if not is_inside_tree():
+		return
+	
+	respawn_dead_players()
+ 
+# Revives every player that died this round (with 50% health) and announces it
+func respawn_dead_players() -> void:
+	# If everybody is dead nobody is left to bring the others back
+	var anyone_alive : bool = false
+	for player in players.get_children():
+		if player.char_alive:
+			anyone_alive = true
+	
+	if not anyone_alive:
+		return
+	
+	var revived_names : Array[String] = []
+	
+	for peer_id in died_this_round:
+		var player = players.get_node_or_null(str(peer_id))
+		
+		# the player left the game or is somehow already alive
+		if player == null or player.char_alive:
+			continue
+		
+		player.respawn()
+		
+		var display_name : String = player.username.strip_edges()
+		if display_name.is_empty():
+			display_name = "A player"
+		revived_names.append(display_name)
+	
+	died_this_round.clear()
+	
+	if revived_names.is_empty():
+		return
+	
+	# Sent in the same frame as the revive so everyone is told right away
+	GameNetwork.announce("All fallen players have been revived: " + ", ".join(revived_names))
+ 
+# Remembers every player that dies during the round
+func _track_player(player: Node) -> void:
+	if player.has_signal("character_died"):
+		player.character_died.connect(_on_player_died.bind(player))
+ 
+func _on_player_died(player: Node) -> void:
+	var peer_id : int = int(player.name)
+	
+	if not died_this_round.has(peer_id):
+		died_this_round.append(peer_id)
 
 func on_enemy_removed(enemy: Node) -> void:
 	if not multiplayer.is_server():

@@ -82,26 +82,11 @@ func button_pressed() -> void:
 
 #checks if the password matches a valid fomrat
 func valid_password(password : String) -> bool:
-	if password.length() < 8 or password.length() > 32:
-		return false
-	
-	#Regex allows us to use irrgeular expressions to find out
-	#what a string contains to see if its a valid password
-	var regex : RegEx = RegEx.new()
-	#Password contains lowercase, uppercase, number, and specail character 
-	var pattern :String = "^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[\\W_]).+$"
-	
-	regex.compile(pattern)
-	var result = regex.search(password)
-	
-	return result != null
+	return get_password_requirements(password).is_empty()
 
 #checks if the username matches a valid format
 func valid_username(username: String) -> bool:
-	if username.strip_edges().is_empty() or username.length() < 3 or username.length() > 32 or not filter.is_word_ok(username):
-		return false
-
-	return true
+	return get_username_requirements(username).is_empty()
 	
 #updates if sign up button disabled or not
 #based on if the username and password are valid
@@ -152,12 +137,10 @@ func on_request_completed(result : int, response_code : int, headers : PackedStr
 
 		_:
 			signup_message.text = "Unexpected server error"
-			print("Unexpected response: ", response_code)
-		
+			print("Unexpected response: ", response_code)		
 
 func link_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/login.tscn")
-
 
 func get_password_requirements(value: String) -> PackedStringArray:
 	var missing = PackedStringArray()

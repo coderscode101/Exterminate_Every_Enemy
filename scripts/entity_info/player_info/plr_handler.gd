@@ -1,6 +1,8 @@
 extends CharacterBody2D
+
 var last_input_time: int = 0
 var char = PlayerCharacter.create(PlayerCharacter.DEFAULT_CLASS)
+var can_attack: bool = true
 
 # Attack nodes are instanced from the character class (see _apply_class)
 var basic_attack = null
@@ -21,6 +23,10 @@ var ability_cooldown_duration: float = 0.0
 var time_since_damage: float = 0.0
 var heal_elapsed: float = 0.0
 
+const RESPAWN_HEALTH_PERCENT: float = 0.5
+
+@export var death_sound_stream: AudioStream = preload("res://assets/music/player_death.wav")
+var death_sound_played: bool = false
 
 #custom character signals, add or remove as needed
 signal health_changed
@@ -135,14 +141,12 @@ func _ready() -> void:
 		and int(name) == multiplayer.get_unique_id()
 	)
 
-
 	is_local_player_chat = is_local_player
 
 	if is_local_player_chat:
 		chat_input.text_submitted.connect(_on_chat_submitted)
 		GameNetwork.chat_message_received.connect(_on_chat_received)
 		chat_input.focus_mode = Control.FOCUS_ALL
-
 
 	health_ui.visible = is_local_player
 	$CanvasLayer/DeathAnnouncement.visible = false
@@ -162,11 +166,15 @@ func _ready() -> void:
 		)
 
 	_apply_class()
+
+	character_died.connect(play_death_sound)
+	character_spawned.connect(_reset_death_sound)
+
+	_update_cooldown_display()
 	_apply_spectator_state()
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
-
 func _process(delta: float) -> void:
 	basic_cooldown_left = maxf(0.0, basic_cooldown_left - delta)
 	ability_cooldown_left = maxf(0.0, ability_cooldown_left - delta)
@@ -207,7 +215,10 @@ func _process(delta: float) -> void:
 	# Basic attack: uses the direction the player is facing
 	if (Input.is_action_just_pressed("basic_attack")
 		or Input.is_action_just_pressed("basic_ability")) \
-		and basic_attack != null and basic_attack.can_use:
+		and can_attack \
+		and basic_attack != null \
+		and basic_attack.can_use:
+
 		var face := get_face_vector()
 		if multiplayer.is_server():
 			basic_atk.rpc(face)
@@ -216,12 +227,16 @@ func _process(delta: float) -> void:
 
 	# Special ability: uses the mouse aim
 	if Input.is_action_just_pressed("special_ability") \
-		and special_ability != null and special_ability.can_use:
+		and can_attack \
+		and special_ability != null \
+		and special_ability.can_use:
+
 		var aim := get_aim_vector()
 		if multiplayer.is_server():
 			special_atk.rpc(aim)
 		else:
 			submit_special.rpc_id(1, aim)
+
 
 func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server():
@@ -272,6 +287,7 @@ func _apply_class() -> void:
 		sprite.visible = char_alive and not is_spectating
 
 	class_changed.emit()
+
 
 func _swap_sprite() -> void:
 	if char.animated_sprite == null:
@@ -324,10 +340,12 @@ func _update_animations(direction: Vector2) -> void:
 	else:
 		sprite.pause()
 
+
 # Only plays animations the class's sprite actually has
 func _play_anim(anim_name: String) -> void:
 	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(anim_name):
 		sprite.play(anim_name)
+
 
 func _set_face(dir: String) -> void:
 	if char_face_direction != dir:
@@ -345,11 +363,13 @@ func equip_attacks() -> void:
 	ability_cooldown_left = 0.0
 	ability_cooldown_duration = _get_lockout(special_ability)
 
+
 # Kept so existing calls still work
 func equip_special_ability() -> void:
 	special_ability = _instance_attack(char.special_ability_scene, special_ability)
 	ability_cooldown_left = 0.0
 	ability_cooldown_duration = _get_lockout(special_ability)
+
 
 func _instance_attack(scene: PackedScene, old: Node) -> Node:
 	if old != null:
@@ -362,20 +382,25 @@ func _instance_attack(scene: PackedScene, old: Node) -> Node:
 	add_child(node)
 	return node
 
+
 # How long an attack blocks reuse; drives the cooldown bars
 func _get_lockout(attack: Node) -> float:
 	if attack == null:
 		return 0.0
 	if attack.has_method("get_lockout"):
 		return maxf(0.0, float(attack.get_lockout()))
+
 	var cd = attack.get("cooldown")
 	if cd == null:
 		return 0.0
+
 	return maxf(0.0, float(cd))
+
 
 func _cancel_attack(attack: Node) -> void:
 	if attack != null and attack.has_method("cancel"):
 		attack.cancel()
+
 
 func _sanitize_direction(direction: Vector2) -> Vector2:
 	if not direction.is_finite() or direction.length() < 0.1:
@@ -393,6 +418,7 @@ func get_face_vector() -> Vector2:
 	else:
 		return Vector2.RIGHT
 
+
 # Direction from the player to the mouse cursor
 func get_aim_vector() -> Vector2:
 	var aim := get_global_mouse_position() - global_position
@@ -400,19 +426,19 @@ func get_aim_vector() -> Vector2:
 		return get_face_vector()
 	return aim.normalized()
 
+
 func updateFaceDirection(direction: float):
 	if direction < 0: #left
 		char_face_direction = "left"
 	elif direction > 0 and direction <= 1: #right
 		char_face_direction = "right"
-	elif direction >= 2 and direction <3: #up
+	elif direction >= 2 and direction < 3: #up
 		char_face_direction = "up"
-	elif direction > 3 and direction <=4: #down
+	elif direction > 3 and direction <= 4: #down
 		char_face_direction = "down"
 
 
 # Receives damage details from any enemy Hitbox when hit
-
 func _on_damage_received(amount: int, dealer: Hitbox) -> void:
 	if not multiplayer.is_server():
 		return
@@ -429,6 +455,7 @@ func _on_damage_received(amount: int, dealer: Hitbox) -> void:
 
 	curr_health -= amount
 
+
 # Handles player death
 func _on_character_died() -> void:
 	if not multiplayer.is_server():
@@ -440,7 +467,59 @@ func _on_character_died() -> void:
 	GameNetwork.announce_player_death(username)
 
 
-# ---------- Basic attack (same flow as the special ability) ----------
+# Brings a dead player back with 50% health
+func respawn() -> void:
+	if not multiplayer.is_server():
+		return
+
+	if char_alive:
+		return
+
+	time_since_damage = 0.0
+	heal_elapsed = 0.0
+
+	curr_health = int(max_health * RESPAWN_HEALTH_PERCENT)
+	char_alive = true
+	is_spectating = false
+	can_attack = true
+
+
+func heal_percent(percent: float) -> void:
+	if not multiplayer.is_server() or not char_alive:
+		return
+
+	curr_health = mini(curr_health + int(max_health * percent), max_health)
+
+
+func _reset_death_sound() -> void:
+	death_sound_played = false
+
+
+func play_death_sound() -> void:
+	if death_sound_played:
+		return
+
+	death_sound_played = true
+
+	if death_sound_stream == null:
+		return
+
+	if is_local_player_chat:
+		var own_sound := AudioStreamPlayer.new()
+		own_sound.stream = death_sound_stream
+		own_sound.finished.connect(own_sound.queue_free)
+		get_tree().current_scene.add_child(own_sound)
+		own_sound.play()
+	else:
+		var other_sound := AudioStreamPlayer2D.new()
+		other_sound.stream = death_sound_stream
+		other_sound.finished.connect(other_sound.queue_free)
+		get_tree().current_scene.add_child(other_sound)
+		other_sound.global_position = global_position
+		other_sound.play()
+
+
+# ---------- Basic attack ----------
 
 @rpc("any_peer", "call_remote", "reliable")
 func submit_atk(direction: Vector2) -> void:
@@ -452,7 +531,7 @@ func submit_atk(direction: Vector2) -> void:
 	if sender != int(name):
 		return
 
-	if not char_alive or is_spectating:
+	if not char_alive or is_spectating or not can_attack:
 		return
 
 	if basic_attack == null or not basic_attack.can_use:
@@ -460,9 +539,10 @@ func submit_atk(direction: Vector2) -> void:
 
 	basic_atk.rpc(_sanitize_direction(direction))
 
+
 @rpc("authority", "call_local", "reliable")
 func basic_atk(direction: Vector2) -> void:
-	if not char_alive or is_spectating:
+	if not char_alive or is_spectating or not can_attack:
 		return
 
 	if basic_attack == null or not basic_attack.can_use:
@@ -484,7 +564,7 @@ func submit_special(direction: Vector2) -> void:
 	if sender != int(name):
 		return
 
-	if not char_alive or is_spectating:
+	if not char_alive or is_spectating or not can_attack:
 		return
 
 	if special_ability == null or not special_ability.can_use:
@@ -495,7 +575,7 @@ func submit_special(direction: Vector2) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func special_atk(direction: Vector2) -> void:
-	if not char_alive or is_spectating:
+	if not char_alive or is_spectating or not can_attack:
 		return
 
 	if special_ability == null or not special_ability.can_use:
@@ -520,6 +600,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			chat_input.grab_focus()
 			get_viewport().set_input_as_handled()
 
+
 func _on_chat_submitted(message: String) -> void:
 	if not is_local_player_chat:
 		return
@@ -542,17 +623,21 @@ func _on_chat_submitted(message: String) -> void:
 
 	GameNetwork.submit_chat_message.rpc_id(1, message)
 
+
 func _on_chat_received(sender_id: int, username: String, message: String) -> void:
 	if not is_local_player_chat:
 		return
 
 	chat_history.add_text("[" + username + "] " + message + "\n")
 
+
 func _exit_tree() -> void:
 	if GameNetwork.chat_message_received.is_connected(_on_chat_received):
 		GameNetwork.chat_message_received.disconnect(_on_chat_received)
+
 	if GameNetwork.announcement_received.is_connected(_on_announcement_received):
 		GameNetwork.announcement_received.disconnect(_on_announcement_received)
+
 
 func _on_announcement_received(message: String) -> void:
 	if not is_local_player_chat:
@@ -566,11 +651,13 @@ func _on_announcement_received(message: String) -> void:
 func _on_announcement_timeout() -> void:
 	$CanvasLayer/DeathAnnouncement.visible = false
 
+
 func _apply_spectator_state() -> void:
 	var character_present := char_alive and not is_spectating
 
 	if sprite != null:
 		sprite.visible = character_present
+
 	$Username.visible = character_present
 	$ProgressBar.visible = character_present
 
@@ -578,6 +665,9 @@ func _apply_spectator_state() -> void:
 	if not character_present:
 		_cancel_attack(basic_attack)
 		_cancel_attack(special_ability)
+		can_attack = false
+	else:
+		can_attack = true
 
 	if multiplayer.is_server():
 		$CollisionShape2D.set_deferred("disabled", not character_present)
@@ -586,6 +676,7 @@ func _apply_spectator_state() -> void:
 
 	if is_local_player_chat:
 		_update_spectator_camera()
+
 
 func _get_spectator_targets() -> Array[Node]:
 	var targets: Array[Node] = []
@@ -606,6 +697,7 @@ func _get_spectator_targets() -> Array[Node]:
 
 	return targets
 
+
 func _watch_player(player: Node) -> void:
 	var camera: Camera2D = player.get_node("Camera2D")
 
@@ -618,6 +710,7 @@ func _watch_player(player: Node) -> void:
 	camera.make_current()
 
 	spectated_player_id = int(player.name)
+
 
 func _cycle_spectator_target(direction: int) -> void:
 	var targets = _get_spectator_targets()
@@ -642,6 +735,7 @@ func _cycle_spectator_target(direction: int) -> void:
 
 	_watch_player(targets[next_index])
 
+
 func _clear_spectator_camera() -> void:
 	var previous_camera = get_viewport().get_camera_2d()
 
@@ -652,6 +746,7 @@ func _clear_spectator_camera() -> void:
 
 	$Camera2D.enabled = true
 	$Camera2D.make_current()
+
 
 func _update_spectator_camera() -> void:
 	if not is_local_player_chat:
@@ -674,14 +769,17 @@ func _update_spectator_camera() -> void:
 
 	_watch_player(targets[0])
 
+
 func _update_cooldown_display() -> void:
 	attack_cooldown_column.visible = basic_attack != null
+
 	if basic_cooldown_duration > 0.0:
 		attack_cooldown_bar.value = 1.0 - basic_cooldown_left / basic_cooldown_duration
 	else:
 		attack_cooldown_bar.value = 1.0
 
 	ability_cooldown_column.visible = special_ability != null
+
 	if ability_cooldown_duration > 0.0:
 		ability_cooldown_bar.value = 1.0 - ability_cooldown_left / ability_cooldown_duration
 	else:
