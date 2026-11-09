@@ -32,6 +32,7 @@ const KNOCKBACK_DECAY: float = 600.0
 @onready var animation_sprite : AnimatedSprite2D = $AnimatedSprite2D
 @export var death_sound_stream: AudioStream = preload("res://assets/music/Enemies death sound.mp3")
 
+var _active_slows: Dictionary = {}
 var death_sound: AudioStreamPlayer2D
 
 # Called when the node enters the scene tree for the first time.
@@ -79,7 +80,7 @@ func chase_player() -> void:
 			
 	#checks when the enemy should stop chasing (this is mainly for ranged enemies)
 	elif distance > stop_distance:
-		velocity = direction * speed
+		velocity = direction * speed * get_slow_multiplier()
 		update_anims(direction)
 	else:
 		velocity = Vector2.ZERO
@@ -234,3 +235,15 @@ func on_death_finished() -> void:
 @rpc("authority", "call_local", "reliable")
 func attack(direction : Vector2) -> void:
 	pass
+
+func add_slow(source_id: int, multiplier: float) -> void:
+	_active_slows[source_id] = clampf(multiplier, 0.0, 1.0)
+
+func remove_slow(source_id: int) -> void:
+	_active_slows.erase(source_id)
+
+func get_slow_multiplier() -> float:
+	var multiplier: float = 1.0
+	for value in _active_slows.values():
+		multiplier = minf(multiplier, float(value))
+	return multiplier
