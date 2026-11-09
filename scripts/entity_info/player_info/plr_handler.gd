@@ -14,6 +14,10 @@ var ability_cooldown_duration: float = 0.0
 var time_since_damage: float = 0.0
 var heal_elapsed: float = 0.0
 
+const RESPAWN_HEALTH_PERCENT: float = 0.5
+
+@export var death_sound_stream: AudioStream = preload("res://assets/music/player_death.wav")
+var death_sound_played: bool = false
 
 #custom character signals, add or remove as needed
 signal health_changed
@@ -141,6 +145,8 @@ func _ready() -> void:
 		announcement_timer.timeout.connect(
 			_on_announcement_timeout
 		)
+	character_died.connect(play_death_sound)
+	character_spawned.connect(_reset_death_sound)
 	equip_special_ability()
 	_update_cooldown_display()
 	_apply_spectator_state()
@@ -303,6 +309,54 @@ func _on_character_died() -> void:
 		is_spectating = true
 
 	GameNetwork.announce_player_death(username)
+
+# Brings a dead player back with 50% health
+func respawn() -> void:
+	if not multiplayer.is_server():
+		return
+ 
+	if char_alive:
+		return
+ 
+	time_since_damage = 0.0
+	heal_elapsed = 0.0
+ 
+	curr_health = int(max_health * RESPAWN_HEALTH_PERCENT)
+	char_alive = true
+	is_spectating = false
+	can_attack = true
+ 
+ 
+func heal_percent(percent: float) -> void:
+	if not multiplayer.is_server() or not char_alive:
+		return
+ 
+	curr_health = mini(curr_health + int(max_health * percent), max_health)
+ 
+func _reset_death_sound() -> void:
+	death_sound_played = false
+	
+func play_death_sound() -> void:
+	if death_sound_played:
+		return
+	death_sound_played = true
+ 
+	if death_sound_stream == null:
+		return
+ 
+	if is_local_player_chat:
+		var own_sound := AudioStreamPlayer.new()
+		own_sound.stream = death_sound_stream
+		own_sound.finished.connect(own_sound.queue_free)
+		get_tree().current_scene.add_child(own_sound)
+		own_sound.play()
+	else:
+		var other_sound := AudioStreamPlayer2D.new()
+		other_sound.stream = death_sound_stream
+		other_sound.finished.connect(other_sound.queue_free)
+		get_tree().current_scene.add_child(other_sound)
+		other_sound.global_position = global_position
+		other_sound.play()
 
 @rpc("any_peer", "call_remote", "reliable")
 func submit_atk() -> void:
@@ -469,6 +523,8 @@ func _apply_spectator_state() -> void:
 
 	if not character_present:
 		can_attack = false
+	else:
+		can_attack = true
 
 	if multiplayer.is_server():
 		$CollisionShape2D.set_deferred("disabled", not character_present)
