@@ -3,16 +3,16 @@ class_name RoundManager
 extends Node
 
 const ROUNDS : Array[Dictionary] = [
-	{"Necromancer" : 1},
-	{"zombie": 5},
+	{"zombie": 10},
 	{"zombie": 5, "big_slime": 1},
 	{"zombie": 7, "big_slime": 1, "necromancer": 1},
+	{"Necromancer" : 1},
 	{"zombie": 8, "big_slime": 3},
 	{"zombie": 10, "big_slime": 3, "necromancer" : 2},
+	{"SUPER BIG SLIME" : 1},
 	{"zombie": 12, "big_slime": 5},
 	{"zombie": 14, "big_slime": 3, "necromancer" : 3},
-	{"zombie": 16, "big_slime": 6},
-	{"zombie": 20, "big_slime": 6, "necromancer" : 4}
+	{"SUPER BIG SLIME": 1, "Necromancer": 1}
 ]
 
 const ENEMY_SCENES : Dictionary = {
