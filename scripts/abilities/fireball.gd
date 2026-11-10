@@ -4,7 +4,7 @@ extends Hitbox
 @export var cooldown: float = 1.2
 @export var reach: float = 25.0
 @export var duration: float = 2.0
-@export var speed: float = 100.0
+@export var speed: float = 200
 
 var aim: Vector2
 var can_use: bool = true
@@ -17,9 +17,9 @@ var _cast_id: int = 0
 @onready var ability_sound: AudioStreamPlayer2D = $AbilitySound
 
 func _ready() -> void:
-	damage = 25
+	damage = 40
 	crit_chance = 0.0
-	knockback_distance = 8
+	knockback_distance = 20
 	home_position = position
 	fireball.visible = false
 	collision.disabled = true
