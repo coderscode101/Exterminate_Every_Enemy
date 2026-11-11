@@ -27,6 +27,7 @@ const RESPAWN_HEALTH_PERCENT: float = 0.5
 
 @export var death_sound_stream: AudioStream = preload("res://assets/music/player_death.wav")
 var death_sound_played: bool = false
+@export var respawn_sound_stream: AudioStream = preload("res://assets/music/Respawn sound.mp3")
 
 #custom character signals, add or remove as needed
 signal health_changed
@@ -494,8 +495,10 @@ func heal_percent(percent: float) -> void:
 
 
 func _reset_death_sound() -> void:
-	death_sound_played = false
+	if death_sound_played:
+		play_respawn_sound()
 
+	death_sound_played = false
 
 func play_death_sound() -> void:
 	if death_sound_played:
@@ -520,6 +523,23 @@ func play_death_sound() -> void:
 		other_sound.global_position = global_position
 		other_sound.play()
 
+func play_respawn_sound() -> void:
+	if multiplayer.is_server() or respawn_sound_stream == null:
+		return
+
+	if is_local_player_chat:
+		var own_sound := AudioStreamPlayer.new()
+		own_sound.stream = respawn_sound_stream
+		own_sound.finished.connect(own_sound.queue_free)
+		get_tree().current_scene.add_child(own_sound)
+		own_sound.play()
+	else:
+		var other_sound := AudioStreamPlayer2D.new()
+		other_sound.stream = respawn_sound_stream
+		other_sound.finished.connect(other_sound.queue_free)
+		get_tree().current_scene.add_child(other_sound)
+		other_sound.global_position = global_position
+		other_sound.play()
 
 # ---------- Basic attack ----------
 
