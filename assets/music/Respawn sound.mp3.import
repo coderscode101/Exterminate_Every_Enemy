@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://ggy4r0bgw4i0"
+path="res://.godot/imported/Respawn sound.mp3-ce958673aeb0a221a2d94c8b7b903ac6.mp3str"
+
+[deps]
+
+source_file="res://assets/music/Respawn sound.mp3"
+dest_files=["res://.godot/imported/Respawn sound.mp3-ce958673aeb0a221a2d94c8b7b903ac6.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
