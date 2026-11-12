@@ -37,6 +37,7 @@ var death_sound: AudioStreamPlayer2D
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	add_to_group("enemies")
 	curr_health = max_health
 	hurtbox.damage_received.connect(take_damage)
 	
@@ -61,6 +62,28 @@ func _physics_process(delta: float) -> void:
 	
 	chase_player()
 
+@export var minimum_distance := 32
+@export var separation_strength := 1.5
+
+func get_separation_force() -> Vector2:
+	var separation := Vector2.ZERO
+
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy == self or enemy.is_dead:
+			continue
+
+		var offset = global_position - enemy.global_position
+		var distance = offset.length()
+
+		# Only separate if they are inside the minimum distance
+		if distance > 0 and distance < minimum_distance:
+			# Gets stronger the closer they are
+			var closeness = 1.0 - (distance / minimum_distance)
+			separation += offset.normalized() * closeness
+
+	return separation * separation_strength
+
+
 func chase_player() -> void:
 	if is_attacking:
 		velocity = Vector2.ZERO
@@ -69,21 +92,24 @@ func chase_player() -> void:
 		
 	var distance = global_position.distance_to(target.global_position)
 	var direction = global_position.direction_to(target.global_position)
+	var separation = get_separation_force()
 	
 	
 	#Sees if enemy is in attacking range
 	if attack_range > 0.0 and distance <= attack_range:
-		velocity = Vector2.ZERO
+		velocity = separation * speed
 		
 		if can_attack:
 			attack.rpc(direction)
 			
 	#checks when the enemy should stop chasing (this is mainly for ranged enemies)
 	elif distance > stop_distance:
-		velocity = direction * speed * get_slow_multiplier()
+		var movement_direction = (direction + separation).limit_length(1.0)
+
+		velocity = movement_direction * speed * get_slow_multiplier()
 		update_anims(direction)
 	else:
-		velocity = Vector2.ZERO
+		velocity = separation * speed
 		update_anims(Vector2.ZERO)
 
 	move_and_slide()

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://d3g3d2ph7wmsw" path="res://scripts/game_info/round_game.gd" id="1_1l615"]
 [ext_resource type="Texture2D" uid="uid://c3tbwlsukxa7e" path="res://assets/forest-tileset.png" id="2_31g0r"]
+[ext_resource type="AudioStream" uid="uid://j4inre8ajmbv" path="res://assets/music/battle-music.mp3" id="3_31g0r"]
 [ext_resource type="Script" uid="uid://cp04mmr0c3aot" path="res://scripts/game_info/round_manager.gd" id="4_fl2v4"]
 [ext_resource type="Script" uid="uid://ypq0vd2rbnqc" path="res://scripts/game_info/match_result_controller.gd" id="5_31g0r"]
 
@@ -42,8 +43,11 @@ y_sort_enabled = true
 _spawnable_scenes = PackedStringArray("uid://ckudr8chj1kgo")
 spawn_path = NodePath("../Players")
 
-[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=306159134]
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1198714896]
+stream = ExtResource("3_31g0r")
+volume_db = -5.0
 autoplay = true
+parameters/looping = true
 
 [node name="Enemies" type="Node2D" parent="." unique_id=11458640]
 
