@@ -10,6 +10,7 @@ signal announcement_received(message: String)
 
 const MAX_CHAT_LENGTH := 200
 const CHAT_COOLDOWN_MS := 500
+const BOSS_DEATH_MSEC_DURATION := 5000
 
 # peer_id -> class_id (server only)
 var player_classes: Dictionary = {}
@@ -21,11 +22,13 @@ const DEATH_MESSAGES: Array[String] = [
 	"was unprepared for battle!",
 	"met an unfortunate end!",
 	"fell in battle!",
-    "ran out of luck!"
+	"ran out of luck!",
+	"went back to playing league"
 ]
 
 var chat_filter = preload("res://scripts/game_info/bad_words_filter.gd").new()
 var last_chat_times: Dictionary = {}
+var boss_death_msec_end := 0
 
 
 var lobby_token: String = ""
@@ -313,6 +316,18 @@ func announce(message: String, also_send_to_chat: bool = true, sender_name: Stri
 
 	if also_send_to_chat:
 		receive_chat_message.rpc(0, sender_name, message)
+
+
+func announce_boss_death(message: String, boss_name: String) -> void:
+	if not multiplayer.is_server():
+		return
+
+	boss_death_msec_end = Time.get_ticks_msec() + BOSS_DEATH_MSEC_DURATION
+	announce(message, true, boss_name)
+
+
+func get_boss_death_banner_time_left() -> float:
+	return maxf(0.0, (boss_death_msec_end - Time.get_ticks_msec()) / 1000.0)
 
 
 @rpc("authority", "call_local", "reliable")

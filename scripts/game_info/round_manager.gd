@@ -160,12 +160,14 @@ func check_if_all_enemies_are_dead() -> void:
 	current_round += 1
 	print("Round ", current_round, " completed!")
 	
-	await end_round()
+	var boss_death_banner_time := GameNetwork.get_boss_death_banner_time_left()
+	var next_round_countdown := maxf(ROUND_COMPLETE_MESSAGE_TIME, time_between_rounds - boss_death_banner_time)
+	await end_round(boss_death_banner_time, next_round_countdown)
 	
 	if not is_inside_tree():
 		return
 	
-	await get_tree().create_timer(maxf(0.0, time_between_rounds - ROUND_COMPLETE_MESSAGE_TIME)).timeout
+	await get_tree().create_timer(next_round_countdown - ROUND_COMPLETE_MESSAGE_TIME).timeout
 	
 	if not is_inside_tree():
 		return
@@ -173,15 +175,22 @@ func check_if_all_enemies_are_dead() -> void:
 	start_round()
 
 
-func end_round() -> void:
+func end_round(boss_death_banner_time: float, next_round_countdown: float) -> void:
 	if not multiplayer.is_server():
 		return
-	
-	GameNetwork.announce("Round %d complete! Next round in %d seconds." % [current_round, int(time_between_rounds)])
 	
 	# Heal everyone who is alive by 50%
 	for player in players.get_children():
 		player.heal_percent(ROUND_END_HEAL_PERCENT)
+
+	if boss_death_banner_time > 0.0:
+		await get_tree().create_timer(boss_death_banner_time).timeout
+		if not is_inside_tree():
+			return
+
+	GameNetwork.announce(
+		"Round %d complete! Next round in %d seconds." % [current_round, ceili(next_round_countdown)]
+	)
 	
 	# Give players time to read the message, then bring back the fallen
 	await get_tree().create_timer(ROUND_COMPLETE_MESSAGE_TIME).timeout

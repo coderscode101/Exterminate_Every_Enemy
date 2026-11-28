@@ -1,6 +1,8 @@
 class_name BigSlimeBoss
 extends BigSlime
 
+const BOSS_DEATH_MESSAGES: String = "I guess this is goo-dbye for now!"
+
 enum BossSlimeSize {
 	SUPER_BIG = 4, 
 	GIGANTIC = 5
@@ -53,3 +55,11 @@ func find_next_size(slime_size) -> Variant:
 
 func announce_boss() -> String:
 	return "You're about to get Slimed Out"
+
+
+func announce_boss_death() -> void:
+	# The smaller slimes spawned after the boss dies reuse this script.
+	if slime_size != BossSlimeSize.GIGANTIC:
+		return
+
+	GameNetwork.announce_boss_death(BOSS_DEATH_MESSAGES, "SUPER BIG SLIME")
