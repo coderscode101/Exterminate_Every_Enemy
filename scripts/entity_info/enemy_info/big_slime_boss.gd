@@ -16,13 +16,13 @@ func set_up_slime() -> bool:
 		match slime_size:
 			BossSlimeSize.SUPER_BIG:
 				max_health = 125
-				speed = 60
+				speed = 70
 				damage = 30
 				scale = Vector2(2.0, 2.0)
 				
 			BossSlimeSize.GIGANTIC:
 				max_health = 250
-				speed = 40
+				speed = 60
 				damage = 40
 				scale = Vector2(2.5,2.5)
 			_:
