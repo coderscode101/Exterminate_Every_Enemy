@@ -3,6 +3,8 @@ extends CharacterBody2D
 var last_input_time: int = 0
 var char = PlayerCharacter.create(PlayerCharacter.DEFAULT_CLASS)
 var can_attack: bool = true
+var kills: int = 0
+var damage_dealt: int = 0
 
 # Attack nodes are instanced from the character class (see _apply_class)
 var basic_attack = null

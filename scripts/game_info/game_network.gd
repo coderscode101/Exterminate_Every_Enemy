@@ -222,6 +222,12 @@ func close_empty_lobby() -> void:
 	if lobby_token.is_empty():
 		return
 
+	var game = get_tree().current_scene
+	if game:
+		var results = game.get_node_or_null("MatchResultController")
+		if results and results.saving_win:
+			await results.win_save_finished
+
 	var http = HTTPRequest.new()
 	add_child(http)
 

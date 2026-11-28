@@ -33,6 +33,8 @@ var spawn_delay : float = 0.5
 var time_between_rounds : float = 10.0
 var current_round : int = 0
 var game_won : bool = false
+var match_started_msec : int = 0
+var match_time_ms : int = 0
 
 const ROUND_COMPLETE_MESSAGE_TIME : float = 3.0
 const ROUND_END_HEAL_PERCENT : float = 0.5
@@ -78,6 +80,8 @@ func start_round() -> void:
 	if announce_boss(ROUNDS[current_round]):
 		await get_tree().create_timer(3).timeout
 	
+	if current_round == 0:
+		match_started_msec = Time.get_ticks_msec()
 	died_this_round.clear()
 	GameNetwork.announce("Round %d begins!" % (current_round + 1), false)
 	
@@ -158,6 +162,8 @@ func check_if_all_enemies_are_dead() -> void:
 	enemies.child_exiting_tree.disconnect(on_enemy_removed)
 	
 	current_round += 1
+	if current_round == ROUNDS.size():
+		match_time_ms = maxi(1, Time.get_ticks_msec() - match_started_msec)
 	print("Round ", current_round, " completed!")
 	
 	var boss_death_banner_time := GameNetwork.get_boss_death_banner_time_left()
