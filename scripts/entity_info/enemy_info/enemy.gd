@@ -217,6 +217,7 @@ func die() -> void:
 		return
 
 	play_death_animation.rpc()
+	announce_boss_death()
 
 	if animation_sprite.sprite_frames.has_animation("die"):
 		await animation_sprite.animation_finished
@@ -255,6 +256,10 @@ func play_death_sound() -> void:
 	player.play()
 	
 	
+func announce_boss_death() -> void:
+	pass
+
+
 func on_death_finished() -> void:
 	pass
 

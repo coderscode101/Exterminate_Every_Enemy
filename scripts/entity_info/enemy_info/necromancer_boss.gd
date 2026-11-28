@@ -1,6 +1,9 @@
 class_name NecromancerBoss
 extends Necromancer
 
+const BOSS_DEATH_MESSAGES: String = "At least my death was Humerous"
+
+
 var skeleton_group : int = 3
 
 # Called when the node enters the scene tree for the first time.
@@ -24,3 +27,7 @@ func attempt_summon(delta : float) -> void:
 	
 func announce_boss() -> String:
 	return "I can feel your bones quiver"
+
+
+func announce_boss_death() -> void:
+	GameNetwork.announce_boss_death(BOSS_DEATH_MESSAGES, "Necromancer")
