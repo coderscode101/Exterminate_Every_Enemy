@@ -3,8 +3,8 @@
 [ext_resource type="Script" uid="uid://c1xp340kvb4l3" path="res://scripts/game_info/game.gd" id="1_lnu2h"]
 [ext_resource type="Texture2D" uid="uid://c3tbwlsukxa7e" path="res://assets/forest-tileset.png" id="2_yqjtg"]
 [ext_resource type="AudioStream" uid="uid://c1yfl7vxhh6ud" path="res://assets/music/Lobby Music.mp3" id="4_lbhrr"]
-[ext_resource type="Script" uid="uid://dcta43v3ncq08" path="res://scripts/game_info/start_round_button.gd" id="4_p57ef"]
 [ext_resource type="PackedScene" uid="uid://04ko6o2pik4a" path="res://scenes/class_selection.tscn" id="5_iywne"]
+[ext_resource type="Texture2D" path="res://assets/class_change_station.png" id="6_class_station"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lnu2h"]
 texture = ExtResource("2_yqjtg")
@@ -25,6 +25,9 @@ texture = ExtResource("2_yqjtg")
 physics_layer_0/collision_layer = 1
 sources/1 = SubResource("TileSetAtlasSource_lnu2h")
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_class_box"]
+size = Vector2(24, 24)
+
 [node name="Game2" type="Node2D" unique_id=680896895]
 y_sort_enabled = true
 script = ExtResource("1_lnu2h")
@@ -37,6 +40,31 @@ layer_0/tile_data = PackedInt32Array(-2, 1, 0, 65533, 1, 0, 65534, 1, 0, 65535, 
 [node name="Players" type="Node2D" parent="." unique_id=1869277579]
 z_index = 1
 y_sort_enabled = true
+
+[node name="ClassChangeBox" type="StaticBody2D" parent="."]
+position = Vector2(0, -96)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ClassChangeBox"]
+shape = SubResource("RectangleShape2D_class_box")
+
+[node name="Sprite2D" type="Sprite2D" parent="ClassChangeBox"]
+z_index = 1
+texture_filter = 1
+scale = Vector2(0.375, 0.375)
+texture = ExtResource("6_class_station")
+
+[node name="Prompt" type="Label" parent="ClassChangeBox"]
+visible = false
+z_index = 2
+offset_left = -55.0
+offset_top = -29.0
+offset_right = 55.0
+offset_bottom = -14.0
+theme_override_colors/font_outline_color = Color(0.1, 0.08, 0.04, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "[E] Change class"
+horizontal_alignment = 1
 
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=872362864]
 _spawnable_scenes = PackedStringArray("uid://ckudr8chj1kgo")
@@ -62,7 +90,6 @@ offset_bottom = -37.0
 grow_horizontal = 2
 grow_vertical = 2
 text = "Start Round !"
-script = ExtResource("4_p57ef")
 
 [node name="ClassSelectionScreen" type="CanvasLayer" parent="." unique_id=1823093477]
 layer = 2

@@ -1,5 +1,6 @@
 
 extends Node
+const LOBBY_SCENE := "res://scenes/game.tscn"
 const ROUND_GAME_SCENE := "res://scenes/round_game.tscn"
 var lobby_host_id: int = 0
 var round_started: bool = false
@@ -42,22 +43,6 @@ var username : String = ""
 var running_dedicated_server: bool = false
 var all_players_in_lobby: bool = false
 
-@rpc("any_peer", "call_remote", "reliable")
-func register_player_class(class_id: String) -> void:
-	if not multiplayer.is_server():
-		return
-
-	var peer_id = multiplayer.get_remote_sender_id()
-
-	if not multiplayer.get_peers().has(peer_id):
-		return
-
-	if not PlayerCharacter.is_valid_class(class_id):
-		return
-
-	player_classes[peer_id] = class_id
-	print("Player ", peer_id, " selected ", class_id)
-	
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	
@@ -76,7 +61,7 @@ func connect_to_lobby(ip: String, port: int) -> void:
 	round_started = false
 	
 	
-	var scene_error = get_tree().change_scene_to_file("res://scenes/game.tscn")
+	var scene_error = get_tree().change_scene_to_file(LOBBY_SCENE)
 	if scene_error != OK:
 		joining_lobby = false
 		push_error("Could not load game scene: %s" % scene_error)
@@ -411,10 +396,21 @@ func request_play_again() -> void:
 	if result_panel == null or not result_panel.visible:
 		return
 
-	print("Host requested Play Again!")
-	load_round_scene.rpc()
-	
-	
+	load_lobby_scene.rpc()
+
+
+@rpc("authority", "call_local", "reliable")
+func load_lobby_scene() -> void:
+	round_started = false
+	active_players.clear()
+	all_players_in_lobby = false
+	get_tree().paused = false
+
+	var error = get_tree().change_scene_to_file(LOBBY_SCENE)
+	if error != OK:
+		push_error("Failed to load lobby")
+
+
 @rpc("authority", "call_local", "reliable")
 func load_round_scene() -> void:
 	round_started = true
@@ -464,16 +460,24 @@ func sync_lobby_status(status: bool) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func submit_class(class_id: String) -> void:
-	if not multiplayer.is_server():
+	if not multiplayer.is_server() or round_started:
 		return
 
 	if not PlayerCharacter.is_valid_class(class_id):
 		return
 
 	var peer_id := multiplayer.get_remote_sender_id()
-	player_classes[peer_id] = class_id
+	if not multiplayer.get_peers().has(peer_id):
+		return
 
-	# If the player is already spawned, switch it now
-	for player in get_tree().get_nodes_in_group("players"):
-		if int(player.name) == peer_id:
-			player.class_id = class_id
+	var game = get_tree().current_scene
+	if game == null or game.scene_file_path != LOBBY_SCENE:
+		return
+
+	var player = game.get_node_or_null("Players/" + str(peer_id))
+	if player != null and not game.is_near_class_change_box(player):
+		return
+
+	player_classes[peer_id] = class_id
+	if player != null:
+		player.class_id = class_id

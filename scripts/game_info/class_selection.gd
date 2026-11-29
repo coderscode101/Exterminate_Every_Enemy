@@ -55,7 +55,3 @@ func select_class() -> void:
 
 	select_class_button.disabled = true
 	class_selected.emit(class_id)
-
-	# Tell the server which class this peer picked
-	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
-		GameNetwork.submit_class.rpc_id(1, class_id)
