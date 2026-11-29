@@ -6,6 +6,10 @@
 [ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/entity_info/HurtBox.gd" id="2_tuyoq"]
 [ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/entity_info/HitBox.gd" id="4_fjrip"]
 [ext_resource type="Script" uid="uid://cmwkiofl8lp5s" path="res://scripts/entity_info/health_bar.gd" id="7_fjrip"]
+[ext_resource type="Texture2D" uid="uid://dbw0gax0xj3dv" path="res://assets/keyboard_icons/keyboard_j.png" id="8_key_j"]
+[ext_resource type="Texture2D" uid="uid://cbaemrlpko3xn" path="res://assets/keyboard_icons/keyboard_k.png" id="9_key_k"]
+[ext_resource type="Texture2D" uid="uid://lf0fvuh8ck8i" path="res://assets/keyboard_icons/mouse_left.png" id="10_mouse_left"]
+[ext_resource type="Texture2D" uid="uid://duqitnaje6msc" path="res://assets/keyboard_icons/mouse_right.png" id="11_mouse_right"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l7sj2"]
 bg_color = Color(0.070220344, 0.30176237, 0.10890301, 1)
@@ -295,7 +299,7 @@ wait_time = 3.0
 [node name="CooldownDisplay" type="HBoxContainer" parent="CanvasLayer" unique_id=1322085260]
 offset_top = 324.0
 offset_right = 133.0
-offset_bottom = 460.0
+offset_bottom = 484.0
 
 [node name="AttackColumn" type="VBoxContainer" parent="CanvasLayer/CooldownDisplay" unique_id=1216799462]
 layout_mode = 2
@@ -316,6 +320,32 @@ layout_mode = 2
 text = "Attack"
 horizontal_alignment = 1
 
+[node name="Controls" type="HBoxContainer" parent="CanvasLayer/CooldownDisplay/AttackColumn"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="KeyJ" type="TextureRect" parent="CanvasLayer/CooldownDisplay/AttackColumn/Controls"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("8_key_j")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Or" type="Label" parent="CanvasLayer/CooldownDisplay/AttackColumn/Controls"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "or"
+
+[node name="LeftClick" type="TextureRect" parent="CanvasLayer/CooldownDisplay/AttackColumn/Controls"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("10_mouse_left")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="AbilityColumn" type="VBoxContainer" parent="CanvasLayer/CooldownDisplay" unique_id=1695465701]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -334,6 +364,32 @@ show_percentage = false
 layout_mode = 2
 text = "Ability"
 horizontal_alignment = 1
+
+[node name="Controls" type="HBoxContainer" parent="CanvasLayer/CooldownDisplay/AbilityColumn"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="KeyK" type="TextureRect" parent="CanvasLayer/CooldownDisplay/AbilityColumn/Controls"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("9_key_k")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Or" type="Label" parent="CanvasLayer/CooldownDisplay/AbilityColumn/Controls"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "or"
+
+[node name="RightClick" type="TextureRect" parent="CanvasLayer/CooldownDisplay/AbilityColumn/Controls"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("11_mouse_right")
+expand_mode = 1
+stretch_mode = 5
 
 [connection signal="character_died" from="." to="." method="_on_character_died"]
 [connection signal="movement_speed_changed" from="." to="Movement" method="_on_player_movement_speed_changed"]
