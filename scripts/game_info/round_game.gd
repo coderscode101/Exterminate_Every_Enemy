@@ -5,17 +5,11 @@ const PLAYER_SCENE : Resource = preload("res://scenes/player.tscn")
 const MAX_SPAWN_ATTEMPTS := 10
 
 @onready var players = $Players
-@onready var game_result_panel: PanelContainer = $CanvasLayer/GameResultPanel
 var spawn_request_running := false
-var result_shown: bool = false
 var start_round_requested := false
-@onready var result_label: Label = $CanvasLayer/GameResultPanel/VBoxContainer/ResultLabel
-@onready var round_manager: RoundManager = $RoundManager
 
 
 func _ready() -> void:
-	game_result_panel.hide()
-
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	$MultiplayerSpawner.spawned.connect(_on_replication_spawned)
 
@@ -79,15 +73,8 @@ func spawn_player(peer_id: int) -> bool:
 
 	print("Spawned player: ", peer_id)
 	return true
-	
-func _process(_delta: float) -> void:
-	if result_shown:
-		return
 
-	if round_manager.game_won:
-		show_game_result(true)
-		
-		
+
 func remove_player(peer_id: int) -> void:
 	if not multiplayer.is_server():
 		return
@@ -96,18 +83,3 @@ func remove_player(peer_id: int) -> void:
 
 	if player:
 		player.queue_free()
-
-
-func show_game_result(victory: bool) -> void:
-	if result_shown:
-		return
-
-	result_shown = true
-	game_result_panel.show()
-
-	if victory:
-		result_label.text = "VICTORY!"
-		print("Game Victory!")
-	else:
-		result_label.text = "GAME LOST!"
-		print("Game Lost!")

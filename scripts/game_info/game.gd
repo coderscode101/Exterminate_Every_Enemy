@@ -2,8 +2,11 @@ extends Node2D
 
 const PLAYER_SCENE : Resource = preload("res://scenes/player.tscn")
 const MAX_SPAWN_ATTEMPTS := 10
+const CLASS_CHANGE_RANGE := 38.0
 
 @onready var players = $Players
+@onready var class_change_box = $ClassChangeBox
+@onready var class_change_prompt = $ClassChangeBox/Prompt
 @onready var class_selection_screen = get_node_or_null("ClassSelectionScreen")
 @onready var class_selection = get_node_or_null("ClassSelectionScreen/ClassSelection")
 
@@ -36,22 +39,63 @@ func _ready() -> void:
 			call_deferred("request_spawn_until_present", true)
 		return
 
-	class_selection_screen.show()
 	class_selection.class_selected.connect(_on_class_selected)
+	if (multiplayer.has_multiplayer_peer() and not multiplayer.is_server()
+		and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED):
+		connected_to_lobby = true
+		selected_class_id = GameNetwork.selected_class_id
+		if not selected_class_id.is_empty():
+			class_selection_screen.hide()
+			call_deferred("request_spawn_until_present", true)
+			return
+
+	class_selection_screen.show()
 
 
 func _on_class_selected(class_id: String) -> void:
-	if not selected_class_id.is_empty():
+	var local_player = players.get_node_or_null(str(multiplayer.get_unique_id()))
+	if local_player != null and not is_near_class_change_box(local_player):
+		class_selection_screen.hide()
 		return
 
 	selected_class_id = class_id
 	GameNetwork.selected_class_id = class_id
-	
+
 	print("Class selected: ", selected_class_id)
 
-	if connected_to_lobby:
-		GameNetwork.register_player_class.rpc_id(1, class_id)
+	if not connected_to_lobby:
+		return
+
+	if local_player != null:
+		GameNetwork.submit_class.rpc_id(1, class_id)
+		class_selection_screen.hide()
+	else:
 		request_spawn_until_present()
+
+
+func is_near_class_change_box(player: Node2D) -> bool:
+	return player != null and player.global_position.distance_to(class_change_box.global_position) <= CLASS_CHANGE_RANGE
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not connected_to_lobby or GameNetwork.round_started or start_round_requested:
+		return
+
+	var local_player = players.get_node_or_null(str(multiplayer.get_unique_id()))
+	if local_player == null or local_player.chat_input.has_focus():
+		return
+
+	if class_selection_screen.visible:
+		if event.is_action_pressed("ui_cancel"):
+			class_selection_screen.hide()
+			get_viewport().set_input_as_handled()
+		return
+
+	if event.pressed and not event.echo and event.physical_keycode == KEY_E and is_near_class_change_box(local_player):
+		class_selection.select_class_button.disabled = false
+		class_selection_screen.show()
+		get_viewport().set_input_as_handled()
+
 
 func _on_replication_spawned(player: Node) -> void:
 	print("MultiplayerSpawner created player ", player.name)
@@ -61,6 +105,8 @@ func _on_replication_spawned(player: Node) -> void:
 
 	if player.name == str(multiplayer.get_unique_id()):
 		print("Player spawned!")
+		selected_class_id = player.class_id
+		GameNetwork.selected_class_id = selected_class_id
 
 		if class_selection_screen != null:
 			class_selection_screen.hide()
@@ -74,7 +120,6 @@ func _on_connected_to_server() -> void:
 	if scene_file_path == GameNetwork.ROUND_GAME_SCENE:
 		request_spawn_until_present(true)
 	elif not selected_class_id.is_empty():
-		GameNetwork.register_player_class.rpc_id(1, selected_class_id)
 		request_spawn_until_present()
 	
 
@@ -104,7 +149,7 @@ func request_spawn_until_present(skip_selection: bool = false) -> void:
 		print("Requesting player spawn for peer ", local_id, " (attempt ", attempt + 1, ")")
 
 		# Send the chosen class first so the server has it before spawning
-		if not selected_class_id.is_empty():
+		if not skip_selection and not selected_class_id.is_empty():
 			GameNetwork.submit_class.rpc_id(1, selected_class_id)
 
 		GameNetwork.player_game_ready.rpc_id(1)
@@ -145,6 +190,15 @@ func _process(_delta: float) -> void:
 	if start_round_button == null:
 		return
 
+	var local_player = players.get_node_or_null(str(multiplayer.get_unique_id()))
+	var selecting_class = class_selection_screen != null and class_selection_screen.visible
+	class_change_prompt.visible = (
+		is_near_class_change_box(local_player)
+		and not selecting_class
+		and not GameNetwork.round_started
+		and not start_round_requested
+	)
+
 	var is_host: bool = (
 		multiplayer.has_multiplayer_peer()
 		and GameNetwork.lobby_host_id > 1
@@ -153,8 +207,8 @@ func _process(_delta: float) -> void:
 
 	var can_show: bool = (
 		is_host
-		and players.has_node(str(multiplayer.get_unique_id()))
-		and (class_selection_screen == null or not class_selection_screen.visible)
+		and local_player != null
+		and not selecting_class
 		and not GameNetwork.round_started
 		and not start_round_requested
 	)

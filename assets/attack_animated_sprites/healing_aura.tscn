@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/healing_aura.gd" id="1_healing_aura"]
+
+[node name="HealingAura" type="Node2D"]
+visible = false
+script = ExtResource("1_healing_aura")

@@ -141,15 +141,22 @@ func take_damage(amount: int, dealer: Hitbox) -> void:
 	if not multiplayer.is_server() or is_dead:
 		return
 
-	if dealer.get_parent() is Enemy:
+	var attacker = dealer.get_parent()
+	if attacker is Enemy:
 		return
 
+	var applied_damage := mini(amount, curr_health)
 	curr_health -= amount
+	var killed := curr_health <= 0
+	if applied_damage > 0 and attacker != null and attacker.is_in_group("players"):
+		attacker.damage_dealt += applied_damage
+		if killed:
+			attacker.kills += 1
 
 	print("Enemy taking damage: ", name)
 	print("Health remaining: ", curr_health)
 
-	if curr_health <= 0:
+	if killed:
 		die()
 	
 	apply_knockback(dealer)

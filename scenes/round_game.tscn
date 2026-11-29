@@ -5,6 +5,7 @@
 [ext_resource type="AudioStream" uid="uid://j4inre8ajmbv" path="res://assets/music/battle-music.mp3" id="3_31g0r"]
 [ext_resource type="Script" uid="uid://cp04mmr0c3aot" path="res://scripts/game_info/round_manager.gd" id="4_fl2v4"]
 [ext_resource type="Script" uid="uid://ypq0vd2rbnqc" path="res://scripts/game_info/match_result_controller.gd" id="5_31g0r"]
+[ext_resource type="PackedScene" path="res://scenes/match_results.tscn" id="6_results"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lnu2h"]
 texture = ExtResource("2_31g0r")
@@ -72,32 +73,10 @@ position = Vector2(163, -49)
 script = ExtResource("4_fl2v4")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=167096630]
+layer = 10
 
-[node name="GameResultPanel" type="PanelContainer" parent="CanvasLayer" unique_id=1114026883]
-process_mode = 3
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/GameResultPanel" unique_id=553708492]
-layout_mode = 2
-
-[node name="ResultLabel" type="Label" parent="CanvasLayer/GameResultPanel/VBoxContainer" unique_id=880735491]
-layout_mode = 2
-theme_override_font_sizes/font_size = 50
-
-[node name="PlayAgainButton" type="Button" parent="CanvasLayer/GameResultPanel/VBoxContainer" unique_id=1257175431]
-custom_minimum_size = Vector2(200, 50)
-layout_mode = 2
-text = "Play Again"
+[node name="GameResultPanel" parent="CanvasLayer" unique_id=1114026883 instance=ExtResource("6_results")]
+visible = false
 
 [node name="MatchResultController" type="Node" parent="." unique_id=1045730875]
 script = ExtResource("5_31g0r")

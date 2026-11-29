@@ -1,91 +1,263 @@
-
 extends Node
+
+signal win_save_finished
+
+const BOARDS = {
+	"damage": "Damage",
+	"kills": "Kills",
+	"wins": "Wins",
+	"fastest_clear": "Clear time"
+}
+const YOUR_ROW_COLOR = Color(1.0, 0.86, 0.57)
 
 @onready var players = $"../Players"
 @onready var round_manager = $"../RoundManager"
+@onready var http_request = HTTPRequest.new()
 @onready var result_panel = $"../CanvasLayer/GameResultPanel"
-@onready var result_label = $"../CanvasLayer/GameResultPanel/VBoxContainer/ResultLabel"
-@onready var play_again_button: Button = $"../CanvasLayer/GameResultPanel/VBoxContainer/PlayAgainButton"
+@onready var result_label = result_panel.get_node("%ResultLabel")
+@onready var play_again_button = result_panel.get_node("%PlayAgainButton")
+@onready var match_summary = result_panel.get_node("%MatchSummary")
+@onready var match_table = result_panel.get_node("%MatchTable")
+@onready var board_selector = result_panel.get_node("%BoardSelector")
+@onready var board_status = result_panel.get_node("%BoardStatus")
+@onready var rank_label = result_panel.get_node_or_null("%RankLabel")
+@onready var board_table = result_panel.get_node("%BoardTable")
+@onready var panel_size = Vector2(
+	result_panel.offset_right - result_panel.offset_left,
+	result_panel.offset_bottom - result_panel.offset_top
+)
+@onready var title_size = result_label.get_theme_font_size("font_size")
 
-var match_finished: bool = false
-var had_alive_player: bool = false
+var match_finished = false
+var had_alive_player = false
+var saving_win = false
+var match_won = false
+var match_rows = []
+var match_time_ms = 0
+var leaderboard = {}
+var local_username = ""
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	result_panel.process_mode = Node.PROCESS_MODE_ALWAYS
-	result_panel.hide()
-	play_again_button.hide()
-	play_again_button.process_mode = Node.PROCESS_MODE_ALWAYS
-	play_again_button.visible = (
-	multiplayer.get_unique_id() == GameNetwork.lobby_host_id
-)
+	http_request.timeout = 5.0
+	http_request.max_redirects = 0
+	add_child(http_request)
+	http_request.request_completed.connect(on_request_completed)
+
+	if GameNetwork.running_dedicated_server:
+		return
+
 	play_again_button.pressed.connect(_on_play_again_button_pressed)
-	
+	_configure_table(match_table, ["Player", "Damage", "Kills"], 0, [160, 80, 64])
+	_configure_table(board_table, ["Rank", "Player", "Damage"], 1, [55, 160, 96])
+	board_selector.item_selected.connect(_refresh_board)
+	get_viewport().size_changed.connect(_resize_result_panel)
+	_resize_result_panel()
+
+
 func _on_play_again_button_pressed() -> void:
 	if multiplayer.get_unique_id() != GameNetwork.lobby_host_id:
 		return
 
 	play_again_button.disabled = true
-
 	GameNetwork.request_play_again.rpc_id(1)
-	
-	
+
+
 func _process(_delta: float) -> void:
 	if not multiplayer.is_server() or match_finished:
 		return
 
-	# Victory
 	if round_manager.game_won:
-		show_victory.rpc()
+		_finish_match(true)
 		return
-
-	# Check if any player is alive
-	var anyone_alive: bool = false
 
 	for player in players.get_children():
-		if not player is CharacterBody2D:
+		if player is CharacterBody2D and player.curr_health > 0:
+			had_alive_player = true
+			return
+
+	if had_alive_player:
+		_finish_match(false)
+
+
+func _finish_match(won: bool) -> void:
+	match_finished = true
+	match_won = won
+	get_tree().paused = true
+
+	if won:
+		match_time_ms = round_manager.match_time_ms
+
+	var results = {}
+	var peers = multiplayer.get_peers()
+	for player in players.get_children():
+		if not player.is_in_group("players") or player.is_queued_for_deletion():
 			continue
 
-		var health = player.get("curr_health")
+		var peer_id = int(player.name)
+		var player_name = player.username.strip_edges().left(32)
+		match_rows.append({
+			"peer_id": peer_id,
+			"username": player_name,
+			"damage": player.damage_dealt,
+			"kills": player.kills
+		})
 
-		if health != null and health > 0:
-			anyone_alive = true
-			break
+		if player_name.is_empty() or not peers.has(peer_id):
+			continue
 
-	if anyone_alive:
-		had_alive_player = true
+		if not results.has(player_name):
+			results[player_name] = {"username": player_name, "damage": 0, "kills": 0}
+		results[player_name]["damage"] += player.damage_dealt
+		results[player_name]["kills"] += player.kills
 
-	# Game Lost
-	if had_alive_player and not anyone_alive:
-		show_loss.rpc()
+	# The game server and PHP run on the same machine.
+	var error = http_request.request(
+		"http://127.0.0.1/php_files/leaderboard.php",
+		["Content-Type: application/json"],
+		HTTPClient.METHOD_POST,
+		JSON.stringify({
+			"won": won,
+			"match_time": match_time_ms,
+			"players": results.values()
+		})
+	)
+
+	if error == OK:
+		saving_win = won
+	else:
+		print("Leaderboard request failed to start: ", error)
+		if not GameNetwork.shutting_down:
+			show_result.rpc(won, match_rows, match_time_ms, {})
+
+
+func on_request_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	var response = {}
+	if result == HTTPRequest.RESULT_SUCCESS and response_code == 200:
+		var data = JSON.parse_string(body.get_string_from_utf8())
+		if (data is Dictionary and data.get("success") == true
+		and data.get("leaderboards") is Dictionary and data.get("player_ranks") is Dictionary):
+			response = data
+
+	if response.is_empty():
+		print("Leaderboard request failed. Result: ", result, ", HTTP: ", response_code)
+
+	if saving_win:
+		saving_win = false
+		win_save_finished.emit()
+
+	if not GameNetwork.shutting_down and not result_panel.visible:
+		show_result.rpc(match_won, match_rows, match_time_ms, response)
 
 
 @rpc("authority", "call_local", "reliable")
-func show_victory() -> void:
-	if match_finished:
-		return
-
+func show_result(won: bool, rows: Array, time_ms: int, response: Dictionary) -> void:
 	match_finished = true
-	result_label.text = "YOU DID IT!"
-	play_again_button.visible = (
-	GameNetwork.lobby_host_id > 1
-	and multiplayer.get_unique_id() == GameNetwork.lobby_host_id
-)
-	result_panel.show()
 	get_tree().paused = true
 
+	if not GameNetwork.running_dedicated_server:
+		result_label.text = "GAME OVER!"
+		if won:
+			result_label.text = "VICTORY!"
+		play_again_button.visible = multiplayer.get_unique_id() == GameNetwork.lobby_host_id and GameNetwork.lobby_host_id > 1
+		leaderboard = response
+		_show_match_stats(rows, time_ms)
+		_refresh_board(board_selector.selected)
 
-@rpc("authority", "call_local", "reliable")
-func show_loss() -> void:
-	if match_finished:
+	result_panel.show()
+
+
+func _resize_result_panel() -> void:
+	var viewport_size = result_panel.get_viewport_rect().size
+	var half_size = panel_size.min(viewport_size - Vector2(32, 32)) / 2.0
+	result_panel.offset_left = -half_size.x
+	result_panel.offset_right = half_size.x
+	result_panel.offset_top = -half_size.y
+	result_panel.offset_bottom = half_size.y
+
+	var font_size = title_size
+	if half_size.x < 180.0:
+		font_size = mini(title_size, 36)
+	result_label.add_theme_font_size_override("font_size", font_size)
+
+
+func _configure_table(table, titles, flexible_column, widths) -> void:
+	for column in range(titles.size()):
+		table.set_column_title(column, titles[column])
+		table.set_column_expand(column, column == flexible_column)
+		table.set_column_custom_minimum_width(column, widths[column])
+
+
+func _add_table_row(table, root, cells, is_local_player) -> void:
+	var item = table.create_item(root)
+	for column in range(cells.size()):
+		item.set_text(column, str(cells[column]))
+		item.set_selectable(column, false)
+		if is_local_player:
+			item.set_custom_color(column, YOUR_ROW_COLOR)
+
+
+func _show_match_stats(rows: Array, time_ms: int) -> void:
+	match_table.clear()
+	var root = match_table.create_item()
+	for row in rows:
+		var is_local_player = row["peer_id"] == multiplayer.get_unique_id()
+		var player_name = row["username"]
+		if is_local_player:
+			local_username = player_name
+		if player_name.is_empty():
+			player_name = "Player %d" % row["peer_id"]
+		if is_local_player:
+			player_name += " (you)"
+		_add_table_row(match_table, root, [player_name, row["damage"], row["kills"]], is_local_player)
+
+	match_summary.visible = time_ms > 0 or rows.is_empty()
+	if time_ms > 0:
+		match_summary.text = "Clear time  " + _format_time(time_ms)
+
+
+func _refresh_board(board_index: int) -> void:
+	if board_index < 0 or board_index >= BOARDS.size():
 		return
 
-	match_finished = true
-	result_label.text = "GAME OVER!"
-	play_again_button.visible = (
-	GameNetwork.lobby_host_id > 1
-	and multiplayer.get_unique_id() == GameNetwork.lobby_host_id
-)
-	result_panel.show()
-	get_tree().paused = true
+	var metric = BOARDS.keys()[board_index]
+	var rows = leaderboard.get("leaderboards", {}).get(metric, [])
+	board_table.set_column_title(2, BOARDS[metric])
+	board_table.clear()
+	var root = board_table.create_item()
+	for row in rows:
+		var player_name = row["username"]
+		var is_local_player = player_name == local_username
+		if is_local_player:
+			player_name += " (you)"
+		_add_table_row(board_table, root, [
+			"#%d" % int(row["rank"]), player_name, _format_value(metric, row["value"])
+		], is_local_player)
+
+	board_status.text = ""
+	if leaderboard.is_empty():
+		board_status.text = "Global rankings are unavailable."
+	elif rows.is_empty():
+		board_status.text = "No scores yet."
+	board_status.visible = not board_status.text.is_empty()
+
+	if rank_label != null:
+		var ranks = leaderboard.get("player_ranks", {}).get(local_username, {})
+		var rank = ranks.get(metric)
+		rank_label.visible = not leaderboard.is_empty()
+		rank_label.text = "Your rank  —"
+		if rank is Dictionary:
+			rank_label.text = "Your rank  #%d  |  %s" % [int(rank["rank"]), _format_value(metric, rank["value"])]
+
+
+func _format_value(metric, value) -> String:
+	if metric == "fastest_clear":
+		return _format_time(int(value))
+	return str(int(value))
+
+
+func _format_time(milliseconds: int) -> String:
+	var minutes = int(milliseconds / 60000.0)
+	var seconds = int(milliseconds / 1000.0) % 60
+	return "%d:%02d.%03d" % [minutes, seconds, milliseconds % 1000]
