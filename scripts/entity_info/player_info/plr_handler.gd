@@ -20,7 +20,7 @@ var ability_cooldown_duration: float = 0.0
 
 @export var heal_amount: int = 5
 @export var heal_interval: float = 1.0
-@export var heal_delay: float = 5.0
+@export var heal_delay: float = 10.0
 
 var time_since_damage: float = 0.0
 var heal_elapsed: float = 0.0
@@ -804,7 +804,9 @@ func _update_cooldown_display() -> void:
 
 	ability_cooldown_column.visible = special_ability != null
 
-	if ability_cooldown_duration > 0.0:
+	if special_ability is HealingAuraAbility:
+		ability_cooldown_bar.value = special_ability.charge_left / special_ability.duration
+	elif ability_cooldown_duration > 0.0:
 		ability_cooldown_bar.value = 1.0 - ability_cooldown_left / ability_cooldown_duration
 	else:
 		ability_cooldown_bar.value = 1.0

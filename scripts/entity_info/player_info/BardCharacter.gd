@@ -1,0 +1,14 @@
+class_name BardCharacter
+extends PlayerCharacter
+
+func _init() -> void:
+	super()
+	basic_attack_scene = preload("res://assets/attack_animated_sprites/magic_bullet.tscn")
+	special_ability_scene = preload("res://assets/attack_animated_sprites/healing_aura.tscn")
+	animated_sprite = preload("res://assets/class_sprites/bard_sprite.tscn")
+
+func basic_attack_desc() -> String:
+	return "This Basic Attack fires a short-range magic bolt in the direction the player is facing, doing 10 damage to any entity it hits."
+
+func special_ability_desc() -> String:
+	return "Healing Aura restores 5 health per second to the Bard and nearby allies. Press again to stop the aura."
