@@ -5,6 +5,7 @@
 [ext_resource type="AudioStream" uid="uid://c1yfl7vxhh6ud" path="res://assets/music/Lobby Music.mp3" id="4_lbhrr"]
 [ext_resource type="PackedScene" uid="uid://04ko6o2pik4a" path="res://scenes/class_selection.tscn" id="5_iywne"]
 [ext_resource type="Texture2D" uid="uid://dtbdtup45nlq2" path="res://assets/class_change_station.png" id="6_class_station"]
+[ext_resource type="AudioStream" uid="uid://ut1lhlqjf8qd" path="res://assets/music/click.mp3" id="6_p57ef"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lnu2h"]
 texture = ExtResource("2_yqjtg")
@@ -123,5 +124,9 @@ offset_bottom = 641.0
 color = Color(0.24985075, 0.24985075, 0.24985075, 1)
 
 [node name="ClassSelection" parent="ClassSelectionScreen" unique_id=1269600410 instance=ExtResource("5_iywne")]
+
+[node name="ButtonSound" type="AudioStreamPlayer" parent="." unique_id=1270466846]
+stream = ExtResource("6_p57ef")
+volume_db = -10.0
 
 [connection signal="pressed" from="CanvasLayer/StartRoundButton" to="." method="_on_start_round_button_pressed"]

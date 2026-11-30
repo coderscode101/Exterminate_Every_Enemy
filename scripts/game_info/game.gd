@@ -13,6 +13,8 @@ const CLASS_CHANGE_RANGE := 38.0
 @onready var difficulty_option: OptionButton = $CanvasLayer/DifficultyOption
 @onready var difficulty_label: Label = $CanvasLayer/DifficultyLabel
 
+@onready var button_sound: AudioStreamPlayer = $ButtonSound
+
 var spawn_request_running := false
 var selected_class_id: String = ""
 var connected_to_lobby: bool = false
@@ -275,7 +277,9 @@ func _on_start_round_button_pressed() -> void:
 
 	if not GameNetwork.all_players_in_lobby:
 		return
-
+		
+	play_button_sound()
+	
 	start_round_requested = true
 
 	start_round_button.disabled = true
@@ -296,4 +300,9 @@ func setup_difficulty_options() -> void:
 	)
 	
 func _on_difficulty_selected(index: int) -> void:
+	play_button_sound()
 	GameNetwork.set_difficulty(index)
+
+
+func play_button_sound() -> void:
+	button_sound.play()

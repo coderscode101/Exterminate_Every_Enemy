@@ -2,7 +2,7 @@ extends Node
 
 @onready var http_request = $HTTPRequest
 @onready var error_label = $ErrorLabel
-
+@onready var button_sound: AudioStreamPlayer = $ButtonSound
 const SERVER_IP = "exterminateeveryenemy.online"
 
 func _ready():
@@ -12,9 +12,11 @@ func _ready():
 	$JoinLobbyButton.pressed.connect(_on_join_pressed)
 
 func _on_join_pressed():
+	button_sound.play()
 	join_lobby_by_port($JoinLobbyButton/JoinToken.text.strip_edges())
 
 func create_new_online_lobby():
+	button_sound.play()
 	var url = "https://" + SERVER_IP + "/php_files/matchmaker.php?action=create_lobby"
 
 	var err = http_request.request(url)

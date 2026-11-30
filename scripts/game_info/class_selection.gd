@@ -9,6 +9,8 @@ signal class_selected(class_id: String)
 @onready var special_abi_desc = $"AbilityDescriptions/Special Ability Description"
 @onready var select_class_button = $SelectClass
 
+@onready var button_sound: AudioStreamPlayer = get_node("../../ButtonSound")
+
 # class_id -> character instance (for previews and descriptions)
 var CLASSES : Dictionary = {}
 
@@ -23,11 +25,13 @@ func _ready() -> void:
 		left_button.disabled = true
 
 func left_button_pressed() -> void:
+	button_sound.play()
 	var index = carousel.move_selection(-1)
 	update_info(index)
 
 
 func right_button_pressed() -> void:
+	button_sound.play()
 	var index = carousel.move_selection(1)
 	update_info(index)
 
@@ -49,6 +53,8 @@ func select_class() -> void:
 	if carousel.size() == 0:
 		return
 
+	button_sound.play()
+	
 	var class_id: String = CLASSES.keys()[carousel.selected_index]
 
 	print("Selected Class: ", class_id)
