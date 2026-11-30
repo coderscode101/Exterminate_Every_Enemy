@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://c3tbwlsukxa7e" path="res://assets/forest-tileset.png" id="2_yqjtg"]
 [ext_resource type="AudioStream" uid="uid://c1yfl7vxhh6ud" path="res://assets/music/Lobby Music.mp3" id="4_lbhrr"]
 [ext_resource type="PackedScene" uid="uid://04ko6o2pik4a" path="res://scenes/class_selection.tscn" id="5_iywne"]
-[ext_resource type="Texture2D" path="res://assets/class_change_station.png" id="6_class_station"]
+[ext_resource type="Texture2D" uid="uid://dtbdtup45nlq2" path="res://assets/class_change_station.png" id="6_class_station"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lnu2h"]
 texture = ExtResource("2_yqjtg")
@@ -41,19 +41,19 @@ layer_0/tile_data = PackedInt32Array(-2, 1, 0, 65533, 1, 0, 65534, 1, 0, 65535, 
 z_index = 1
 y_sort_enabled = true
 
-[node name="ClassChangeBox" type="StaticBody2D" parent="."]
+[node name="ClassChangeBox" type="StaticBody2D" parent="." unique_id=298571551]
 position = Vector2(0, -96)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ClassChangeBox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ClassChangeBox" unique_id=938186865]
 shape = SubResource("RectangleShape2D_class_box")
 
-[node name="Sprite2D" type="Sprite2D" parent="ClassChangeBox"]
+[node name="Sprite2D" type="Sprite2D" parent="ClassChangeBox" unique_id=735584053]
 z_index = 1
 texture_filter = 1
 scale = Vector2(0.375, 0.375)
 texture = ExtResource("6_class_station")
 
-[node name="Prompt" type="Label" parent="ClassChangeBox"]
+[node name="Prompt" type="Label" parent="ClassChangeBox" unique_id=818124844]
 visible = false
 z_index = 2
 offset_left = -55.0
@@ -90,6 +90,27 @@ offset_bottom = -37.0
 grow_horizontal = 2
 grow_vertical = 2
 text = "Start Round !"
+
+[node name="DifficultyLabel" type="Label" parent="CanvasLayer" unique_id=144899380]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -702.0
+offset_top = 50.0
+offset_right = -552.0
+offset_bottom = 80.0
+grow_horizontal = 0
+text = "Difficulty"
+
+[node name="DifficultyOption" type="OptionButton" parent="CanvasLayer" unique_id=728886453]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -702.0
+offset_top = 100.0
+offset_right = -552.0
+offset_bottom = 140.0
+grow_horizontal = 0
 
 [node name="ClassSelectionScreen" type="CanvasLayer" parent="." unique_id=1823093477]
 layer = 2

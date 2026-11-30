@@ -4,6 +4,7 @@ const LOBBY_SCENE := "res://scenes/game.tscn"
 const ROUND_GAME_SCENE := "res://scenes/round_game.tscn"
 var lobby_host_id: int = 0
 var round_started: bool = false
+var selected_difficulty: int = 1
 var selected_class_id: String = ""
 
 signal chat_message_received(sender_id: int, username: String, message: String)
@@ -481,3 +482,23 @@ func submit_class(class_id: String) -> void:
 	player_classes[peer_id] = class_id
 	if player != null:
 		player.class_id = class_id
+
+
+func set_difficulty(difficulty: int) -> void:
+	if difficulty < 0 or difficulty > 2:
+		return
+
+	selected_difficulty = difficulty
+	print("Selected difficulty: ", selected_difficulty)
+
+
+func get_difficulty_multiplier() -> float:
+	match selected_difficulty:
+		0:
+			return 0.75
+		1:
+			return 1.0
+		2:
+			return 1.5
+		_:
+			return 1.0

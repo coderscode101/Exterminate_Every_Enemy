@@ -43,7 +43,7 @@ func _ready() -> void:
 	
 	if hitbox:
 		hitbox.damage = damage
-		
+
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _physics_process(delta: float) -> void:
 	if is_dead:

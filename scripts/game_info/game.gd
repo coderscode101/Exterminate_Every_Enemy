@@ -10,6 +10,9 @@ const CLASS_CHANGE_RANGE := 38.0
 @onready var class_selection_screen = get_node_or_null("ClassSelectionScreen")
 @onready var class_selection = get_node_or_null("ClassSelectionScreen/ClassSelection")
 
+@onready var difficulty_option: OptionButton = $CanvasLayer/DifficultyOption
+@onready var difficulty_label: Label = $CanvasLayer/DifficultyLabel
+
 var spawn_request_running := false
 var selected_class_id: String = ""
 var connected_to_lobby: bool = false
@@ -21,7 +24,11 @@ var start_round_requested := false
 func _ready() -> void:
 	print("CURRENT SCENE: ", scene_file_path)
 	print("SCENE NODE: ", name)
-
+	
+	setup_difficulty_options()
+	difficulty_option.hide()
+	difficulty_label.hide()
+	
 	if start_round_button != null:
 		start_round_button.hide()
 		start_round_button.disabled = true
@@ -204,7 +211,21 @@ func _process(_delta: float) -> void:
 		and GameNetwork.lobby_host_id > 1
 		and multiplayer.get_unique_id() == GameNetwork.lobby_host_id
 	)
+	
+	var can_show_difficulty: bool = (
+	local_player != null
+	and not selecting_class
+	and not GameNetwork.round_started
+	and not start_round_requested
+)
 
+	difficulty_option.visible = can_show_difficulty
+	difficulty_label.visible = can_show_difficulty
+
+	difficulty_option.disabled = not is_host
+
+	if difficulty_option.selected != GameNetwork.selected_difficulty:
+		difficulty_option.select(GameNetwork.selected_difficulty)
 	var can_show: bool = (
 		is_host
 		and local_player != null
@@ -261,3 +282,18 @@ func _on_start_round_button_pressed() -> void:
 	start_round_button.hide()
 
 	GameNetwork.request_start_round.rpc_id(1)
+
+func setup_difficulty_options() -> void:
+	difficulty_option.clear()
+	difficulty_option.add_item("Easy", 0)
+	difficulty_option.add_item("Normal", 1)
+	difficulty_option.add_item("Hard", 2)
+
+	difficulty_option.select(GameNetwork.selected_difficulty)
+
+	difficulty_option.item_selected.connect(
+		_on_difficulty_selected
+	)
+	
+func _on_difficulty_selected(index: int) -> void:
+	GameNetwork.set_difficulty(index)
