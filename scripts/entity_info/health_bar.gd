@@ -3,6 +3,13 @@ extends ProgressBar
 
 @onready var char = owner
 
+const SLOW_ICON : Texture2D = preload("res://assets/status_icons/slow.png")
+const BURN_ICON : Texture2D = preload("res://assets/status_icons/burn.png")
+
+var status_row : HBoxContainer
+var slow_icon : TextureRect
+var burn_icon : TextureRect
+
 var background_style : StyleBoxFlat
 var fill_style : StyleBoxFlat
 
@@ -22,7 +29,8 @@ func setup_health_bar() -> void:
 	
 	char.health_changed.connect(update_health)
 	update_health()
-	
+	_setup_status_icons()
+
 func update_health() -> void:
 	max_value = char.max_health
 	value = char.curr_health
@@ -38,3 +46,40 @@ func update_health() -> void:
 	else:
 		background_style.bg_color = Color("124d1c")
 		fill_style.bg_color = Color("127221")
+
+# ---------- Status icons (enemies only) ----------
+
+# Creates a small row of icons to the right of the bar. Players have no
+# status_changed signal yet, so their bar skips this.
+func _setup_status_icons() -> void:
+	if not char.has_signal("status_changed"):
+		return
+
+	status_row = HBoxContainer.new()
+	status_row.add_theme_constant_override("separation", 1)
+	status_row.position = Vector2(size.x + 2, (size.y - 8) / 2)
+	add_child(status_row)
+
+	slow_icon = _make_status_icon(SLOW_ICON)
+	burn_icon = _make_status_icon(BURN_ICON)
+
+	char.status_changed.connect(_on_status_changed)
+
+
+func _make_status_icon(texture: Texture2D) -> TextureRect:
+	var icon := TextureRect.new()
+	icon.texture = texture
+	icon.custom_minimum_size = Vector2(8, 8)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.visible = false
+	status_row.add_child(icon)
+	return icon
+
+
+func _on_status_changed(status_name: String, active: bool) -> void:
+	if status_name == "slow":
+		slow_icon.visible = active
+	elif status_name == "burn":
+		burn_icon.visible = active

@@ -6,9 +6,11 @@ extends Node2D
 @export_range(0.1, 6.0, 0.1) var heal_interval: float = 1.0
 @export_range(0.1, 30.0, 0.1) var duration: float = 6.0
 @export_range(0.1, 30.0, 0.1) var recharge_time: float = 6.0
+@export var activate_sound_stream: AudioStream = preload("res://assets/attacks/healing_aura.wav")
 
 var charge_left: float = 0.0
 var heal_elapsed: float = 0.0
+var activate_sound: AudioStreamPlayer2D
 
 var can_use: bool:
 	get:
@@ -18,6 +20,10 @@ var can_use: bool:
 func _ready() -> void:
 	charge_left = duration
 
+	if activate_sound_stream != null:
+		activate_sound = AudioStreamPlayer2D.new()
+		activate_sound.stream = activate_sound_stream
+		add_child(activate_sound)
 
 func activate(_direction: Vector2) -> void:
 	if not multiplayer.is_server() or not can_use:
@@ -36,6 +42,8 @@ func _set_aura(active: bool, seconds_left: float) -> void:
 	charge_left = seconds_left
 	heal_elapsed = 0.0
 
+	if active and activate_sound != null:
+		activate_sound.play()
 
 func _physics_process(delta: float) -> void:
 	if not visible:

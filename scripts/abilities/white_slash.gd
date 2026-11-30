@@ -12,6 +12,7 @@ extends Hitbox
 @export var hitbox_reach: float = 15.0          # hitbox distance from the player
 @export var sprite_reach: float = 15.0          # sprite distance (left/right)
 @export var vertical_sprite_reach: float = 20.0 # sprite distance (up/down)
+@export var attack_sound_stream: AudioStream = preload("res://assets/attacks/slash_swing.wav")
 
 var aim: Vector2
 var can_use: bool = true
@@ -29,6 +30,11 @@ func _ready() -> void:
 	collision.disabled = true
 	sprite.animation_finished.connect(_end_slash)
 
+	if attack_sound == null:
+		attack_sound = AudioStreamPlayer2D.new()
+		add_child(attack_sound)
+	if attack_sound_stream != null:
+		attack_sound.stream = attack_sound_stream
 
 func get_lockout() -> float:
 	return cooldown

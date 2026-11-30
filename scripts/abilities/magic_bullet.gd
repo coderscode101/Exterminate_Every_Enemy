@@ -13,6 +13,7 @@ extends Hitbox
 @export var speed: float = 160.0     # travel speed (px/sec)
 @export var duration: float = 0.5    # how long the bolt flies
 @export var cooldown: float = 0.15   # extra wait after the bolt ends
+@export var attack_sound_stream: AudioStream = preload("res://assets/attacks/magic_bullet.wav")
 
 var aim: Vector2
 var can_use: bool = true
@@ -31,6 +32,14 @@ func _ready() -> void:
 	home_position = position
 	sprite.visible = false
 	collision.disabled = true
+
+	if attack_sound == null:
+		attack_sound = get_node_or_null("SwingSound")
+	if attack_sound == null:
+		attack_sound = AudioStreamPlayer2D.new()
+		add_child(attack_sound)
+	if attack_sound_stream != null:
+		attack_sound.stream = attack_sound_stream
 
 
 # Total time before the bolt can be cast again (used by the cooldown bar)

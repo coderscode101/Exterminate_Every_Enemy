@@ -3,6 +3,8 @@ extends CharacterBody2D
 
 signal health_changed
 
+signal status_changed(status_name: String, active: bool)
+
 @export var max_health : int
 @export var curr_health : int:
 	set(value):
@@ -33,6 +35,7 @@ const KNOCKBACK_DECAY: float = 600.0
 @export var death_sound_stream: AudioStream = preload("res://assets/music/Enemies death sound.mp3")
 
 var _active_slows: Dictionary = {}
+var is_slowed: bool = false
 var death_sound: AudioStreamPlayer2D
 
 # Called when the node enters the scene tree for the first time.
@@ -142,7 +145,7 @@ func take_damage(amount: int, dealer: Hitbox) -> void:
 		return
 
 	var attacker = dealer.get_parent()
-	if attacker is Enemy:
+	if attacker is Enemy or dealer.is_in_group("enemy_attacks"):
 		return
 
 	var applied_damage := mini(amount, curr_health)
@@ -276,9 +279,31 @@ func attack(direction : Vector2) -> void:
 
 func add_slow(source_id: int, multiplier: float) -> void:
 	_active_slows[source_id] = clampf(multiplier, 0.0, 1.0)
+	_update_slow_status()
 
 func remove_slow(source_id: int) -> void:
 	_active_slows.erase(source_id)
+	_update_slow_status()
+
+# Shows the slow icon only while at least one slow is active
+func _update_slow_status() -> void:
+	var slowed: bool = not _active_slows.is_empty()
+
+	if slowed == is_slowed:
+		return
+
+	is_slowed = slowed
+	set_status_visual("slow", slowed)
+
+# Server only: shows or hides a status icon next to the health bar on every screen.
+# Other effects use the same call, for example set_status_visual("burn", true)
+func set_status_visual(status_name: String, active: bool) -> void:
+	if multiplayer.is_server():
+		show_status.rpc(status_name, active)
+
+@rpc("authority", "call_local", "reliable")
+func show_status(status_name: String, active: bool) -> void:
+	status_changed.emit(status_name, active)
 
 func get_slow_multiplier() -> float:
 	var multiplier: float = 1.0

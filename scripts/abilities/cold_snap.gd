@@ -6,6 +6,7 @@ extends Hitbox
 @export var damage_per_tick: int = 3
 @export var damage_interval: float = 0.5
 @export_range(0.1, 1.0, 0.05) var slow_multiplier: float = 0.25
+@export var ability_sound_stream: AudioStream = preload("res://assets/attacks/cold_snap.wav")
 
 var can_use: bool = true
 var ability_active: bool = false
@@ -33,6 +34,8 @@ func _ready() -> void:
 	frost.visible = false
 	collision.disabled = true
 
+	if ability_sound_stream != null:
+		ability_sound.stream = ability_sound_stream
 
 func get_lockout() -> float:
 	var frames: SpriteFrames = frost.sprite_frames
