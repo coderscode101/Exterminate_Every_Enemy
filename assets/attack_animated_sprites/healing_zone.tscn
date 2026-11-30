@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/healing_zone.gd" id="1_hzone"]
+[ext_resource type="Texture2D" uid="uid://bvhyrl5t1jrs" path="res://assets/attacks/heal_zone.png" id="2_hzone"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hzone0"]
+atlas = ExtResource("2_hzone")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hzone1"]
+atlas = ExtResource("2_hzone")
+region = Rect2(384, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hzone2"]
+atlas = ExtResource("2_hzone")
+region = Rect2(512, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hzone3"]
+atlas = ExtResource("2_hzone")
+region = Rect2(0, 128, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hzone4"]
+atlas = ExtResource("2_hzone")
+region = Rect2(128, 128, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hzone5"]
+atlas = ExtResource("2_hzone")
+region = Rect2(256, 128, 128, 128)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_hzone"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hzone0")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hzone1")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hzone2")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hzone3")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hzone4")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hzone5")
+}],
+"loop": true,
+"name": &"default",
+"speed": 8.0
+}]
+
+[node name="HealingZone" type="Node2D"]
+script = ExtResource("1_hzone")
+
+[node name="heal_zone" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -44)
+sprite_frames = SubResource("SpriteFrames_hzone")
+
+[node name="AbilitySound" type="AudioStreamPlayer2D" parent="."]
+max_distance = 70.0

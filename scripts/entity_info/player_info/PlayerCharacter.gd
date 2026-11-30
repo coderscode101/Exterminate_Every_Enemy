@@ -34,6 +34,7 @@ static func _class_table() -> Dictionary:
 		"Fire Mage": FireMageCharacter,
 		"Ice Mage": IceMageCharacter,
 		"Bard": BardCharacter,
+		"Healing Mage": HealingMageCharacter,
 	}
 
 static func class_ids() -> Array:
