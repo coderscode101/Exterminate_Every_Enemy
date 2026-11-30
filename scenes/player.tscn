@@ -167,6 +167,17 @@ bg_color = Color(0.9706858, 0.28817594, 0.68681103, 1)
 y_sort_enabled = true
 position = Vector2(-31, -1)
 script = ExtResource("1_qhqgy")
+heal_amount = null
+heal_interval = null
+heal_delay = null
+death_sound_stream = null
+respawn_sound_stream = null
+class_id = null
+char_face_direction = null
+username = null
+animation_direction = null
+auto_spectate_on_death = null
+is_spectating = null
 
 [node name="Username" type="Label" parent="." unique_id=1914109235]
 texture_filter = 1
@@ -320,12 +331,12 @@ layout_mode = 2
 text = "Attack"
 horizontal_alignment = 1
 
-[node name="Controls" type="HBoxContainer" parent="CanvasLayer/CooldownDisplay/AttackColumn"]
+[node name="Controls" type="HBoxContainer" parent="CanvasLayer/CooldownDisplay/AttackColumn" unique_id=2078605727]
 layout_mode = 2
 mouse_filter = 2
 alignment = 1
 
-[node name="KeyJ" type="TextureRect" parent="CanvasLayer/CooldownDisplay/AttackColumn/Controls"]
+[node name="KeyJ" type="TextureRect" parent="CanvasLayer/CooldownDisplay/AttackColumn/Controls" unique_id=1554147987]
 custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 mouse_filter = 2
@@ -333,12 +344,12 @@ texture = ExtResource("8_key_j")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Or" type="Label" parent="CanvasLayer/CooldownDisplay/AttackColumn/Controls"]
+[node name="Or" type="Label" parent="CanvasLayer/CooldownDisplay/AttackColumn/Controls" unique_id=623033972]
 layout_mode = 2
 theme_override_font_sizes/font_size = 10
 text = "or"
 
-[node name="LeftClick" type="TextureRect" parent="CanvasLayer/CooldownDisplay/AttackColumn/Controls"]
+[node name="LeftClick" type="TextureRect" parent="CanvasLayer/CooldownDisplay/AttackColumn/Controls" unique_id=258225344]
 custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 mouse_filter = 2
@@ -365,12 +376,12 @@ layout_mode = 2
 text = "Ability"
 horizontal_alignment = 1
 
-[node name="Controls" type="HBoxContainer" parent="CanvasLayer/CooldownDisplay/AbilityColumn"]
+[node name="Controls" type="HBoxContainer" parent="CanvasLayer/CooldownDisplay/AbilityColumn" unique_id=916818315]
 layout_mode = 2
 mouse_filter = 2
 alignment = 1
 
-[node name="KeyK" type="TextureRect" parent="CanvasLayer/CooldownDisplay/AbilityColumn/Controls"]
+[node name="KeyK" type="TextureRect" parent="CanvasLayer/CooldownDisplay/AbilityColumn/Controls" unique_id=1460690505]
 custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 mouse_filter = 2
@@ -378,12 +389,12 @@ texture = ExtResource("9_key_k")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Or" type="Label" parent="CanvasLayer/CooldownDisplay/AbilityColumn/Controls"]
+[node name="Or" type="Label" parent="CanvasLayer/CooldownDisplay/AbilityColumn/Controls" unique_id=1995841333]
 layout_mode = 2
 theme_override_font_sizes/font_size = 10
 text = "or"
 
-[node name="RightClick" type="TextureRect" parent="CanvasLayer/CooldownDisplay/AbilityColumn/Controls"]
+[node name="RightClick" type="TextureRect" parent="CanvasLayer/CooldownDisplay/AbilityColumn/Controls" unique_id=1080773989]
 custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 mouse_filter = 2

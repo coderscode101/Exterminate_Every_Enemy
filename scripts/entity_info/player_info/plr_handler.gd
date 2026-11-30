@@ -27,6 +27,9 @@ var heal_elapsed: float = 0.0
 
 const RESPAWN_HEALTH_PERCENT: float = 0.5
 
+@export var walk_sound_stream: AudioStream = preload("res://assets/music/walk_steps.wav")
+var walk_sound: AudioStreamPlayer2D
+
 @export var death_sound_stream: AudioStream = preload("res://assets/music/player_death.wav")
 var death_sound_played: bool = false
 @export var respawn_sound_stream: AudioStream = preload("res://assets/music/Respawn sound.mp3")
@@ -172,6 +175,7 @@ func _ready() -> void:
 
 	character_died.connect(play_death_sound)
 	character_spawned.connect(_reset_death_sound)
+	_setup_walk_sound()
 
 	_update_cooldown_display()
 	_apply_spectator_state()
@@ -185,6 +189,8 @@ func _process(delta: float) -> void:
 	# Animations run on every peer from the synced animation_direction
 	if char_alive and not is_spectating:
 		_update_animations(animation_direction)
+
+	_update_walk_sound()
 
 	if is_local_player_chat:
 		_update_cooldown_display()
@@ -320,6 +326,46 @@ func _swap_sprite() -> void:
 		move_child(new_sprite, index)
 
 	sprite = new_sprite
+
+# ---------- Walking ----------
+func _setup_walk_sound() -> void:
+	# the headless server has no speakers
+	if multiplayer.is_server() or walk_sound_stream == null:
+		return
+
+	walk_sound = AudioStreamPlayer2D.new()
+	walk_sound.stream = walk_sound_stream
+	walk_sound.volume_db = -6.0
+	add_child(walk_sound)
+
+	# when the clip ends and the player is still walking, play it again
+	walk_sound.finished.connect(_update_walk_sound)
+
+
+# Starts the walk sound while moving and stops it as soon as the movement ends
+func _update_walk_sound() -> void:
+	if walk_sound == null:
+		return
+
+	if _is_walking():
+		if not walk_sound.playing:
+			walk_sound.play()
+	elif walk_sound.playing:
+		walk_sound.stop()
+
+
+func _is_walking() -> bool:
+	if not char_alive or is_spectating:
+		return false
+
+	# Your own character: read the keys directly so there is no network delay
+	if is_local_player_chat:
+		if chat_input.has_focus():
+			return false
+		return Input.get_vector("move_left", "move_right", "move_up", "move_down") != Vector2.ZERO
+
+	# Other players: use the movement the server sends
+	return animation_direction != Vector2.ZERO
 
 
 # ---------- Animations ----------

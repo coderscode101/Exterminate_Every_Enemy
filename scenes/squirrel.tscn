@@ -1,0 +1,200 @@
+[gd_scene format=3 uid="uid://cdhfjppj1v0fw"]
+
+[ext_resource type="Script" uid="uid://djc4b21pt0wp3" path="res://scripts/entity_info/enemy_info/squirrel.gd" id="1_squirrel"]
+[ext_resource type="Texture2D" uid="uid://dyt31i7konhsn" path="res://assets/enemies/squirrel/squirrel_sheet.png" id="2_sheet"]
+[ext_resource type="Texture2D" uid="uid://b4ouse38ufw4c" path="res://assets/attacks/sword_animation.png" id="3_sword"]
+[ext_resource type="Script" uid="uid://cmwkiofl8lp5s" path="res://scripts/entity_info/health_bar.gd" id="4_bar"]
+[ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/entity_info/HitBox.gd" id="5_hitbox"]
+[ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/entity_info/HurtBox.gd" id="6_hurtbox"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
+bg_color = Color(0.0702, 0.3018, 0.1089, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill"]
+bg_color = Color(0.0698, 0.4456, 0.1288, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sq6"]
+atlas = ExtResource("2_sheet")
+region = Rect2(96, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sq7"]
+atlas = ExtResource("2_sheet")
+region = Rect2(112, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sq4"]
+atlas = ExtResource("2_sheet")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sq5"]
+atlas = ExtResource("2_sheet")
+region = Rect2(80, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sq0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sq1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sq2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sq3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_squirrel"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sq6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sq7")
+}],
+"loop": 1,
+"name": &"back_walk",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sq4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sq5")
+}],
+"loop": 1,
+"name": &"front_walk",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sq0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sq1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sq2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sq3")
+}],
+"loop": 1,
+"name": &"side_walk",
+"speed": 10.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bite"]
+radius = 7.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(10, 14)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 5.0
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_squirrel"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:curr_health")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sw0"]
+atlas = ExtResource("3_sword")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sw1"]
+atlas = ExtResource("3_sword")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sw2"]
+atlas = ExtResource("3_sword")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sw3"]
+atlas = ExtResource("3_sword")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sw4"]
+atlas = ExtResource("3_sword")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sw5"]
+atlas = ExtResource("3_sword")
+region = Rect2(80, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_bite"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sw0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sw1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sw2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sw3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sw4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sw5")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 14.0
+}]
+
+[node name="Squirrel" type="CharacterBody2D" unique_id=910294853]
+z_index = 1
+script = ExtResource("1_squirrel")
+
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=224025991]
+offset_left = -10.0
+offset_top = -17.0
+offset_right = 10.0
+offset_bottom = -13.0
+theme_override_styles/background = SubResource("StyleBoxFlat_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_fill")
+show_percentage = false
+script = ExtResource("4_bar")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=161814286]
+position = Vector2(0, -2)
+sprite_frames = SubResource("SpriteFrames_squirrel")
+animation = &"front_walk"
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=467420189]
+script = ExtResource("5_hitbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1759627990]
+shape = SubResource("CircleShape2D_bite")
+disabled = true
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1808094035]
+script = ExtResource("6_hurtbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=945331443]
+shape = SubResource("RectangleShape2D_hurt")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1697100704]
+position = Vector2(0, 2)
+shape = SubResource("CircleShape2D_body")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=639152554]
+replication_config = SubResource("SceneReplicationConfig_squirrel")
+
+[node name="SquirrelAttack" type="AnimatedSprite2D" parent="." unique_id=1017105938]
+visible = false
+z_index = 1
+scale = Vector2(0.944, 1)
+sprite_frames = SubResource("SpriteFrames_bite")
