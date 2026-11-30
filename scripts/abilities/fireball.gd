@@ -5,6 +5,8 @@ extends Hitbox
 @export var reach: float = 25.0
 @export var duration: float = 2.0
 @export var speed: float = 200
+@export var burn_damage: int = 4
+@export var burn_duration: float = 3.0
 
 var aim: Vector2
 var can_use: bool = true
@@ -23,6 +25,7 @@ func _ready() -> void:
 	home_position = position
 	fireball.visible = false
 	collision.disabled = true
+	area_entered.connect(_on_area_entered)
 
 
 # Total time before the fireball can be cast again (used by the cooldown bar)
@@ -95,3 +98,13 @@ func _end_cast() -> void:
 func _physics_process(delta: float) -> void:
 	if ability_active:
 		global_position += aim * speed * delta
+
+
+func _on_area_entered(area: Area2D) -> void:
+	if not multiplayer.is_server() or not ability_active:
+		return
+
+	if not area is Hurtbox or area.get_parent() == get_parent():
+		return
+
+	BurnStatus.ignite(get_parent(), area.get_parent(), burn_damage, burn_duration)

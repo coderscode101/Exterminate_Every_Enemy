@@ -42,6 +42,7 @@ signal character_spawned
 signal character_name_changed
 signal face_direction_changed
 signal class_changed
+signal status_changed(status_name: String, active: bool)
 
 # Which class this player is. Set it on the server; sync it with the
 # MultiplayerSynchronizer so every peer swaps sprite/stats/attacks.
@@ -588,6 +589,16 @@ func play_respawn_sound() -> void:
 		get_tree().current_scene.add_child(other_sound)
 		other_sound.global_position = global_position
 		other_sound.play()
+
+func set_status_visual(status_name: String, active: bool) -> void:
+	if multiplayer.is_server():
+		show_status.rpc(status_name, active)
+
+
+@rpc("authority", "call_local", "reliable")
+func show_status(status_name: String, active: bool) -> void:
+	status_changed.emit(status_name, active)
+
 
 # ---------- Basic attack ----------
 
