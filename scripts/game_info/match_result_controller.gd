@@ -15,7 +15,9 @@ const YOUR_ROW_COLOR = Color(1.0, 0.86, 0.57)
 @onready var http_request = HTTPRequest.new()
 @onready var result_panel = $"../CanvasLayer/GameResultPanel"
 @onready var result_label = result_panel.get_node("%ResultLabel")
+@onready var result_actions = result_panel.get_node("%ResultActions")
 @onready var play_again_button = result_panel.get_node("%PlayAgainButton")
+@onready var back_to_lobby_button = result_panel.get_node("%BackToLobbyButton")
 @onready var match_summary = result_panel.get_node("%MatchSummary")
 @onready var match_table = result_panel.get_node("%MatchTable")
 @onready var board_selector = result_panel.get_node("%BoardSelector")
@@ -48,7 +50,8 @@ func _ready() -> void:
 	if GameNetwork.running_dedicated_server:
 		return
 
-	play_again_button.pressed.connect(_on_play_again_button_pressed)
+	play_again_button.pressed.connect(_on_result_action_pressed.bind(false))
+	back_to_lobby_button.pressed.connect(_on_result_action_pressed.bind(true))
 	_configure_table(match_table, ["Player", "Damage", "Kills"], 0, [160, 80, 64])
 	_configure_table(board_table, ["Rank", "Player", "Damage"], 1, [55, 160, 96])
 	board_selector.item_selected.connect(_refresh_board)
@@ -56,12 +59,13 @@ func _ready() -> void:
 	_resize_result_panel()
 
 
-func _on_play_again_button_pressed() -> void:
+func _on_result_action_pressed(back_to_lobby: bool) -> void:
 	if multiplayer.get_unique_id() != GameNetwork.lobby_host_id:
 		return
 
 	play_again_button.disabled = true
-	GameNetwork.request_play_again.rpc_id(1)
+	back_to_lobby_button.disabled = true
+	GameNetwork.request_play_again.rpc_id(1, back_to_lobby)
 
 
 func _process(_delta: float) -> void:
@@ -160,7 +164,7 @@ func show_result(won: bool, rows: Array, time_ms: int, response: Dictionary) -> 
 		result_label.text = "GAME OVER!"
 		if won:
 			result_label.text = "VICTORY!"
-		play_again_button.visible = multiplayer.get_unique_id() == GameNetwork.lobby_host_id and GameNetwork.lobby_host_id > 1
+		result_actions.visible = multiplayer.get_unique_id() == GameNetwork.lobby_host_id and GameNetwork.lobby_host_id > 1
 		leaderboard = response
 		_show_match_stats(rows, time_ms)
 		_refresh_board(board_selector.selected)
