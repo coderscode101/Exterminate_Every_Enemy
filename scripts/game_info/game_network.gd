@@ -371,7 +371,7 @@ func request_start_round() -> void:
 	load_round_scene.rpc()
 
 @rpc("any_peer", "call_remote", "reliable")
-func request_play_again() -> void:
+func request_play_again(back_to_lobby: bool) -> void:
 	if not multiplayer.is_server():
 		return
 
@@ -397,7 +397,10 @@ func request_play_again() -> void:
 	if result_panel == null or not result_panel.visible:
 		return
 
-	load_lobby_scene.rpc()
+	if back_to_lobby:
+		load_lobby_scene.rpc()
+	else:
+		load_round_scene.rpc()
 
 
 @rpc("authority", "call_local", "reliable")

@@ -108,9 +108,21 @@ columns = 3
 column_titles_visible = true
 hide_root = true
 
-[node name="PlayAgainButton" type="Button" parent="VBoxContainer"]
+[node name="ResultActions" type="HFlowContainer" parent="VBoxContainer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/h_separation = 12
+alignment = 1
+
+[node name="PlayAgainButton" type="Button" parent="VBoxContainer/ResultActions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 48)
 layout_mode = 2
-size_flags_horizontal = 4
 text = "Play Again"
+
+[node name="BackToLobbyButton" type="Button" parent="VBoxContainer/ResultActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 48)
+layout_mode = 2
+text = "Back to Lobby"
