@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/entity_info/enemy_info/evil_wizard.gd" id="1_ewiz"]
+[ext_resource type="Texture2D" uid="uid://p6pq380q80rg" path="res://assets/attacks/evilwizard_assets.png" id="2_ewiz"]
+[ext_resource type="Script" uid="uid://cmwkiofl8lp5s" path="res://scripts/entity_info/health_bar.gd" id="3_ewiz"]
+[ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/entity_info/HitBox.gd" id="4_ewiz"]
+[ext_resource type="Script" uid="uid://cuoexhomjrin0" path="res://scripts/entity_info/HurtBox.gd" id="5_ewiz"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ewiz_bg"]
+bg_color = Color(0.0702, 0.3018, 0.1089, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ewiz_fill"]
+bg_color = Color(0.0698, 0.4456, 0.1288, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_514a4"]
+atlas = ExtResource("2_ewiz")
+region = Rect2(0, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rskl6"]
+atlas = ExtResource("2_ewiz")
+region = Rect2(32, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pq3ue"]
+atlas = ExtResource("2_ewiz")
+region = Rect2(64, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6hers"]
+atlas = ExtResource("2_ewiz")
+region = Rect2(96, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yvrd1"]
+atlas = ExtResource("2_ewiz")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rg51v"]
+atlas = ExtResource("2_ewiz")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0r0h6"]
+atlas = ExtResource("2_ewiz")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_himx4"]
+atlas = ExtResource("2_ewiz")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fmawy"]
+atlas = ExtResource("2_ewiz")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ofonn"]
+atlas = ExtResource("2_ewiz")
+region = Rect2(32, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c4stl"]
+atlas = ExtResource("2_ewiz")
+region = Rect2(64, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7yplf"]
+atlas = ExtResource("2_ewiz")
+region = Rect2(96, 32, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_lbhrr"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_514a4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rskl6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pq3ue")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6hers")
+}],
+"loop": 1,
+"name": &"back_walk",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yvrd1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rg51v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0r0h6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_himx4")
+}],
+"loop": 1,
+"name": &"front_walk",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fmawy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ofonn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c4stl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7yplf")
+}],
+"loop": 1,
+"name": &"side_walk",
+"speed": 10.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ewiz_hit"]
+radius = 6.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ewiz_hurt"]
+size = Vector2(12, 22)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ewiz_body"]
+radius = 5.0
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_ewiz"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:curr_health")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+
+[node name="EvilWizard" type="CharacterBody2D"]
+z_index = 1
+script = ExtResource("1_ewiz")
+
+[node name="ProgressBar" type="ProgressBar" parent="."]
+offset_left = -12.0
+offset_top = -22.0
+offset_right = 12.0
+offset_bottom = -18.0
+theme_override_styles/background = SubResource("StyleBoxFlat_ewiz_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_ewiz_fill")
+show_percentage = false
+script = ExtResource("3_ewiz")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -2)
+sprite_frames = SubResource("SpriteFrames_lbhrr")
+animation = &"front_walk"
+
+[node name="Hitbox" type="Area2D" parent="."]
+script = ExtResource("4_ewiz")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("CircleShape2D_ewiz_hit")
+disabled = true
+
+[node name="Hurtbox" type="Area2D" parent="."]
+script = ExtResource("5_ewiz")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("RectangleShape2D_ewiz_hurt")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 8)
+shape = SubResource("CircleShape2D_ewiz_body")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_ewiz")

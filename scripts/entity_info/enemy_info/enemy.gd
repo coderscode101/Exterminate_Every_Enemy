@@ -131,7 +131,7 @@ func update_anims(direction : Vector2) -> void:
 		face_direction = "right"
 	elif direction.y < 0:
 		if animation_sprite.sprite_frames.has_animation("back_walk"):
-			animation_sprite.play("side_walk")
+			animation_sprite.play("back_walk")
 		face_direction = "up"
 	elif direction.y > 0:
 		if animation_sprite.sprite_frames.has_animation("front_walk"):
