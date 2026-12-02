@@ -27,10 +27,12 @@ func _server_move() -> void:
 	if Time.get_ticks_msec() - last_input_time > 250:
 		server_input = Vector2.ZERO
 
-	char.velocity = server_input * char.movement_speed
+	var speed_multiplier := 1.0
+	for aura: AuraAbility in get_tree().get_nodes_in_group("bard_auras"):
+		speed_multiplier = maxf(speed_multiplier, aura.speed_multiplier_for(char))
+	char.velocity = server_input * char.movement_speed * speed_multiplier
 	char.move_and_slide()
 
-	# The player script reads this to pick the animation and facing
 	char.animation_direction = server_input
 
 
@@ -75,7 +77,5 @@ func submit_input(direction: Vector2) -> void:
 	server_input = direction.limit_length(1.0)
 
 
-# Speed is now read from the player every frame. This stub stays so an
-# existing editor signal connection doesn't error; you can delete both.
 func _on_player_movement_speed_changed() -> void:
 	pass

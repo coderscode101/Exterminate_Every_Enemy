@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dl4tl2q27qgyq"]
+
+[ext_resource type="Script" uid="uid://co4mdll0j14gw" path="res://scripts/abilities/aura.gd" id="1_aura"]
+
+[node name="Aura" type="Node2D" unique_id=2113741955]
+script = ExtResource("1_aura")

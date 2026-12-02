@@ -119,8 +119,8 @@ layer = 2
 [node name="ColorRect" type="ColorRect" parent="ClassSelectionScreen" unique_id=884242535]
 offset_left = -1.0
 offset_top = -1.0
-offset_right = 1155.0
-offset_bottom = 650.0
+offset_right = 1199.0
+offset_bottom = 689.0
 color = Color(0.24985075, 0.24985075, 0.24985075, 1)
 
 [node name="ClassSelection" parent="ClassSelectionScreen" unique_id=1269600410 instance=ExtResource("5_iywne")]
