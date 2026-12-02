@@ -49,11 +49,18 @@ signal status_changed(status_name: String, active: bool)
 		if is_node_ready():
 			_apply_class()
 
-@export var max_health = char.max_health
+@export var max_health = char.max_health:
+	set(value):
+		if max_health == value:
+			return
+		max_health = value
+		health_changed.emit()
+
 @export var curr_health : int = char.curr_health:
 	set(value):
-		curr_health = value
-		health_changed.emit()
+		if curr_health != value:
+			curr_health = value
+			health_changed.emit()
 		if curr_health <= 0 and char_alive:
 			char_alive = false
 
@@ -64,8 +71,10 @@ signal status_changed(status_name: String, active: bool)
 
 @export var char_alive : bool = char.char_alive:
 	set(value):
+		if char_alive == value:
+			return
 		char_alive = value
-		if value == true:
+		if char_alive:
 			character_spawned.emit()
 		else:
 			character_died.emit()

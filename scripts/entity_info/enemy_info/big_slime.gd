@@ -18,8 +18,6 @@ func _ready() -> void:
 
 #sets the stats for different slime sizes
 func set_up_slime() -> bool:
-	print("Parent Setup")
-	print(slime_size)
 	match slime_size:
 		
 		SlimeSize.SMALL:
@@ -43,7 +41,6 @@ func set_up_slime() -> bool:
 		_:
 			return false
 			
-	curr_health = max_health
 	return true
 	
 #When slime dies function finds whats the next slide the slime will be 

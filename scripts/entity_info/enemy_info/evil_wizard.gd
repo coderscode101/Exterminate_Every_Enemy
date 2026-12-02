@@ -22,24 +22,8 @@ func _ready() -> void:
 	super._ready()
 
 
-func _physics_process(delta: float) -> void:
-	if is_dead:
-		velocity = Vector2.ZERO
-		return
-
-	if update_knockback(delta):
-		return
-
-	target = find_nearest_player()
-
-	if target == null:
-		velocity = Vector2.ZERO
-		move_and_slide()
-		return
-
-	if multiplayer.is_server():
-		attempt_cast(delta)
-
+func _advance_enemy(delta: float) -> void:
+	attempt_cast(delta)
 	run_from_player()
 
 

@@ -108,9 +108,9 @@ anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -646.0
-offset_top = 100.0
+offset_top = 78.0
 offset_right = -496.0
-offset_bottom = 140.0
+offset_bottom = 118.0
 grow_horizontal = 0
 
 [node name="ClassSelectionScreen" type="CanvasLayer" parent="." unique_id=1823093477]

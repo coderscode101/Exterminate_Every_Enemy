@@ -140,13 +140,13 @@ properties/2/spawn = true
 properties/2/replication_mode = 2
 properties/3/path = NodePath(".:curr_health")
 properties/3/spawn = true
-properties/3/replication_mode = 1
+properties/3/replication_mode = 2
 properties/4/path = NodePath(".:char_alive")
 properties/4/spawn = true
-properties/4/replication_mode = 1
+properties/4/replication_mode = 2
 properties/5/path = NodePath(".:is_spectating")
 properties/5/spawn = true
-properties/5/replication_mode = 1
+properties/5/replication_mode = 2
 properties/6/path = NodePath(".:class_id")
 properties/6/spawn = true
 properties/6/replication_mode = 2
@@ -240,6 +240,7 @@ position = Vector2(2, 0)
 zoom = Vector2(3, 3)
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1708647269]
+replication_interval = 0.0333333333333333
 replication_config = SubResource("SceneReplicationConfig_qhqgy")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=210051588]
@@ -271,10 +272,6 @@ theme_override_styles/background = SubResource("StyleBoxFlat_l7sj2")
 theme_override_styles/fill = SubResource("StyleBoxFlat_vrfhb")
 script = ExtResource("7_fjrip")
 metadata/_edit_use_anchors_ = true
-
-[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="CanvasLayer" unique_id=536930684]
-root_path = NodePath("../..")
-replication_config = SubResource("SceneReplicationConfig_qhqgy")
 
 [node name="ChatPanel" type="PanelContainer" parent="CanvasLayer" unique_id=1326330496]
 offset_left = 1.0

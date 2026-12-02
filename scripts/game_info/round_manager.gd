@@ -127,7 +127,6 @@ func spawn_round(enemy_counts : Dictionary) -> void:
 	for enemy in spawn_queue:
 		var marker : Marker2D = enemy_spawner.get_children().pick_random()
 		
-		print("Spawning Enemy ", enemy)
 		enemy_spawner.spawn({
 			"type": enemy,
 			"position": enemies.to_local(marker.global_position)
@@ -144,7 +143,6 @@ func create_enemy(data: Dictionary) -> Enemy:
 		enemy.slime_size = data["size"]
 		
 	enemy.position = data["position"]
-	print("Spawn ", enemy)
 	return enemy
 
 #checks if all enemies are dead to start new round
@@ -152,8 +150,6 @@ func check_if_all_enemies_are_dead() -> void:
 	if not multiplayer.is_server():
 		return
 		
-	print("Enemies remaining: ", enemies.get_child_count())
-	
 	if enemies.get_child_count() > 0:
 		return
 	
@@ -261,8 +257,6 @@ func on_enemy_removed(enemy: Node) -> void:
 	if not enemy is Enemy:
 		return
 		
-	print("Enemy removed: ", enemy.name)
-	
 	call_deferred("check_if_all_enemies_are_dead")
 	
 @rpc("authority", "call_local", "reliable")

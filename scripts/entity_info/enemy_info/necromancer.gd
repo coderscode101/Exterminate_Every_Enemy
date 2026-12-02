@@ -29,24 +29,8 @@ func _ready() -> void:
 
 var summon_timer : float = 4
 
-func _physics_process(delta: float) -> void:
-	if is_dead:
-		velocity = Vector2.ZERO
-		return
-
-	if update_knockback(delta):
-		return
-
-	target = find_nearest_player()
-
-	if target == null:
-		velocity = Vector2.ZERO
-		move_and_slide()
-		return
-
-	if multiplayer.is_server():
-		attempt_summon(delta)
-
+func _advance_enemy(delta: float) -> void:
+	attempt_summon(delta)
 	run_from_player()
 
 func attempt_summon(delta : float) -> void:
@@ -66,9 +50,6 @@ func summon_undead(spawn_pos: Vector2) -> Enemy:
 	summon_effect.stop()
 	summon_effect.frame = 0
 	summon_effect.play("minion_summon")
-	
-	
-	print("Spawn ", enemy)
 	return enemy
 
 func run_from_player() -> void:

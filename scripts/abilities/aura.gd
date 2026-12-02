@@ -21,7 +21,6 @@ var can_use: bool:
 
 func _ready() -> void:
 	visible = _is_active()
-	add_to_group("bard_auras")
 
 	if activate_sound_stream != null:
 		activate_sound = AudioStreamPlayer2D.new()
@@ -42,6 +41,11 @@ func apply_mode_change(value: bool, play_sound: bool) -> void:
 	if speed_active == value:
 		return
 	speed_active = value
+	if multiplayer.is_server():
+		if speed_active:
+			add_to_group("speed_auras")
+		else:
+			remove_from_group("speed_auras")
 	heal_elapsed = 0.0
 	queue_redraw()
 	if play_sound and _is_active() and activate_sound != null:
