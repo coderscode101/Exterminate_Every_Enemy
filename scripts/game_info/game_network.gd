@@ -138,6 +138,8 @@ func player_game_ready() -> void:
 	else:
 		sync_lobby_host.rpc_id(peer_id, lobby_host_id)
 
+	set_difficulty.rpc_id(peer_id, selected_difficulty)
+
 	var game = get_tree().current_scene
 	
 
@@ -487,10 +489,20 @@ func submit_class(class_id: String) -> void:
 		player.class_id = class_id
 
 
-func set_difficulty(difficulty: int) -> void:
+@rpc("any_peer", "call_remote", "reliable")
+func submit_difficulty(difficulty: int) -> void:
+	if not multiplayer.is_server() or round_started:
+		return
+	var peer_id := multiplayer.get_remote_sender_id()
+	if peer_id <= 1 or peer_id != lobby_host_id:
+		return
 	if difficulty < 0 or difficulty > 2:
 		return
+	set_difficulty.rpc(difficulty)
 
+
+@rpc("authority", "call_local", "reliable")
+func set_difficulty(difficulty: int) -> void:
 	selected_difficulty = difficulty
 	print("Selected difficulty: ", selected_difficulty)
 

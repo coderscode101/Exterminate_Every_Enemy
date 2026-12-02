@@ -11,7 +11,8 @@ func _ready() -> void:
 	super._ready()
 
 	max_health = 500
-	curr_health = 500
+	if multiplayer.is_server():
+		curr_health = max_health
 	speed = 30
 	damage = 20
 	stop_distance = 120

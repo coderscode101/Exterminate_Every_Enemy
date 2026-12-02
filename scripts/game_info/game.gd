@@ -301,7 +301,7 @@ func setup_difficulty_options() -> void:
 	
 func _on_difficulty_selected(index: int) -> void:
 	play_button_sound()
-	GameNetwork.set_difficulty(index)
+	GameNetwork.submit_difficulty.rpc_id(1, index)
 
 
 func play_button_sound() -> void:

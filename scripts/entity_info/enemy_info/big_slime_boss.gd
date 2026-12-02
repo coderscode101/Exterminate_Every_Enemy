@@ -12,9 +12,7 @@ func _init() -> void:
 	slime_size = BossSlimeSize.GIGANTIC
 
 func set_up_slime() -> bool:
-	print("Setting up Slime")
 	if not super.set_up_slime():
-		print("Trying to match")
 		match slime_size:
 			BossSlimeSize.SUPER_BIG:
 				max_health = 125
@@ -30,7 +28,6 @@ func set_up_slime() -> bool:
 			_:
 				return false
 			
-	curr_health = max_health
 	return true
 
 func find_next_size(slime_size) -> Variant:

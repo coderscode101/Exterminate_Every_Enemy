@@ -24,28 +24,31 @@ func _ready() -> void:
 
 
 func setup_health_bar() -> void:
-	max_value = char.max_health
-	value = char.curr_health
-	
 	char.health_changed.connect(update_health)
 	update_health()
 	_setup_status_icons()
 
 func update_health() -> void:
-	max_value = char.max_health
-	value = char.curr_health
-	
-	var health_percent : float = float(char.curr_health) / maxf(char.max_health, 1.0)
-	
+	var max_health : float = char.max_health
+	var curr_health : float = char.curr_health
+	if max_value != max_health:
+		max_value = max_health
+	if value != curr_health:
+		value = curr_health
+
+	var health_percent : float = curr_health / maxf(max_health, 1.0)
+	var background_color : Color = Color("124d1c")
+	var fill_color : Color = Color("127221")
 	if health_percent < 0.4:
-		background_style.bg_color = Color("721f13ff")
-		fill_style.bg_color = Color("d62b20ff")
+		background_color = Color("721f13ff")
+		fill_color = Color("d62b20ff")
 	elif health_percent < 0.6:
-		background_style.bg_color = Color("7d5f11ff")
-		fill_style.bg_color = Color("a37f22ff")
-	else:
-		background_style.bg_color = Color("124d1c")
-		fill_style.bg_color = Color("127221")
+		background_color = Color("7d5f11ff")
+		fill_color = Color("a37f22ff")
+	if background_style.bg_color != background_color:
+		background_style.bg_color = background_color
+	if fill_style.bg_color != fill_color:
+		fill_style.bg_color = fill_color
 
 # ---------- Status icons (enemies only) ----------
 

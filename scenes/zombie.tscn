@@ -211,7 +211,10 @@ properties/0/spawn = true
 properties/0/replication_mode = 1
 properties/1/path = NodePath(".:curr_health")
 properties/1/spawn = true
-properties/1/replication_mode = 1
+properties/1/replication_mode = 2
+properties/2/path = NodePath(".:walk_pose")
+properties/2/spawn = true
+properties/2/replication_mode = 2
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_r6vye"]
 atlas = ExtResource("7_7pfmu")
@@ -308,6 +311,7 @@ position = Vector2(-5, -2)
 shape = SubResource("RectangleShape2D_ksve4")
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=358815179]
+replication_interval = 0.0333333333333333
 replication_config = SubResource("SceneReplicationConfig_4gx57")
 
 [node name="ZombieAttack" type="AnimatedSprite2D" parent="." unique_id=2094912993]

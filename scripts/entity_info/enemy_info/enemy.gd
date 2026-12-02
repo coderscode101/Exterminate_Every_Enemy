@@ -8,12 +8,29 @@ signal status_changed(status_name: String, active: bool)
 @export var max_health : int
 @export var curr_health : int:
 	set(value):
+		if curr_health == value:
+			return
 		curr_health = value
 		health_changed.emit()
 
+enum WalkPose {
+	IDLE,
+	LEFT,
+	RIGHT,
+	UP,
+	DOWN
+}
+
+@export var walk_pose: WalkPose = WalkPose.IDLE:
+	set(value):
+		if walk_pose == value:
+			return
+		walk_pose = value
+		if is_node_ready() and not is_dead:
+			_apply_walk_pose()
+
 var speed : int
 var damage : int
-var face_direction : String
 var stop_distance : float = 0
 
 var is_dead : bool = false
@@ -28,6 +45,17 @@ var is_attacking: bool = false
 var knockback_resistance: float = 0.0
 var knockback_velocity: Vector2 = Vector2.ZERO
 const KNOCKBACK_DECAY: float = 600.0
+const SEPARATION_CELL_SIZE: float = 32.0
+const NETWORK_SNAP_DISTANCE_SQUARED: float = 128.0 * 128.0
+
+static var _separation_grids: Dictionary[int, Dictionary] = {}
+static var _separation_frame: int = -1
+
+var _separation_position: Vector2
+var _interpolation_origin: Vector2
+var _snapshot_position: Vector2
+var _interpolation_progress: float = 1.0
+var _snapshot_interval: float = 1.0 / 30.0
 
 @onready var hurtbox : Hurtbox = $Hurtbox
 @onready var hitbox : Hitbox = $Hitbox
@@ -41,11 +69,52 @@ var death_sound: AudioStreamPlayer2D
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	add_to_group("enemies")
+	_interpolation_origin = position
+	_snapshot_position = position
+	set_process(false)
+	if not multiplayer.is_server():
+		set_physics_process(false)
+		_disable_collisions()
+		var synchronizer := get_node_or_null("MultiplayerSynchronizer") as MultiplayerSynchronizer
+		if synchronizer != null:
+			if synchronizer.replication_interval > 0.0:
+				_snapshot_interval = synchronizer.replication_interval
+			synchronizer.synchronized.connect(_on_position_synchronized)
+		_apply_walk_pose()
+		return
+
 	curr_health = max_health
 	hurtbox.damage_received.connect(take_damage)
-	
 	if hitbox:
 		hitbox.damage = damage
+
+
+func _process(delta: float) -> void:
+	_interpolation_progress = minf(1.0, _interpolation_progress + delta / _snapshot_interval)
+	position = _interpolation_origin.lerp(_snapshot_position, _interpolation_progress)
+	if _interpolation_progress >= 1.0:
+		set_process(false)
+
+
+func _on_position_synchronized() -> void:
+	var snapshot := position
+	var render_position := _interpolation_origin.lerp(_snapshot_position, _interpolation_progress)
+	if snapshot == _snapshot_position:
+		if snapshot != render_position:
+			position = render_position
+		return
+
+	_snapshot_position = snapshot
+	if render_position.distance_squared_to(snapshot) > NETWORK_SNAP_DISTANCE_SQUARED:
+		_interpolation_origin = snapshot
+		_interpolation_progress = 1.0
+		set_process(false)
+		return
+
+	_interpolation_origin = render_position
+	_interpolation_progress = 0.0
+	position = render_position
+	set_process(true)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _physics_process(delta: float) -> void:
@@ -63,28 +132,68 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 	
+	_advance_enemy(delta)
+
+
+func _advance_enemy(_delta: float) -> void:
 	chase_player()
 
 @export var minimum_distance := 32
 @export var separation_strength := 1.5
 
 func get_separation_force() -> Vector2:
+	if minimum_distance <= 0:
+		return Vector2.ZERO
+
+	var grid := _get_separation_grid()
+	var center := global_position
+	var radius := Vector2.ONE * minimum_distance
+	var first_cell := _separation_cell(center - radius)
+	var last_cell := _separation_cell(center + radius)
+	var max_distance_squared := float(minimum_distance) * minimum_distance
 	var separation := Vector2.ZERO
-
-	for enemy in get_tree().get_nodes_in_group("enemies"):
-		if enemy == self or enemy.is_dead:
-			continue
-
-		var offset = global_position - enemy.global_position
-		var distance = offset.length()
-
-		# Only separate if they are inside the minimum distance
-		if distance > 0 and distance < minimum_distance:
-			# Gets stronger the closer they are
-			var closeness = 1.0 - (distance / minimum_distance)
-			separation += offset.normalized() * closeness
+	for y in range(first_cell.y, last_cell.y + 1):
+		for x in range(first_cell.x, last_cell.x + 1):
+			var cell := Vector2i(x, y)
+			if not grid.has(cell):
+				continue
+			for enemy: Enemy in grid[cell]:
+				if not is_instance_valid(enemy) or enemy == self or enemy.is_dead:
+					continue
+				var offset := center - enemy._separation_position
+				var distance_squared := offset.length_squared()
+				if distance_squared > 0.0 and distance_squared < max_distance_squared:
+					var distance := sqrt(distance_squared)
+					var closeness := 1.0 - distance / minimum_distance
+					separation += (offset / distance) * closeness
 
 	return separation * separation_strength
+
+
+func _get_separation_grid() -> Dictionary:
+	var frame := Engine.get_physics_frames()
+	if _separation_frame != frame:
+		_separation_frame = frame
+		_separation_grids.clear()
+
+	var multiplayer_id := multiplayer.get_instance_id()
+	if not _separation_grids.has(multiplayer_id):
+		var grid: Dictionary[Vector2i, Array] = {}
+		for enemy: Enemy in get_tree().get_nodes_in_group("enemies"):
+			if enemy.is_dead or enemy.multiplayer != multiplayer or enemy.is_queued_for_deletion():
+				continue
+			enemy._separation_position = enemy.global_position
+			var cell := _separation_cell(enemy._separation_position)
+			if not grid.has(cell):
+				grid[cell] = []
+			grid[cell].append(enemy)
+		_separation_grids[multiplayer_id] = grid
+
+	return _separation_grids[multiplayer_id]
+
+
+func _separation_cell(location: Vector2) -> Vector2i:
+	return Vector2i((location / SEPARATION_CELL_SIZE).floor())
 
 
 func chase_player() -> void:
@@ -102,7 +211,7 @@ func chase_player() -> void:
 	if attack_range > 0.0 and distance <= attack_range:
 		velocity = separation * speed
 		
-		if can_attack:
+		if can_attack and multiplayer.is_server():
 			attack.rpc(direction)
 			
 	#checks when the enemy should stop chasing (this is mainly for ranged enemies)
@@ -120,25 +229,33 @@ func chase_player() -> void:
 
 func update_anims(direction : Vector2) -> void:
 	if direction.x < 0:
-		if animation_sprite.sprite_frames.has_animation("side_walk"):
-			animation_sprite.play("side_walk")
-			animation_sprite.flip_h = true
-		face_direction = "left"
+		walk_pose = WalkPose.LEFT
 	elif direction.x > 0:
-		if animation_sprite.sprite_frames.has_animation("side_walk"):
-			animation_sprite.play("side_walk")
-			animation_sprite.flip_h = false
-		face_direction = "right"
+		walk_pose = WalkPose.RIGHT
 	elif direction.y < 0:
-		if animation_sprite.sprite_frames.has_animation("back_walk"):
-			animation_sprite.play("back_walk")
-		face_direction = "up"
+		walk_pose = WalkPose.UP
 	elif direction.y > 0:
-		if animation_sprite.sprite_frames.has_animation("front_walk"):
-			animation_sprite.play("front_walk")
-		face_direction = "down"
+		walk_pose = WalkPose.DOWN
 	else:
-		animation_sprite.pause()
+		walk_pose = WalkPose.IDLE
+
+
+func _apply_walk_pose() -> void:
+	var animation: StringName
+	match walk_pose:
+		WalkPose.IDLE:
+			animation_sprite.pause()
+			return
+		WalkPose.LEFT, WalkPose.RIGHT:
+			animation = &"side_walk"
+		WalkPose.UP:
+			animation = &"back_walk"
+		WalkPose.DOWN:
+			animation = &"front_walk"
+	if animation_sprite.sprite_frames.has_animation(animation):
+		animation_sprite.play(animation)
+		if animation == &"side_walk":
+			animation_sprite.flip_h = walk_pose == WalkPose.LEFT
 
 func take_damage(amount: int, dealer: Hitbox) -> void:
 	if not multiplayer.is_server() or is_dead:
@@ -155,9 +272,6 @@ func take_damage(amount: int, dealer: Hitbox) -> void:
 		attacker.damage_dealt += applied_damage
 		if killed:
 			attacker.kills += 1
-
-	print("Enemy taking damage: ", name)
-	print("Health remaining: ", curr_health)
 
 	if killed:
 		die()
@@ -243,19 +357,21 @@ func play_death_animation() -> void:
 	
 	# Play death sound on all clients
 	play_death_sound()
-	#disables hurt and hit boxes so damages dont take or do damage
+	_disable_collisions()
+
+	if animation_sprite.sprite_frames.has_animation("die"):
+		animation_sprite.play("die")
+
+
+func _disable_collisions() -> void:
 	hurtbox.set_deferred("monitoring", false)
 	hurtbox.set_deferred("monitorable", false)
 	hitbox.set_deferred("monitoring", false)
 	hitbox.set_deferred("monitorable", false)
 
-	#disables collision so players dont walk into dead enemies
 	var collision = get_node_or_null("CollisionShape2D")
 	if collision:
 		collision.set_deferred("disabled", true)
-
-	if animation_sprite.sprite_frames.has_animation("die"):
-		animation_sprite.play("die")
 	
 func play_death_sound() -> void:
 	var player := AudioStreamPlayer2D.new()
