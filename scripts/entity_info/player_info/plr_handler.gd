@@ -488,6 +488,9 @@ func _on_damage_received(amount: int, dealer: Hitbox) -> void:
 	if amount <= 0:
 		return
 
+	if dealer.get_parent() is Enemy or dealer.is_in_group("enemy_attacks"):
+		amount = maxi(1, roundi(amount * GameNetwork.get_difficulty_multiplier()))
+
 	time_since_damage = 0.0
 	heal_elapsed = 0.0
 

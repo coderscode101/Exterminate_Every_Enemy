@@ -17,6 +17,7 @@ func _ready() -> void:
 	damage = 20
 	stop_distance = 120
 	summon_cooldown = 8
+	apply_difficulty()
 
 func attempt_summon(delta : float) -> void:
 	summon_timer -= delta
