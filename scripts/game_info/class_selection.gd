@@ -23,6 +23,15 @@ func _ready() -> void:
 	if carousel.size() == 1:
 		right_button.disabled = true
 		left_button.disabled = true
+		
+func _input(event) -> void:
+	if event.is_action_pressed("right_arrow"):
+		right_button_pressed()
+	elif event.is_action_pressed("left_arrow"):
+		left_button_pressed()
+	elif event.is_action_pressed("enter"):
+		select_class()
+	
 
 func left_button_pressed() -> void:
 	button_sound.play()
