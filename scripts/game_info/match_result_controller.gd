@@ -6,7 +6,8 @@ const BOARDS = {
 	"damage": "Damage",
 	"kills": "Kills",
 	"wins": "Wins",
-	"fastest_clear": "Clear time"
+	"fastest_clear": "Clear time",
+	"heals": "Heals"
 }
 
 const YOUR_ROW_COLOR = Color(1.0, 0.86, 0.57)
@@ -24,6 +25,7 @@ const YOUR_ROW_COLOR = Color(1.0, 0.86, 0.57)
 @onready var match_summary = result_panel.get_node("%MatchSummary")
 @onready var match_table = result_panel.get_node("%MatchTable")
 
+@onready var difficulty_selector: OptionButton = result_panel.get_node("%DifficultySelector")
 @onready var board_selector = result_panel.get_node("%BoardSelector")
 @onready var board_status = result_panel.get_node("%BoardStatus")
 @onready var rank_label = result_panel.get_node_or_null("%RankLabel")
@@ -41,7 +43,7 @@ var had_alive_player = false
 var saving_win = false
 var match_won = false
 var match_rows = []
-var match_time_ms = 0
+var match_details = {}
 var leaderboard = {}
 var local_username = ""
 
@@ -61,10 +63,14 @@ func _ready() -> void:
 	play_again_button.pressed.connect(_on_result_action_pressed.bind(false))
 	back_to_lobby_button.pressed.connect(_on_result_action_pressed.bind(true))
 
-	_configure_table(match_table, ["Player", "Damage", "Kills"], 0, [160, 80, 64])
+	_configure_table(match_table, ["Player", "Damage", "Kills", "Heals"], 0, [100, 72, 52, 56])
 	_configure_table(board_table, ["Rank", "Player", "Damage"], 1, [55, 160, 96])
 
-	board_selector.item_selected.connect(_refresh_board)
+	for difficulty in GameNetwork.DIFFICULTY_NAMES:
+		difficulty_selector.add_item(difficulty)
+
+	difficulty_selector.item_selected.connect(_refresh_board.unbind(1))
+	board_selector.item_selected.connect(_refresh_board.unbind(1))
 	get_viewport().size_changed.connect(_resize_result_panel)
 
 	_resize_result_panel()
@@ -109,8 +115,11 @@ func _finish_match(won: bool) -> void:
 
 	get_tree().paused = true
 
-	if won:
-		match_time_ms = round_manager.match_time_ms
+	match_details = {
+		"time_ms": round_manager.get_match_time_ms(),
+		"final_round": round_manager.last_round_started,
+		"difficulty": GameNetwork.DIFFICULTY_NAMES[GameNetwork.selected_difficulty]
+	}
 
 	var player_stats = {}
 	var peers = multiplayer.get_peers()
@@ -124,12 +133,14 @@ func _finish_match(won: bool) -> void:
 		var username = player.username.strip_edges().left(32)
 		var damage = player.damage_dealt
 		var kills = player.kills
+		var heals_given = player.heals_given
 
 		match_rows.append({
 			"peer_id": peer_id,
 			"username": username,
 			"damage": damage,
-			"kills": kills
+			"kills": kills,
+			"heals_given": heals_given
 		})
 
 		if username.is_empty() or not peers.has(peer_id):
@@ -140,16 +151,19 @@ func _finish_match(won: bool) -> void:
 			player_stats[username] = {
 				"username": username,
 				"damage": 0,
-				"kills": 0
+				"kills": 0,
+				"heals_given": 0
 			}
 
 		player_stats[username]["damage"] += damage
 		player_stats[username]["kills"] += kills
+		player_stats[username]["heals_given"] += heals_given
 
 	#Match information sent to PHP
 	var data = {
 		"won": won,
-		"match_time": match_time_ms,
+		"match_time": match_details["time_ms"],
+		"difficulty": match_details["difficulty"],
 		"players": player_stats.values()
 	}
 
@@ -166,7 +180,7 @@ func _finish_match(won: bool) -> void:
 		print("Leaderboard request failed: ", error)
 
 		if not GameNetwork.shutting_down:
-			show_result.rpc(won, match_rows, match_time_ms, {})
+			show_result.rpc(won, match_rows, match_details, {})
 
 
 #Receives the leaderboard information from PHP
@@ -189,12 +203,12 @@ func on_request_completed(result: int, response_code: int, _headers: PackedStrin
 		win_save_finished.emit()
 
 	if not GameNetwork.shutting_down and not result_panel.visible:
-		show_result.rpc(match_won, match_rows, match_time_ms, response)
+		show_result.rpc(match_won, match_rows, match_details, response)
 
 
 #Displays the match results to all players
 @rpc("authority", "call_local", "reliable")
-func show_result(won: bool, rows: Array, time_ms: int, response: Dictionary) -> void:
+func show_result(won: bool, rows: Array, details: Dictionary, response: Dictionary) -> void:
 
 	match_finished = true
 	get_tree().paused = true
@@ -210,8 +224,9 @@ func show_result(won: bool, rows: Array, time_ms: int, response: Dictionary) -> 
 
 		leaderboard = response
 
-		_show_match_stats(rows, time_ms)
-		_refresh_board(board_selector.selected)
+		_show_match_stats(rows, details)
+		difficulty_selector.select(GameNetwork.DIFFICULTY_NAMES.find(details["difficulty"]))
+		_refresh_board()
 
 	result_panel.show()
 
@@ -260,7 +275,7 @@ func _add_table_row(table, root, cells, is_local_player) -> void:
 
 
 #Displays the statistics from the current match
-func _show_match_stats(rows: Array, time_ms: int) -> void:
+func _show_match_stats(rows: Array, details: Dictionary) -> void:
 
 	match_table.clear()
 
@@ -283,24 +298,28 @@ func _show_match_stats(rows: Array, time_ms: int) -> void:
 		_add_table_row(
 			match_table,
 			root,
-			[username, row["damage"], row["kills"]],
+			[username, row["damage"], row["kills"], row["heals_given"]],
 			is_local_player
 		)
 
-	match_summary.visible = time_ms > 0 or rows.is_empty()
+	var final_round: int = details["final_round"]
+	match_summary.text = "Match time  %s  |  Final round  %s  |  Difficulty  %s" % [
+		_format_time(details["time_ms"]),
+		str(final_round) if final_round > 0 else "—",
+		details["difficulty"]
+	]
 
-	if time_ms > 0:
-		match_summary.text = "Clear time  " + _format_time(time_ms)
 
+#Displays the selected leaderboard for the chosen difficulty
+func _refresh_board() -> void:
 
-#Displays the selected global leaderboard
-func _refresh_board(board_index: int) -> void:
-
+	var board_index: int = board_selector.selected
 	if board_index < 0 or board_index >= BOARDS.size():
 		return
 
+	var difficulty := difficulty_selector.get_item_text(difficulty_selector.selected)
 	var query = BOARDS.keys()[board_index]
-	var rows = leaderboard.get("leaderboards", {}).get(query, [])
+	var rows = leaderboard.get("leaderboards", {}).get(difficulty, {}).get(query, [])
 
 	board_table.set_column_title(2, BOARDS[query])
 	board_table.clear()
@@ -335,10 +354,10 @@ func _refresh_board(board_index: int) -> void:
 
 	board_status.visible = not board_status.text.is_empty()
 
-	#Displays the player's global rank
+	#Displays the player's rank for this difficulty
 	if rank_label != null:
 
-		var player_ranks = leaderboard.get("player_ranks", {})
+		var player_ranks = leaderboard.get("player_ranks", {}).get(difficulty, {})
 		var ranks = player_ranks.get(local_username, {})
 		var rank = ranks.get(query)
 

@@ -65,8 +65,8 @@ func _physics_process(delta: float) -> void:
 	if heal_elapsed >= heal_interval or is_equal_approx(heal_elapsed, heal_interval):
 		heal_elapsed = maxf(0.0, heal_elapsed - heal_interval)
 		for player in get_tree().get_nodes_in_group("players"):
-			if _affects_player(player) and player.curr_health < player.max_health:
-				player.curr_health = mini(player.curr_health + heal_amount, player.max_health)
+			if _affects_player(player):
+				bard.heals_given += player.restore_health(heal_amount)
 
 
 func speed_multiplier_for(player: CharacterBody2D) -> float:

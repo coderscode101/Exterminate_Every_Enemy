@@ -5,14 +5,6 @@ extends Node
 const ROUNDS : Array[Dictionary] = [
 	{"zombie": 5, "evil_wizard": 1},
 	{"zombie": 5, "big_slime": 1, "squirrel": 3},
-	{"zombie": 7, "big_slime": 1, "necromancer": 1, "squirrel": 4, "evil_wizard": 2},
-	{"Necromancer" : 1, "zombie" : 5, "big_slime" : 2, "necromancer" : 1},
-	{"zombie": 8, "big_slime": 3, "squirrel": 5, "evil_wizard": 2},
-	{"zombie": 10, "big_slime": 3, "necromancer" : 3},
-	{"SUPER BIG SLIME" : 1, "zombie" : 10, "big_slime" : 3, "necromancer" : 3},
-	{"zombie": 12, "big_slime": 5, "evil_wizard": 2},
-	{"zombie": 14, "big_slime": 3, "necromancer" : 3},
-	{"SUPER BIG SLIME": 1, "Necromancer": 1, "zombie" : 5, "big_slime" : 2, "necromancer" : 1, "evil_wizard": 3}
 ]
 
 const ENEMY_SCENES : Dictionary = {
@@ -34,6 +26,7 @@ const BOSSES : Dictionary = {
 var spawn_delay : float = 0.5
 var time_between_rounds : float = 10.0
 var current_round : int = 0
+var last_round_started : int = 0
 var game_won : bool = false
 var match_started_msec : int = 0
 var match_time_ms : int = 0
@@ -85,7 +78,8 @@ func start_round() -> void:
 	if current_round == 0:
 		match_started_msec = Time.get_ticks_msec()
 	died_this_round.clear()
-	GameNetwork.announce("Round %d begins!" % (current_round + 1), false)
+	last_round_started = current_round + 1
+	GameNetwork.announce("Round %d begins!" % last_round_started, false)
 	
 	update_round.rpc(current_round)
 	
@@ -145,6 +139,14 @@ func create_enemy(data: Dictionary) -> Enemy:
 	enemy.position = data["position"]
 	return enemy
 
+func get_match_time_ms() -> int:
+	if game_won and match_time_ms > 0:
+		return match_time_ms
+	if last_round_started == 0:
+		return 0
+	return maxi(1, Time.get_ticks_msec() - match_started_msec)
+
+
 #checks if all enemies are dead to start new round
 func check_if_all_enemies_are_dead() -> void:
 	if not multiplayer.is_server():
@@ -161,7 +163,7 @@ func check_if_all_enemies_are_dead() -> void:
 	
 	current_round += 1
 	if current_round == ROUNDS.size():
-		match_time_ms = maxi(1, Time.get_ticks_msec() - match_started_msec)
+		match_time_ms = get_match_time_ms()
 	print("Round ", current_round, " completed!")
 	
 	var boss_death_banner_time := GameNetwork.get_boss_death_banner_time_left()

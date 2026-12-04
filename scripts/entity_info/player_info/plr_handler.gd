@@ -5,6 +5,7 @@ var char = PlayerCharacter.create(PlayerCharacter.DEFAULT_CLASS)
 var can_attack: bool = true
 var kills: int = 0
 var damage_dealt: int = 0
+var heals_given: int = 0
 
 var basic_attack = null
 var special_ability = null
@@ -266,7 +267,7 @@ func _physics_process(delta: float) -> void:
 
 	if heal_elapsed >= heal_interval:
 		heal_elapsed -= heal_interval
-		curr_health = mini(curr_health + heal_amount, max_health)
+		restore_health(heal_amount)
 
 
 func _apply_class() -> void:
@@ -520,11 +521,17 @@ func respawn() -> void:
 	can_attack = true
 
 
-func heal_percent(percent: float) -> void:
-	if not multiplayer.is_server() or not char_alive:
-		return
+func restore_health(amount: int) -> int:
+	if not multiplayer.is_server() or not char_alive or amount <= 0:
+		return 0
 
-	curr_health = mini(curr_health + int(max_health * percent), max_health)
+	var restored := mini(amount, maxi(0, max_health - curr_health))
+	curr_health += restored
+	return restored
+
+
+func heal_percent(percent: float) -> void:
+	restore_health(int(max_health * percent))
 
 
 func _reset_death_sound() -> void:

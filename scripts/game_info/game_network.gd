@@ -2,6 +2,7 @@
 extends Node
 const LOBBY_SCENE := "res://scenes/game.tscn"
 const ROUND_GAME_SCENE := "res://scenes/round_game.tscn"
+const DIFFICULTY_NAMES: Array[String] = ["Easy", "Normal", "Hard"]
 var lobby_host_id: int = 0
 var round_started: bool = false
 var selected_difficulty: int = 1
@@ -496,7 +497,7 @@ func submit_difficulty(difficulty: int) -> void:
 	var peer_id := multiplayer.get_remote_sender_id()
 	if peer_id <= 1 or peer_id != lobby_host_id:
 		return
-	if difficulty < 0 or difficulty > 2:
+	if difficulty < 0 or difficulty >= DIFFICULTY_NAMES.size():
 		return
 	set_difficulty.rpc(difficulty)
 
