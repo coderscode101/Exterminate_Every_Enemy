@@ -49,8 +49,7 @@ func _ready() -> void:
 		return
 
 	class_selection.class_selected.connect(_on_class_selected)
-	if (multiplayer.has_multiplayer_peer() and not multiplayer.is_server()
-		and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED):
+	if multiplayer.get_peers().has(1):
 		connected_to_lobby = true
 		selected_class_id = GameNetwork.selected_class_id
 		if not selected_class_id.is_empty():

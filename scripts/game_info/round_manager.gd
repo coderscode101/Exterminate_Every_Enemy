@@ -5,6 +5,14 @@ extends Node
 const ROUNDS : Array[Dictionary] = [
 	{"zombie": 5, "evil_wizard": 1},
 	{"zombie": 5, "big_slime": 1, "squirrel": 3},
+	{"zombie": 7, "big_slime": 1, "necromancer": 1, "squirrel": 4, "evil_wizard": 2},
+	{"Necromancer" : 1, "zombie" : 5, "big_slime" : 2, "necromancer" : 1},
+	{"zombie": 8, "big_slime": 3, "squirrel": 5, "evil_wizard": 2},
+	{"zombie": 10, "big_slime": 3, "necromancer" : 3},
+	{"SUPER BIG SLIME" : 1, "zombie" : 10, "big_slime" : 3, "necromancer" : 3},
+	{"zombie": 12, "big_slime": 5, "evil_wizard": 2},
+	{"zombie": 14, "big_slime": 3, "necromancer" : 3},
+	{"SUPER BIG SLIME": 1, "Necromancer": 1, "zombie" : 5, "big_slime" : 2, "necromancer" : 1, "evil_wizard": 3}
 ]
 
 const ENEMY_SCENES : Dictionary = {

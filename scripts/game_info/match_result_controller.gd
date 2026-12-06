@@ -94,6 +94,11 @@ func _process(_delta: float) -> void:
 	if not multiplayer.is_server() or match_finished:
 		return
 
+	if GameNetwork.running_dedicated_server and (
+		multiplayer.get_peers().is_empty() or players.get_child_count() == 0
+	):
+		return
+
 	if round_manager.game_won:
 		_finish_match(true)
 		return
@@ -212,6 +217,7 @@ func show_result(won: bool, rows: Array, details: Dictionary, response: Dictiona
 
 	match_finished = true
 	get_tree().paused = true
+	leaderboard = response
 
 	if not GameNetwork.running_dedicated_server:
 
@@ -222,13 +228,26 @@ func show_result(won: bool, rows: Array, details: Dictionary, response: Dictiona
 
 		result_actions.visible = multiplayer.get_unique_id() == GameNetwork.lobby_host_id and GameNetwork.lobby_host_id > 1
 
-		leaderboard = response
-
 		_show_match_stats(rows, details)
 		difficulty_selector.select(GameNetwork.DIFFICULTY_NAMES.find(details["difficulty"]))
 		_refresh_board()
 
 	result_panel.show()
+
+
+func send_existing_result(peer_id: int) -> void:
+	if not match_finished:
+		return
+
+	var rejoin_state: Dictionary = GameNetwork.get_rejoin_state(peer_id)
+	var previous_peer_id: int = rejoin_state.get("peer_id", 0)
+	for row in match_rows:
+		if row["peer_id"] == previous_peer_id:
+			row["peer_id"] = peer_id
+			break
+
+	if result_panel.visible:
+		show_result.rpc_id(peer_id, match_won, match_rows, match_details, leaderboard)
 
 
 #Resizes the result panel based on the window size
