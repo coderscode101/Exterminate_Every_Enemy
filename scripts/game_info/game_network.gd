@@ -16,6 +16,7 @@ var selected_class_id: String = ""
 
 signal chat_message_received(sender_id: int, username: String, message: String)
 signal announcement_received(message: String)
+signal lobby_host_changed(host_id: int)
 
 const MAX_CHAT_LENGTH := 200
 const CHAT_COOLDOWN_MS := 500
@@ -271,12 +272,7 @@ func player_game_ready() -> void:
 	if peer_id <= 1 or not multiplayer.get_peers().has(peer_id):
 		return
 
-	# Assign first ready player as provisional host
-	if lobby_host_id == 0 and not round_started:
-		lobby_host_id = peer_id
-		print("Lobby host assigned: ", lobby_host_id)
-		sync_lobby_host.rpc(lobby_host_id)
-	else:
+	if lobby_host_id > 1:
 		sync_lobby_host.rpc_id(peer_id, lobby_host_id)
 
 	set_difficulty.rpc_id(peer_id, selected_difficulty)
@@ -293,6 +289,8 @@ func player_game_ready() -> void:
 
 	if game.spawn_player(peer_id):
 		active_players[peer_id] = true
+		if lobby_host_id == 0:
+			_set_lobby_host(peer_id)
 		update_lobby_status()
 		var results = game.get_node_or_null("MatchResultController")
 		if results:
@@ -301,11 +299,49 @@ func player_game_ready() -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func sync_lobby_host(host_id: int) -> void:
+	if lobby_host_id == host_id:
+		return
 	lobby_host_id = host_id
+	lobby_host_changed.emit(host_id)
 
-	print("Lobby host updated: ", lobby_host_id)
-	print("My peer ID: ", multiplayer.get_unique_id())
 
+func _set_lobby_host(host_id: int) -> void:
+	sync_lobby_host(host_id)
+	sync_lobby_host.rpc(host_id)
+
+
+func _is_eligible_lobby_host(peer_id: int) -> bool:
+	if peer_id <= 1 or not active_players.has(peer_id) or not multiplayer.get_peers().has(peer_id):
+		return false
+
+	var game := get_tree().current_scene
+	if game == null:
+		return false
+
+	var player := game.get_node_or_null("Players/" + str(peer_id))
+	return player != null and not player.is_queued_for_deletion()
+
+
+func _elect_lobby_host() -> void:
+	for peer_id: int in active_players:
+		if _is_eligible_lobby_host(peer_id):
+			_set_lobby_host(peer_id)
+			return
+	_set_lobby_host(0)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_host_transfer(target_peer_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+
+	var sender_id := multiplayer.get_remote_sender_id()
+	if sender_id != lobby_host_id or target_peer_id == sender_id:
+		return
+	if not _is_eligible_lobby_host(sender_id) or not _is_eligible_lobby_host(target_peer_id):
+		return
+
+	_set_lobby_host(target_peer_id)
 
 
 @rpc("any_peer","call_remote","reliable")
@@ -347,9 +383,8 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	player_classes.erase(peer_id)
 	active_players.erase(peer_id)
 	last_chat_times.erase(peer_id)
-	if not round_started and lobby_host_id == peer_id:
-		lobby_host_id = 0 if active_players.is_empty() else active_players.keys().front()
-		sync_lobby_host.rpc(lobby_host_id)
+	if lobby_host_id == peer_id:
+		_elect_lobby_host()
 	update_lobby_status()
 
 	if game and game.has_method("remove_player"):
@@ -540,7 +575,7 @@ func request_play_again(back_to_lobby: bool) -> void:
 
 	var sender_id: int = multiplayer.get_remote_sender_id()
 
-	# Only the original lobby host can replay
+	# Only the current lobby host can replay
 	if sender_id != lobby_host_id:
 		return
 
@@ -616,9 +651,6 @@ func _on_peer_connected(peer_id: int) -> void:
 	if round_started:
 		var token := peer_rejoin_tokens[peer_id]
 		var member := match_roster[token]
-		if lobby_host_id == member["peer_id"]:
-			lobby_host_id = peer_id
-			sync_lobby_host.rpc(lobby_host_id)
 		member["peer_id"] = peer_id
 		player_classes[peer_id] = member["class_id"]
 	update_lobby_status()

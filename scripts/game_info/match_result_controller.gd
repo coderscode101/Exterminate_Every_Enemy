@@ -44,7 +44,8 @@ var saving_win = false
 var match_won = false
 var match_rows = []
 var match_details = {}
-var leaderboard = {}
+var leaderboard: Dictionary = {}
+var overall_leaderboard := false
 var local_username = ""
 
 
@@ -62,12 +63,10 @@ func _ready() -> void:
 
 	play_again_button.pressed.connect(_on_result_action_pressed.bind(false))
 	back_to_lobby_button.pressed.connect(_on_result_action_pressed.bind(true))
+	GameNetwork.lobby_host_changed.connect(_update_result_actions)
 
 	_configure_table(match_table, ["Player", "Damage", "Kills", "Heals"], 0, [100, 72, 52, 56])
 	_configure_table(board_table, ["Rank", "Player", "Damage"], 1, [55, 160, 96])
-
-	for difficulty in GameNetwork.DIFFICULTY_NAMES:
-		difficulty_selector.add_item(difficulty)
 
 	difficulty_selector.item_selected.connect(_refresh_board.unbind(1))
 	board_selector.item_selected.connect(_refresh_board.unbind(1))
@@ -86,6 +85,12 @@ func _on_result_action_pressed(back_to_lobby: bool) -> void:
 	back_to_lobby_button.disabled = true
 
 	GameNetwork.request_play_again.rpc_id(1, back_to_lobby)
+
+
+func _update_result_actions(host_id: int) -> void:
+	result_actions.visible = host_id > 1 and host_id == multiplayer.get_unique_id()
+	play_again_button.disabled = false
+	back_to_lobby_button.disabled = false
 
 
 #Checks if the players won or lost the match
@@ -218,21 +223,16 @@ func show_result(won: bool, rows: Array, details: Dictionary, response: Dictiona
 	match_finished = true
 	get_tree().paused = true
 	leaderboard = response
-
-	if not GameNetwork.running_dedicated_server:
-
-		if won:
-			result_label.text = "VICTORY!"
-		else:
-			result_label.text = "GAME OVER!"
-
-		result_actions.visible = multiplayer.get_unique_id() == GameNetwork.lobby_host_id and GameNetwork.lobby_host_id > 1
-
-		_show_match_stats(rows, details)
-		difficulty_selector.select(GameNetwork.DIFFICULTY_NAMES.find(details["difficulty"]))
-		_refresh_board()
-
 	result_panel.show()
+
+	if GameNetwork.running_dedicated_server:
+		return
+
+	result_label.text = "VICTORY!" if won else "GAME OVER!"
+	_update_result_actions(GameNetwork.lobby_host_id)
+	_show_match_stats(rows, details)
+	_setup_board_difficulties(details["difficulty"])
+	_refresh_board()
 
 
 func send_existing_result(peer_id: int) -> void:
@@ -329,16 +329,35 @@ func _show_match_stats(rows: Array, details: Dictionary) -> void:
 	]
 
 
+func _setup_board_difficulties(match_difficulty: String) -> void:
+	var boards := _as_dictionary(leaderboard.get("leaderboards"))
+	overall_leaderboard = BOARDS.keys().any(func(query): return boards.get(query) is Array)
+	difficulty_selector.clear()
+	difficulty_selector.disabled = overall_leaderboard
+	if overall_leaderboard:
+		difficulty_selector.add_item("All difficulties")
+		difficulty_selector.select(0)
+		return
+
+	for difficulty in GameNetwork.DIFFICULTY_NAMES:
+		difficulty_selector.add_item(difficulty)
+	difficulty_selector.select(maxi(0, GameNetwork.DIFFICULTY_NAMES.find(match_difficulty)))
+
+
 #Displays the selected leaderboard for the chosen difficulty
 func _refresh_board() -> void:
 
 	var board_index: int = board_selector.selected
-	if board_index < 0 or board_index >= BOARDS.size():
+	if board_index < 0 or board_index >= BOARDS.size() or difficulty_selector.selected < 0:
 		return
 
 	var difficulty := difficulty_selector.get_item_text(difficulty_selector.selected)
-	var query = BOARDS.keys()[board_index]
-	var rows = leaderboard.get("leaderboards", {}).get(difficulty, {}).get(query, [])
+	var query: String = BOARDS.keys()[board_index]
+	var boards := _as_dictionary(leaderboard.get("leaderboards"))
+	var selected_boards := boards if overall_leaderboard else _as_dictionary(boards.get(difficulty))
+	var rows = selected_boards.get(query)
+	if not rows is Array:
+		rows = []
 
 	board_table.set_column_title(2, BOARDS[query])
 	board_table.clear()
@@ -347,7 +366,9 @@ func _refresh_board() -> void:
 
 	for row in rows:
 
-		var username = row["username"]
+		if not row is Dictionary or not row.get("username") is String or not _has_rank_value(row):
+			continue
+		var username: String = row["username"]
 		var rank = int(row["rank"])
 		var value = row["value"]
 
@@ -366,9 +387,9 @@ func _refresh_board() -> void:
 	#Displays the leaderboard status
 	board_status.text = ""
 
-	if leaderboard.is_empty():
+	if boards.is_empty():
 		board_status.text = "Global rankings are unavailable."
-	elif rows.is_empty():
+	elif root.get_first_child() == null:
 		board_status.text = "No scores yet."
 
 	board_status.visible = not board_status.text.is_empty()
@@ -376,18 +397,31 @@ func _refresh_board() -> void:
 	#Displays the player's rank for this difficulty
 	if rank_label != null:
 
-		var player_ranks = leaderboard.get("player_ranks", {}).get(difficulty, {})
-		var ranks = player_ranks.get(local_username, {})
-		var rank = ranks.get(query)
+		var all_ranks := _as_dictionary(leaderboard.get("player_ranks"))
+		var player_ranks := all_ranks if overall_leaderboard else _as_dictionary(all_ranks.get(difficulty))
+		var ranks := _as_dictionary(player_ranks.get(local_username))
+		var rank := _as_dictionary(ranks.get(query))
 
-		rank_label.visible = not leaderboard.is_empty()
+		rank_label.visible = not boards.is_empty()
 		rank_label.text = "Your rank  —"
 
-		if rank is Dictionary:
+		if _has_rank_value(rank):
 			rank_label.text = "Your rank  #%d  |  %s" % [
 				int(rank["rank"]),
 				_format_value(query, rank["value"])
 			]
+
+
+func _as_dictionary(data: Variant) -> Dictionary:
+	return data if data is Dictionary else {}
+
+
+func _has_rank_value(row: Dictionary) -> bool:
+	return _is_score_number(row.get("rank")) and _is_score_number(row.get("value"))
+
+
+func _is_score_number(value: Variant) -> bool:
+	return value is int or (value is float and is_finite(value)) or (value is String and value.is_valid_int())
 
 
 #Formats the leaderboard value
