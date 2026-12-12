@@ -12,6 +12,7 @@ var burn_icon : TextureRect
 
 var background_style : StyleBoxFlat
 var fill_style : StyleBoxFlat
+var health_source: Node
 
 func _ready() -> void:
 	background_style = get_theme_stylebox("background").duplicate() as StyleBoxFlat
@@ -20,17 +21,33 @@ func _ready() -> void:
 	add_theme_stylebox_override("background", background_style)
 	add_theme_stylebox_override("fill", fill_style)
 	
+	set_health_source(char)
 	call_deferred("setup_health_bar")
 
 
 func setup_health_bar() -> void:
-	char.health_changed.connect(update_health)
 	update_health()
 	_setup_status_icons()
 
+
+func set_health_source(source: Node) -> void:
+	if health_source == source:
+		return
+	if is_instance_valid(health_source):
+		health_source.health_changed.disconnect(update_health)
+
+	health_source = source
+	if health_source != null:
+		health_source.health_changed.connect(update_health)
+		update_health()
+
+
 func update_health() -> void:
-	var max_health : float = char.max_health
-	var curr_health : float = char.curr_health
+	if not is_instance_valid(health_source):
+		return
+
+	var max_health : float = health_source.max_health
+	var curr_health : float = health_source.curr_health
 	if max_value != max_health:
 		max_value = max_health
 	if value != curr_health:

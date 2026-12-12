@@ -8,7 +8,15 @@ enum SlimeSize {
 	NULL
 }
 
+class BossFamily:
+	extends RefCounted
+
+	var members_remaining: int = 1
+	var death_message: String
+	var boss_name: String
+
 var slime_size = SlimeSize.BIG
+var boss_family: BossFamily
 const SLIME_SCENE : Resource = preload("res://scenes/big_slime.tscn")
 
 # Called when the node enters the scene tree for the first time.
@@ -43,17 +51,22 @@ func set_up_slime() -> bool:
 			
 	return true
 	
-#When slime dies function finds whats the next slide the slime will be 
-#and spawn those slimes
 func on_death_finished() -> void:
 	if not multiplayer.is_server():
 		return
 
 	var new_slime_size = find_next_size(slime_size)
+	if new_slime_size != SlimeSize.NULL:
+		spawn_split_slimes(new_slime_size)
 
-	if new_slime_size == SlimeSize.NULL:
+	if boss_family == null:
 		return
 
+	boss_family.members_remaining -= 1
+	if boss_family.members_remaining == 0:
+		GameNetwork.announce_boss_death(boss_family.death_message, boss_family.boss_name)
+
+func spawn_split_slimes(new_slime_size: int) -> void:
 	var spawner: MultiplayerSpawner = get_tree().current_scene.get_node("EnemySpawner")
 	var slime_type = "big_slime"
 	
@@ -64,11 +77,14 @@ func on_death_finished() -> void:
 	for i in range(2):
 		var offset = Vector2(-20, 0) if i == 0 else Vector2(20, 0)
 
-		spawner.spawn({
+		var child := spawner.spawn({
 			"type" : slime_type,
 			"size": new_slime_size,
 			"position": position + offset
-		})
+		}) as BigSlime
+		if child != null and boss_family != null:
+			child.boss_family = boss_family
+			boss_family.members_remaining += 1
 
 func find_next_size(slime_size) -> Variant:
 	match slime_size:
