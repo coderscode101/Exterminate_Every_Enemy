@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://g7k7ovxoc4yf" path="res://scripts/entity_info/enemy_info/big_slime_boss.gd" id="2_5wv14"]
 
 [node name="Big Slime" unique_id=64995231 instance=ExtResource("1_yvcoh")]
+motion_mode = 1
 script = ExtResource("2_5wv14")
 
 [node name="ProgressBar" parent="." index="0" unique_id=1797976610]

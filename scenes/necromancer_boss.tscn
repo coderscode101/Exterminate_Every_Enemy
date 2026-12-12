@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dyglv67y2d55k" path="res://scripts/entity_info/enemy_info/necromancer_boss.gd" id="2_cr3rf"]
 
 [node name="Necromancer" unique_id=64995231 instance=ExtResource("1_cfbdb")]
+motion_mode = 1
 script = ExtResource("2_cr3rf")
 
 [node name="ProgressBar" parent="." index="0" unique_id=32433030]
