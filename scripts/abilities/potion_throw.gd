@@ -11,7 +11,7 @@ extends Node2D
 @export var arc_height: float = 28.0      # peak height of the throw
 @export var spin_speed: float = 14.0      # potion rotation (radians/sec)
 @export var radius: float = 36.0
-@export var heal_amount: int = 20
+@export var heal_amount: int = 50
 @export var ability_sound_stream: AudioStream = preload("res://assets/attacks/healing_aura.wav")
 
 var aim: Vector2
@@ -118,7 +118,6 @@ func _land() -> void:
 	if ability_sound.stream != null:
 		ability_sound.play()
 	splash_active = true
-	queue_redraw()
 
 	if multiplayer.is_server():
 		_heal_players_inside()
@@ -146,16 +145,8 @@ func _end_cast() -> void:
 	potion.visible = false
 	splash.stop()
 	splash.visible = false
-	queue_redraw()
 
 	# Reattach to the player
 	top_level = false
 	position = _home_position
 	rotation = 0.0
-
-
-func _draw() -> void:
-	if not splash_active:
-		return
-	draw_circle(Vector2.ZERO, radius, Color(0.93, 0.1, 0.35, 0.18))
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(0.93, 0.2, 0.45, 0.9), 1.5, true)

@@ -11,4 +11,4 @@ func basic_attack_desc() -> String:
 	return "This Basic Attack allows the player to swing their sword a short distance, doing 10 damage to any entity in contact."
 
 func special_ability_desc() -> String:
-	return "This Special Ability allows the player to throw a potion toward the mouse. When it lands it splashes, restoring 20 health to any player standing inside the splash."
+	return "This Special Ability allows the player to throw a potion toward the mouse. When it lands it splashes, restoring 50 health to any player standing inside the splash."

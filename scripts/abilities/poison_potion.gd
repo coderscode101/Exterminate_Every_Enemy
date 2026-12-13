@@ -5,14 +5,14 @@ extends Hitbox
 # It detaches from the player and flies on its own; where it lands it
 # splashes, damaging and poisoning anything inside the splash radius.
 
-@export var base_damage: int = 5
+@export var base_damage: int = 10
 @export var cooldown: float = 3.0
 @export var throw_distance: float = 90.0  # how far from the player the potion lands
 @export var flight_time: float = 0.5      # how long the potion is in the air
 @export var arc_height: float = 28.0      # peak height of the throw
 @export var spin_speed: float = 14.0      # potion rotation (radians/sec)
 @export var radius: float = 36.0
-@export var poison_damage: int = 3
+@export var poison_damage: int = 6
 @export var poison_duration: float = 4.0
 @export var ability_sound_stream: AudioStream = preload("res://assets/attacks/slash_swing.wav")
 
@@ -128,7 +128,6 @@ func _land() -> void:
 	splash.visible = true
 	splash.play(&"default")
 	splash_active = true
-	queue_redraw()
 
 	# Hitbox is live while the splash animation plays
 	collision.set_deferred("disabled", false)
@@ -148,7 +147,6 @@ func _end_cast() -> void:
 	splash.stop()
 	splash.visible = false
 	collision.set_deferred("disabled", true)
-	queue_redraw()
 
 	# Reattach to the player
 	top_level = false
@@ -164,10 +162,3 @@ func _on_area_entered(area: Area2D) -> void:
 		return
 
 	PoisonStatus.apply(get_parent(), area.get_parent(), poison_damage, poison_duration)
-
-
-func _draw() -> void:
-	if not splash_active:
-		return
-	draw_circle(Vector2.ZERO, radius, Color(0.64, 0.29, 0.64, 0.18))
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(0.75, 0.4, 0.85, 0.9), 1.5, true)
