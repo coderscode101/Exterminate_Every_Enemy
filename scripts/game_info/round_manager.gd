@@ -2,6 +2,8 @@
 class_name RoundManager
 extends Node
 
+signal boss_round_changed
+
 const ROUNDS : Array[Dictionary] = [
 	{"zombie": 5, "evil_wizard": 1},
 	{"zombie": 5, "big_slime": 1, "squirrel": 3},
@@ -35,6 +37,7 @@ var spawn_delay : float = 0.5
 var time_between_rounds : float = 10.0
 var current_round : int = 0
 var last_round_started : int = 0
+var boss_round_active := false
 var game_won : bool = false
 var match_started_msec : int = 0
 var match_time_ms : int = 0
@@ -69,7 +72,7 @@ func _ready() -> void:
 	start_round()
 	
 func start_round() -> void:
-	if not multiplayer.is_server() or game_won:
+	if not multiplayer.is_server() or game_won or get_tree().paused:
 		return
 		
 	if current_round >= ROUNDS.size():
@@ -82,6 +85,8 @@ func start_round() -> void:
 		
 	if announce_boss(ROUNDS[current_round]):
 		await get_tree().create_timer(3).timeout
+		if not is_inside_tree() or get_tree().paused:
+			return
 	
 	if current_round == 0:
 		match_started_msec = Time.get_ticks_msec()
@@ -157,7 +162,7 @@ func get_match_time_ms() -> int:
 
 #checks if all enemies are dead to start new round
 func check_if_all_enemies_are_dead() -> void:
-	if not multiplayer.is_server():
+	if not is_inside_tree() or not multiplayer.is_server() or get_tree().paused:
 		return
 		
 	if enemies.get_child_count() > 0:
@@ -168,6 +173,7 @@ func check_if_all_enemies_are_dead() -> void:
 		
 	# Stop tracking deaths until the next round
 	enemies.child_exiting_tree.disconnect(on_enemy_removed)
+	end_boss_round()
 	
 	current_round += 1
 	if current_round == ROUNDS.size():
@@ -261,7 +267,7 @@ func _on_player_died(player: Node) -> void:
 		died_this_round.append(peer_id)
 
 func on_enemy_removed(enemy: Node) -> void:
-	if not multiplayer.is_server():
+	if not is_inside_tree() or not multiplayer.is_server():
 		return
 		
 	if not enemy is Enemy:
@@ -279,14 +285,31 @@ func update_game_won() -> void:
 	game_won = true
 	print("Game Won!")
 
+
+@rpc("authority", "call_local", "reliable")
+func sync_boss_round(active: bool) -> void:
+	if boss_round_active == active:
+		return
+	boss_round_active = active
+	boss_round_changed.emit()
+
+
+func end_boss_round() -> void:
+	if multiplayer.is_server() and boss_round_active:
+		sync_boss_round.rpc(false)
+
+
 func announce_boss(enemy_count : Dictionary) -> bool:
 	if not multiplayer.is_server():
 		return false
 	
 	for enemy in enemy_count:
 		if BOSSES.has(enemy):
-			var enemy_scene = ENEMY_SCENES[enemy].instantiate()
-			GameNetwork.announce(enemy_scene.announce_boss(),true, enemy)
+			var boss = BOSSES[enemy].instantiate()
+			var message: String = boss.announce_boss()
+			boss.free()
+			sync_boss_round.rpc(true)
+			GameNetwork.announce(message, true, enemy)
 			return true
 			
 	return false

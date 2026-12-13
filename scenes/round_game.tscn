@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://cp04mmr0c3aot" path="res://scripts/game_info/round_manager.gd" id="4_fl2v4"]
 [ext_resource type="Script" uid="uid://ypq0vd2rbnqc" path="res://scripts/game_info/match_result_controller.gd" id="5_31g0r"]
 [ext_resource type="PackedScene" path="res://scenes/match_results.tscn" id="6_results"]
+[ext_resource type="AudioStream" path="res://assets/music/boss-battle-theme.mp3" id="7_boss_music"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lnu2h"]
 texture = ExtResource("2_31g0r")
@@ -48,6 +49,11 @@ spawn_path = NodePath("../Players")
 stream = ExtResource("3_31g0r")
 volume_db = 5.0
 autoplay = true
+parameters/looping = true
+
+[node name="BossMusic" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("7_boss_music")
+volume_db = -3.0
 parameters/looping = true
 
 [node name="Enemies" type="Node2D" parent="." unique_id=11458640]
