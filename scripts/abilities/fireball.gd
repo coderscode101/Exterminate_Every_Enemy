@@ -31,8 +31,10 @@ func _ready() -> void:
 	area_entered.connect(_on_area_entered)
 
 	if ability_sound != null:
+		ability_sound.bus = "SFX"
 		ability_sound.max_distance = sound_max_distance
 		ability_sound.volume_db = sound_volume_db
+
 
 # Total time before the fireball can be cast again (used by the cooldown bar)
 func get_lockout() -> float:

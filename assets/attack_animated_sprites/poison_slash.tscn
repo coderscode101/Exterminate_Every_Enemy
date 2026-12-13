@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" uid="uid://b4ouse38ufw4c" path="res://assets/attacks/sword_animation.png" id="1_7u0ya"]
+[ext_resource type="Script" path="res://scripts/abilities/poison_slash.gd" id="1_vp1w0"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rcbeq"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vp1w0"]
+atlas = ExtResource("1_7u0ya")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ixn5t"]
+atlas = ExtResource("1_7u0ya")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shogq"]
+atlas = ExtResource("1_7u0ya")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_280y7"]
+atlas = ExtResource("1_7u0ya")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2qa1x"]
+atlas = ExtResource("1_7u0ya")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k1rm0"]
+atlas = ExtResource("1_7u0ya")
+region = Rect2(80, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_nba5j"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vp1w0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ixn5t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_shogq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_280y7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2qa1x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k1rm0")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 14.0
+}]
+
+[node name="Hitbox" type="Area2D"]
+script = ExtResource("1_vp1w0")
+metadata/_custom_type_script = "uid://bebscrit4x05l"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+scale = Vector2(0.4, 0.4)
+shape = SubResource("RectangleShape2D_rcbeq")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+modulate = Color(0.72, 0.35, 0.9, 1)
+sprite_frames = SubResource("SpriteFrames_nba5j")
