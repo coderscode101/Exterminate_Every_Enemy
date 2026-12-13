@@ -230,11 +230,11 @@ func _process(delta: float) -> void:
 		and basic_attack != null \
 		and basic_attack.can_use:
 
-		var face := get_face_vector()
+		var aim := get_aim_vector()
 		if multiplayer.is_server():
-			basic_atk.rpc(face)
+			basic_atk.rpc(aim)
 		else:
-			submit_atk.rpc_id(1, face)
+			submit_atk.rpc_id(1, aim)
 
 	if Input.is_action_just_pressed("special_ability") \
 		and can_attack \
