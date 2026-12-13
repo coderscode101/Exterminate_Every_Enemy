@@ -4,7 +4,7 @@ extends Control
 @onready var pause_button: Button = $CenterContainer/PanelContainer/VBoxContainer/PauseButton
 @onready var music_slider: HSlider = $CenterContainer/PanelContainer/VBoxContainer/MusicSlider
 @onready var sfx_slider: HSlider = $CenterContainer/PanelContainer/VBoxContainer/SFXSlider
-
+@onready var leave_button: Button = $CenterContainer/PanelContainer/VBoxContainer/LeaveButton
 
 func _ready() -> void:
 	hide()
@@ -12,8 +12,9 @@ func _ready() -> void:
 	music_slider.value_changed.connect(_on_music_volume_changed)
 	sfx_slider.value_changed.connect(_on_sfx_volume_changed)
 	pause_button.pressed.connect(_on_pause_pressed)
+	leave_button.pressed.connect(_on_leave_pressed)
 	
-	pause_button.show()
+	pause_button.visible = GameNetwork.round_started
 	
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
@@ -45,3 +46,6 @@ func _on_pause_pressed() -> void:
 		return
 
 	GameNetwork.set_game_paused.rpc_id(1, true)
+
+func _on_leave_pressed() -> void:
+	GameNetwork._return_to_menu()
