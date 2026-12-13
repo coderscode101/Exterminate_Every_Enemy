@@ -4,6 +4,7 @@ const LOBBY_SCENE := "res://scenes/game.tscn"
 const ROUND_GAME_SCENE := "res://scenes/round_game.tscn"
 var lobby_host_id: int = 0
 var round_started: bool = false
+var game_paused: bool = false
 var selected_difficulty: int = 1
 var selected_class_id: String = ""
 
@@ -46,7 +47,7 @@ var all_players_in_lobby: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	
+
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connection_failed.connect(_on_connection_failed)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
@@ -517,3 +518,8 @@ func get_difficulty_multiplier() -> float:
 			return 1.5
 		_:
 			return 1.0
+			
+func set_game_paused(paused: bool) -> void:
+	game_paused = paused
+	get_tree().paused = paused
+	print("Game paused: ", game_paused)

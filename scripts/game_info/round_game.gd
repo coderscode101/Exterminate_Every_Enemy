@@ -10,12 +10,13 @@ var start_round_requested := false
 
 
 func _ready() -> void:
+	get_tree().paused = false
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	$MultiplayerSpawner.spawned.connect(_on_replication_spawned)
 
 	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
 		request_spawn_until_present()
-
+	
 
 func _on_replication_spawned(player: Node) -> void:
 	print("MultiplayerSpawner created player ", player.name, " on peer ", multiplayer.get_unique_id())

@@ -326,6 +326,7 @@ func _setup_walk_sound() -> void:
 		return
 
 	walk_sound = AudioStreamPlayer2D.new()
+	walk_sound.bus = "SFX"
 	walk_sound.stream = walk_sound_stream
 	walk_sound.volume_db = -6.0
 	add_child(walk_sound)
@@ -482,6 +483,9 @@ func _on_damage_received(amount: int, dealer: Hitbox) -> void:
 	if not multiplayer.is_server():
 		return
 
+	if get_tree().paused:
+		return
+
 	if not char_alive:
 		return
 
@@ -492,7 +496,6 @@ func _on_damage_received(amount: int, dealer: Hitbox) -> void:
 	heal_elapsed = 0.0
 
 	curr_health -= amount
-
 
 func _on_character_died() -> void:
 	if not multiplayer.is_server():
@@ -544,12 +547,14 @@ func play_death_sound() -> void:
 
 	if is_local_player_chat:
 		var own_sound := AudioStreamPlayer.new()
+		own_sound.bus = "SFX"
 		own_sound.stream = death_sound_stream
 		own_sound.finished.connect(own_sound.queue_free)
 		get_tree().current_scene.add_child(own_sound)
 		own_sound.play()
 	else:
 		var other_sound := AudioStreamPlayer2D.new()
+		other_sound.bus = "SFX"
 		other_sound.stream = death_sound_stream
 		other_sound.finished.connect(other_sound.queue_free)
 		get_tree().current_scene.add_child(other_sound)
@@ -562,12 +567,14 @@ func play_respawn_sound() -> void:
 
 	if is_local_player_chat:
 		var own_sound := AudioStreamPlayer.new()
+		own_sound.bus = "SFX"
 		own_sound.stream = respawn_sound_stream
 		own_sound.finished.connect(own_sound.queue_free)
 		get_tree().current_scene.add_child(own_sound)
 		own_sound.play()
 	else:
 		var other_sound := AudioStreamPlayer2D.new()
+		other_sound.bus = "SFX"
 		other_sound.stream = respawn_sound_stream
 		other_sound.finished.connect(other_sound.queue_free)
 		get_tree().current_scene.add_child(other_sound)

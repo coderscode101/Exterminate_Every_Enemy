@@ -33,6 +33,9 @@ func _ready() -> void:
 	if attack_sound == null:
 		attack_sound = AudioStreamPlayer2D.new()
 		add_child(attack_sound)
+		
+		attack_sound.bus = "SFX"
+		
 	if attack_sound_stream != null:
 		attack_sound.stream = attack_sound_stream
 

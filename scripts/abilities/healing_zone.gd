@@ -22,6 +22,8 @@ func _ready() -> void:
 	_home_position = position
 	zone.visible = false
 
+	ability_sound.bus = "SFX"
+
 	if ability_sound_stream != null:
 		ability_sound.stream = ability_sound_stream
 

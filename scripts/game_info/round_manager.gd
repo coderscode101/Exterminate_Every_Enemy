@@ -59,7 +59,7 @@ func _ready() -> void:
 	for player in players.get_children():
 		_track_player(player)
 	
-	await get_tree().create_timer(time_between_rounds).timeout
+	await get_tree().create_timer(time_between_rounds,false).timeout
 	
 	if not is_inside_tree():
 		return
@@ -80,7 +80,7 @@ func start_round() -> void:
 		return
 		
 	if announce_boss(ROUNDS[current_round]):
-		await get_tree().create_timer(3).timeout
+		await get_tree().create_timer(3,false).timeout
 	
 	if current_round == 0:
 		match_started_msec = Time.get_ticks_msec()
@@ -133,7 +133,7 @@ func spawn_round(enemy_counts : Dictionary) -> void:
 		})
 		
 		if spawn_delay > 0:
-			await get_tree().create_timer(spawn_delay).timeout
+			await get_tree().create_timer(spawn_delay,false).timeout
 
 #function used to create a enemy at a specific location
 func create_enemy(data: Dictionary) -> Enemy:
@@ -171,7 +171,7 @@ func check_if_all_enemies_are_dead() -> void:
 	if not is_inside_tree():
 		return
 	
-	await get_tree().create_timer(next_round_countdown - ROUND_COMPLETE_MESSAGE_TIME).timeout
+	await get_tree().create_timer(next_round_countdown - ROUND_COMPLETE_MESSAGE_TIME,false).timeout
 	
 	if not is_inside_tree():
 		return
@@ -188,7 +188,7 @@ func end_round(boss_death_banner_time: float, next_round_countdown: float) -> vo
 		player.heal_percent(ROUND_END_HEAL_PERCENT)
 
 	if boss_death_banner_time > 0.0:
-		await get_tree().create_timer(boss_death_banner_time).timeout
+		await get_tree().create_timer(boss_death_banner_time,false).timeout
 		if not is_inside_tree():
 			return
 
@@ -197,7 +197,7 @@ func end_round(boss_death_banner_time: float, next_round_countdown: float) -> vo
 	)
 	
 	# Give players time to read the message, then bring back the fallen
-	await get_tree().create_timer(ROUND_COMPLETE_MESSAGE_TIME).timeout
+	await get_tree().create_timer(ROUND_COMPLETE_MESSAGE_TIME,false).timeout
 	
 	if not is_inside_tree():
 		return

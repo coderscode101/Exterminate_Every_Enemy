@@ -24,6 +24,7 @@ func _ready() -> void:
 
 	if activate_sound_stream != null:
 		activate_sound = AudioStreamPlayer2D.new()
+		activate_sound.bus = "SFX" 
 		activate_sound.stream = activate_sound_stream
 		add_child(activate_sound)
 

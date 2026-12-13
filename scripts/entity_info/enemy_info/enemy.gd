@@ -118,6 +118,9 @@ func _on_position_synchronized() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _physics_process(delta: float) -> void:
+	if get_tree().paused:
+		return
+		
 	if is_dead:
 		velocity = Vector2.ZERO
 		return
@@ -197,6 +200,9 @@ func _separation_cell(location: Vector2) -> Vector2i:
 
 
 func chase_player() -> void:
+	if get_tree().paused:
+		return
+		
 	if is_attacking:
 		velocity = Vector2.ZERO
 		move_and_slide()
@@ -375,6 +381,7 @@ func _disable_collisions() -> void:
 	
 func play_death_sound() -> void:
 	var player := AudioStreamPlayer2D.new()
+	player.bus = "SFX"
 	player.stream = death_sound_stream
 	player.global_position = global_position
 	player.finished.connect(player.queue_free)

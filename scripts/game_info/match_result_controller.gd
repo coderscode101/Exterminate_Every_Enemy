@@ -48,7 +48,7 @@ var local_username = ""
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-
+	get_tree().paused = true
 	http_request.timeout = 5.0
 	http_request.max_redirects = 0
 	add_child(http_request)
@@ -300,10 +300,14 @@ func _refresh_board(board_index: int) -> void:
 		return
 
 	var query = BOARDS.keys()[board_index]
-	var rows = leaderboard.get("leaderboards", {}).get(query, [])
 
-	board_table.set_column_title(2, BOARDS[query])
-	board_table.clear()
+	var boards = leaderboard.get("leaderboards", {})
+	var rows = []
+
+	if boards is Dictionary:
+		rows = boards.get(query, [])
+		board_table.set_column_title(2, BOARDS[query])
+		board_table.clear()
 
 	var root = board_table.create_item()
 
@@ -336,12 +340,16 @@ func _refresh_board(board_index: int) -> void:
 	board_status.visible = not board_status.text.is_empty()
 
 	#Displays the player's global rank
-	if rank_label != null:
 
-		var player_ranks = leaderboard.get("player_ranks", {})
-		var ranks = player_ranks.get(local_username, {})
-		var rank = ranks.get(query)
+	var player_ranks = leaderboard.get("player_ranks", {})
+	var ranks = {}
+	var rank = null
 
+	if player_ranks is Dictionary:
+		ranks = player_ranks.get(local_username, {})
+
+	if ranks is Dictionary:
+		rank = ranks.get(query)
 		rank_label.visible = not leaderboard.is_empty()
 		rank_label.text = "Your rank  —"
 
