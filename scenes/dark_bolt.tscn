@@ -43,20 +43,19 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_dbolt"]
 radius = 3.0
 
-[node name="DarkBolt" type="Area2D" unique_id=1934642474]
+[node name="DarkBolt" type="Area2D" unique_id=1743008311]
 z_index = 1
 script = ExtResource("1_dbolt")
 
-[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1600642868]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1600115308]
 modulate = Color(0.22, 0.15, 0.26, 1)
 scale = Vector2(0.5, 0.5)
 sprite_frames = SubResource("SpriteFrames_dbolt")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1070854634]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1445529487]
 shape = SubResource("CircleShape2D_dbolt")
 
-[node name="CastSound" type="AudioStreamPlayer2D" parent="." unique_id=1577438449]
+[node name="CastSound" type="AudioStreamPlayer2D" parent="." unique_id=1597549429]
 stream = ExtResource("3_dbolt")
 autoplay = true
 max_distance = 150.0
-bus = &"SFX"

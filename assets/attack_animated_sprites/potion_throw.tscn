@@ -1,0 +1,126 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/potion_throw.gd" id="1_potion"]
+[ext_resource type="Texture2D" path="res://assets/attacks/potion_splash.png" id="2_potion"]
+[ext_resource type="Texture2D" path="res://assets/class_assets/potionhealer_assets.png" id="3_potion"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bottle"]
+atlas = ExtResource("3_potion")
+region = Rect2(24, 21, 5, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_splash0"]
+atlas = ExtResource("2_potion")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_splash1"]
+atlas = ExtResource("2_potion")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_splash2"]
+atlas = ExtResource("2_potion")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_splash3"]
+atlas = ExtResource("2_potion")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_splash4"]
+atlas = ExtResource("2_potion")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_splash5"]
+atlas = ExtResource("2_potion")
+region = Rect2(320, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_splash6"]
+atlas = ExtResource("2_potion")
+region = Rect2(384, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_splash7"]
+atlas = ExtResource("2_potion")
+region = Rect2(448, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_splash8"]
+atlas = ExtResource("2_potion")
+region = Rect2(512, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_splash9"]
+atlas = ExtResource("2_potion")
+region = Rect2(576, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_splash10"]
+atlas = ExtResource("2_potion")
+region = Rect2(640, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_splash11"]
+atlas = ExtResource("2_potion")
+region = Rect2(704, 0, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_splash"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_splash0")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_splash1")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_splash2")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_splash3")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_splash4")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_splash5")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_splash6")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_splash7")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_splash8")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_splash9")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_splash10")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_splash11")
+}],
+"loop": false,
+"name": &"default",
+"speed": 15.0
+}]
+
+[node name="PotionThrow" type="Node2D"]
+script = ExtResource("1_potion")
+
+[node name="potion" type="Sprite2D" parent="."]
+scale = Vector2(2, 2)
+texture = SubResource("AtlasTexture_bottle")
+
+[node name="splash" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -20)
+sprite_frames = SubResource("SpriteFrames_splash")
+
+[node name="AbilitySound" type="AudioStreamPlayer2D" parent="."]
+max_distance = 70.0

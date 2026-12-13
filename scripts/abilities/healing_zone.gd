@@ -78,11 +78,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _heal_players_inside() -> void:
+	var caster = get_parent()
 	for player in get_tree().get_nodes_in_group("players"):
 		if not player.char_alive or player.is_spectating or player.is_queued_for_deletion():
 			continue
 		if global_position.distance_to(player.global_position) <= radius:
-			player.curr_health = mini(player.curr_health + heal_amount, player.max_health)
+			caster.heals_given += player.restore_health(heal_amount)
 
 
 func cancel() -> void:
