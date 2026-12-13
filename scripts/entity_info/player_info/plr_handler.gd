@@ -100,6 +100,15 @@ signal status_changed(status_name: String, active: bool)
 @export var animation_direction: Vector2 = Vector2.ZERO
 
 @export var auto_spectate_on_death: bool = true
+@export var is_selecting_class: bool = false:
+	set(value):
+		if is_selecting_class == value:
+			return
+
+		is_selecting_class = value
+
+		if is_node_ready():
+			_apply_spectator_state()
 
 @export var is_spectating: bool = false:
 	set(value):
@@ -218,7 +227,7 @@ func _process(delta: float) -> void:
 
 	_update_cooldown_display()
 
-	if not char_alive:
+	if not char_alive or is_selecting_class:
 		return
 
 	if chat_input.has_focus():
@@ -295,7 +304,7 @@ func _apply_class(reset_cooldowns: bool = true) -> void:
 	_update_cooldown_display()
 
 	if sprite != null:
-		sprite.visible = char_alive and not is_spectating
+		sprite.visible = char_alive and not is_spectating and not is_selecting_class
 
 	class_changed.emit()
 
@@ -351,7 +360,7 @@ func _update_walk_sound() -> void:
 
 
 func _is_walking() -> bool:
-	if not char_alive or is_spectating:
+	if not char_alive or is_spectating or is_selecting_class:
 		return false
 
 	if is_local_player_chat:
@@ -782,7 +791,7 @@ func _on_announcement_timeout() -> void:
 
 
 func _apply_spectator_state() -> void:
-	var character_present := char_alive and not is_spectating
+	var character_present := char_alive and not is_spectating and not is_selecting_class
 
 	if sprite != null:
 		sprite.visible = character_present

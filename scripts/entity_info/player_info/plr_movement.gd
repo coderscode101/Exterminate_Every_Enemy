@@ -34,7 +34,7 @@ func _on_synchronized() -> void:
 	var received_position := char.position
 	var distance_squared := snapshot_position.distance_squared_to(received_position)
 	var snap := distance_squared > NETWORK_SNAP_DISTANCE_SQUARED
-	if snap or not char.char_alive or char.is_spectating:
+	if snap or not char.char_alive or char.is_spectating or char.is_selecting_class:
 		snapshot_position = received_position
 		interpolation_progress = 1.0
 		return
@@ -48,7 +48,7 @@ func _on_synchronized() -> void:
 
 
 func _process(delta: float) -> void:
-	var inactive: bool = not char.char_alive or char.is_spectating
+	var inactive: bool = not char.char_alive or char.is_spectating or char.is_selecting_class
 	if inactive or was_inactive:
 		char.position = snapshot_position
 		interpolation_progress = 1.0
@@ -71,7 +71,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func _server_move() -> void:
-	if not char.char_alive or char.is_spectating:
+	if not char.char_alive or char.is_spectating or char.is_selecting_class:
 		server_input = Vector2.ZERO
 		char.velocity = Vector2.ZERO
 		char.animation_direction = Vector2.ZERO
@@ -94,7 +94,7 @@ func _client_send_input() -> void:
 	if int(char.name) != multiplayer.get_unique_id():
 		return
 
-	if not char.char_alive or char.is_spectating:
+	if not char.char_alive or char.is_spectating or char.is_selecting_class:
 		last_sent_direction = Vector2.ZERO
 		last_sent_input_time = -IDLE_INPUT_HEARTBEAT_MS
 		return
@@ -131,7 +131,7 @@ func submit_input(direction: Vector2) -> void:
 	if sender != int(char.name):
 		return
 
-	if not char.char_alive or char.is_spectating:
+	if not char.char_alive or char.is_spectating or char.is_selecting_class:
 		server_input = Vector2.ZERO
 		return
 

@@ -18,6 +18,14 @@ func _ready() -> void:
 	
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
+		var game = get_tree().current_scene
+
+		if game != null:
+			var selection = game.get_node_or_null("ClassSelectionScreen")
+
+			if selection != null and selection.visible:
+				return
+
 		visible = not visible
 		get_viewport().set_input_as_handled()
 

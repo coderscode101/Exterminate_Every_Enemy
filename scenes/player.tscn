@@ -156,6 +156,9 @@ properties/7/replication_mode = 0
 properties/8/path = NodePath(".:ability_cooldown_left")
 properties/8/spawn = true
 properties/8/replication_mode = 0
+properties/9/path = NodePath(".:is_selecting_class")
+properties/9/spawn = true
+properties/9/replication_mode = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3v2ag"]
 bg_color = Color(0, 0, 0, 1)
@@ -247,7 +250,7 @@ offset_right = 1153.0
 offset_bottom = 69.0
 theme_override_font_sizes/font_size = 24
 
-[node name="PassHostButton" type="MenuButton" parent="CanvasLayer"]
+[node name="PassHostButton" type="MenuButton" parent="CanvasLayer" unique_id=206354205]
 process_mode = 3
 visible = false
 anchors_preset = 1

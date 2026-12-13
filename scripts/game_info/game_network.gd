@@ -677,12 +677,24 @@ func everyone_in_lobby() -> bool:
 	if peers.is_empty():
 		return false
 
+	var game = get_tree().current_scene
+
+	if game == null:
+		return false
+
 	for peer_id in peers:
 		if not active_players.has(peer_id):
 			return false
 
-	return true
+		var player = game.get_node_or_null("Players/" + str(peer_id))
 
+		if player == null:
+			return false
+
+		if player.is_selecting_class:
+			return false
+
+	return true
 func update_lobby_status() -> void:
 	if not multiplayer.is_server() or round_started:
 		return
@@ -750,7 +762,7 @@ func get_difficulty_multiplier() -> float:
 			return 1.0
 
 
-@rpc("any_peer", "call_remote", "reliable")
+#@rpc("any_peer", "call_remote", "reliable")
 func set_game_paused(value: bool) -> void:
 	var sender = multiplayer.get_remote_sender_id()
 
@@ -781,3 +793,32 @@ func set_game_paused(value: bool) -> void:
 		enemy.velocity = Vector2.ZERO
 
 	get_tree().paused = value
+
+@rpc("any_peer", "call_remote", "reliable")
+func set_class_selecting(value: bool) -> void:
+	var sender = multiplayer.get_remote_sender_id()
+
+	if not multiplayer.is_server():
+		return
+
+	if round_started:
+		return
+
+	if not multiplayer.get_peers().has(sender):
+		return
+
+	var game = get_tree().current_scene
+
+	if game == null or game.scene_file_path != LOBBY_SCENE:
+		return
+
+	var player = game.get_node_or_null("Players/" + str(sender))
+
+	if player == null:
+		return
+
+	if value and not game.is_near_class_change_box(player):
+		return
+
+	player.is_selecting_class = value
+	update_lobby_status()
