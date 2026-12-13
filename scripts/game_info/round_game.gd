@@ -15,6 +15,7 @@ var start_round_requested := false
 
 
 func _ready() -> void:
+	get_tree().paused = false
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	$MultiplayerSpawner.spawned.connect(_on_replication_spawned)
 
@@ -25,7 +26,7 @@ func _ready() -> void:
 
 	if multiplayer.get_peers().has(1):
 		request_spawn_until_present()
-
+	
 
 func _update_round_music() -> void:
 	if not is_inside_tree():

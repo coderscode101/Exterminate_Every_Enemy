@@ -173,17 +173,6 @@ bg_color = Color(0.9706858, 0.28817594, 0.68681103, 1)
 y_sort_enabled = true
 position = Vector2(-31, -1)
 script = ExtResource("1_qhqgy")
-heal_amount = null
-heal_interval = null
-heal_delay = null
-death_sound_stream = null
-respawn_sound_stream = null
-class_id = null
-char_face_direction = null
-username = null
-animation_direction = null
-auto_spectate_on_death = null
-is_spectating = null
 
 [node name="Username" type="Label" parent="." unique_id=1914109235]
 texture_filter = 1
@@ -246,7 +235,7 @@ position = Vector2(2, 0)
 zoom = Vector2(3, 3)
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1708647269]
-replication_interval = 0.0333333333333333
+replication_interval = 0.033333
 replication_config = SubResource("SceneReplicationConfig_qhqgy")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=210051588]

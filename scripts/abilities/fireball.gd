@@ -26,7 +26,7 @@ func _ready() -> void:
 	fireball.visible = false
 	collision.disabled = true
 	area_entered.connect(_on_area_entered)
-
+	ability_sound.bus = "SFX"
 
 # Total time before the fireball can be cast again (used by the cooldown bar)
 func get_lockout() -> float:

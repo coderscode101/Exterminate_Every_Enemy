@@ -17,7 +17,7 @@ func _ready() -> void:
 	slash.visible = false
 	collision.disabled = true
 	slash.animation_finished.connect(_on_slash_animation_finished)
-
+	swing_sound.bus = "SFX"
 func activate(direction: Vector2) -> void:
 	if not can_use:
 		return
