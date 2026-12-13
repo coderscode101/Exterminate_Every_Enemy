@@ -25,6 +25,7 @@ var time_since_damage: float = 0.0
 var heal_elapsed: float = 0.0
 
 const RESPAWN_HEALTH_PERCENT: float = 0.5
+const LOBBY_RESPAWN_DELAY: float = 5.0
 
 @export var walk_sound_stream: AudioStream = preload("res://assets/music/walk_steps.wav")
 var walk_sound: AudioStreamPlayer2D
@@ -518,7 +519,17 @@ func _on_character_died() -> void:
 
 	GameNetwork.announce_player_death(username)
 
+	if get_tree().current_scene.scene_file_path == GameNetwork.LOBBY_SCENE:
+		await get_tree().create_timer(LOBBY_RESPAWN_DELAY, false).timeout
 
+		if not is_inside_tree() or is_queued_for_deletion():
+			return
+
+		if GameNetwork.round_started or char_alive:
+			return
+
+		respawn()
+		
 func respawn() -> void:
 	if not multiplayer.is_server():
 		return
