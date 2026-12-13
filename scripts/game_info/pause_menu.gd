@@ -22,10 +22,11 @@ func _input(event: InputEvent) -> void:
 
 
 func _on_resume_pressed() -> void:
-	get_tree().paused = false
+	if GameNetwork.game_paused:
+		if multiplayer.get_unique_id() == GameNetwork.lobby_host_id:
+			GameNetwork.set_game_paused.rpc_id(1, false)
+
 	hide()
-
-
 func _on_music_volume_changed(value: float) -> void:
 	var bus_index = AudioServer.get_bus_index("Music")
 	if bus_index != -1:
@@ -40,5 +41,7 @@ func _on_sfx_volume_changed(value: float) -> void:
 		AudioServer.set_bus_mute(bus_index, value == 0)
 		
 func _on_pause_pressed() -> void:
-	get_tree().paused = true
-	print("Game paused")
+	if multiplayer.get_unique_id() != GameNetwork.lobby_host_id:
+		return
+
+	GameNetwork.set_game_paused.rpc_id(1, true)

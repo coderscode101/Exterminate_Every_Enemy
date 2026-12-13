@@ -11,6 +11,7 @@ const REJOIN_WAIT_SECONDS := 5.0
 const DIFFICULTY_NAMES: Array[String] = ["Easy", "Normal", "Hard"]
 var lobby_host_id: int = 0
 var round_started: bool = false
+var game_paused: bool = false
 var selected_difficulty: int = 1
 var selected_class_id: String = ""
 
@@ -243,6 +244,7 @@ func _return_to_menu() -> void:
 	joining_lobby = false
 	round_started = false
 	get_tree().paused = false
+	game_paused = false
 	get_tree().call_deferred("change_scene_to_file", CLIENT_MENU_SCENE)
 
 
@@ -609,6 +611,7 @@ func load_lobby_scene() -> void:
 	round_started = false
 	active_players.clear()
 	all_players_in_lobby = false
+	game_paused = false
 	get_tree().paused = false
 
 	var error = get_tree().change_scene_to_file(LOBBY_SCENE)
@@ -633,6 +636,7 @@ func load_round_scene() -> void:
 	all_players_in_lobby = false
 
 	# Unpause before loading the new match
+	game_paused = false
 	get_tree().paused = false
 
 	print("Loading round game on peer ", multiplayer.get_unique_id())
@@ -744,3 +748,36 @@ func get_difficulty_multiplier() -> float:
 			return 1.5
 		_:
 			return 1.0
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func set_game_paused(value: bool) -> void:
+	var sender = multiplayer.get_remote_sender_id()
+
+	if multiplayer.is_server():
+		if sender != lobby_host_id or sender <= 1:
+			return
+
+		if not round_started:
+			return
+
+		var game = get_tree().current_scene
+		if game == null or game.scene_file_path != ROUND_GAME_SCENE:
+			return
+
+		var result = game.get_node_or_null("CanvasLayer/GameResultPanel")
+		if result != null and result.match_finished:
+			return
+
+		set_game_paused.rpc(value)
+
+	elif sender != 1:
+		return
+
+	game_paused = value
+
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		enemy.paused = value
+		enemy.velocity = Vector2.ZERO
+
+	get_tree().paused = value

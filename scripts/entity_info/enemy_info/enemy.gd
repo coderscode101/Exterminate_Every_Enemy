@@ -35,6 +35,7 @@ var stop_distance : float = 0
 
 var is_dead : bool = false
 var target : CharacterBody2D = null
+var paused: bool = false
 
 var attack_range: float = 0.0
 var attack_cooldown: float = 1.5
@@ -118,7 +119,8 @@ func _on_position_synchronized() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _physics_process(delta: float) -> void:
-	if get_tree().paused:
+	if paused:
+		velocity = Vector2.ZERO
 		return
 		
 	if is_dead:
@@ -200,7 +202,8 @@ func _separation_cell(location: Vector2) -> Vector2i:
 
 
 func chase_player() -> void:
-	if get_tree().paused:
+	if paused:
+		velocity = Vector2.ZERO
 		return
 		
 	if is_attacking:
