@@ -38,7 +38,7 @@ func _ready() -> void:
 		ability_sound.stream = ability_sound_stream
 
 
-# Total time before the potion can be thrown again (used by the cooldown bar)
+# Total time before the potion can be thrown again
 func get_lockout() -> float:
 	var frames: SpriteFrames = splash.sprite_frames
 	var animation_name: StringName = &"default"

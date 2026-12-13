@@ -5,10 +5,12 @@ extends ProgressBar
 
 const SLOW_ICON : Texture2D = preload("res://assets/status_icons/slow.png")
 const BURN_ICON : Texture2D = preload("res://assets/status_icons/burn.png")
+const POISON_ICON : Texture2D = preload("res://assets/status_icons/poison.png")
 
 var status_row : HBoxContainer
 var slow_icon : TextureRect
 var burn_icon : TextureRect
+var poison_icon : TextureRect
 
 var background_style : StyleBoxFlat
 var fill_style : StyleBoxFlat
@@ -82,6 +84,7 @@ func _setup_status_icons() -> void:
 
 	slow_icon = _make_status_icon(SLOW_ICON)
 	burn_icon = _make_status_icon(BURN_ICON)
+	poison_icon = _make_status_icon(POISON_ICON)
 
 	char.status_changed.connect(_on_status_changed)
 
@@ -103,3 +106,5 @@ func _on_status_changed(status_name: String, active: bool) -> void:
 		slow_icon.visible = active
 	elif status_name == "burn":
 		burn_icon.visible = active
+	elif status_name == "poison":
+		poison_icon.visible = active
