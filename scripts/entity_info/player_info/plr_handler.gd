@@ -3,6 +3,7 @@ extends CharacterBody2D
 var last_input_time: int = 0
 var char = PlayerCharacter.create(PlayerCharacter.DEFAULT_CLASS)
 var can_attack: bool = true
+var is_dashing: bool = false
 var kills: int = 0
 var damage_dealt: int = 0
 var heals_given: int = 0
@@ -522,7 +523,10 @@ func _on_damage_received(amount: int, dealer: Hitbox) -> void:
 
 	if not char_alive:
 		return
-
+		
+	if is_dashing:
+		return
+		
 	if amount <= 0:
 		return
 
@@ -975,3 +979,10 @@ func _update_cooldown_display() -> void:
 		ability_cooldown_bar.value = 1.0 - player.ability_cooldown_left / player.ability_cooldown_duration
 	else:
 		ability_cooldown_bar.value = 1.0
+		
+
+@rpc("authority", "call_local", "reliable")
+func spawn_poison_trail(from: Vector2, to: Vector2, duration: float, tick_damage: int, interval: float, width: float) -> void:
+	var trail := PoisonTrail.new()
+	trail.setup(from, to, duration, tick_damage, interval, width)
+	get_tree().current_scene.add_child(trail)
