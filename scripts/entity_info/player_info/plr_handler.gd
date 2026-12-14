@@ -280,7 +280,8 @@ func _apply_class(reset_cooldowns: bool = true) -> void:
 		return
 
 	char = new_char
-
+	_refresh_walk_sound()
+	
 	max_health = char.max_health
 	movement_speed = char.movement_speed
 
@@ -326,13 +327,33 @@ func _swap_sprite() -> void:
 
 	sprite = new_sprite
 
+# Each class has its own footstep sound (char.walk_sound_stream).
+# The exported walk_sound_stream above is only the fallback.
+func _class_walk_stream() -> AudioStream:
+	if char != null and char.walk_sound_stream != null:
+		return char.walk_sound_stream
+	return walk_sound_stream
+
+
+# Called when the class changes: swap the footstep sound
+func _refresh_walk_sound() -> void:
+	if walk_sound == null:
+		return
+
+	var stream: AudioStream = _class_walk_stream()
+	if walk_sound.stream == stream:
+		return
+
+	walk_sound.stop()
+	walk_sound.stream = stream
+
 func _setup_walk_sound() -> void:
-	if multiplayer.is_server() or walk_sound_stream == null:
+	if multiplayer.is_server() or _class_walk_stream() == null:
 		return
 
 	walk_sound = AudioStreamPlayer2D.new()
 	walk_sound.bus = "SFX"
-	walk_sound.stream = walk_sound_stream
+	walk_sound.stream = _class_walk_stream()
 	walk_sound.volume_db = -6.0
 	add_child(walk_sound)
 

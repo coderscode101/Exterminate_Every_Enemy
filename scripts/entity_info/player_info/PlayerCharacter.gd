@@ -14,6 +14,8 @@ var basic_attack_scene : PackedScene = null
 var special_ability_scene : PackedScene = null
 var animated_sprite : PackedScene = null
 
+var walk_sound_stream : AudioStream = null
+
 #constructor
 func _init() -> void:
 	curr_health = max_health
