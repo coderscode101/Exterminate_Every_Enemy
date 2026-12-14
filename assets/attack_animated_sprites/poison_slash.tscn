@@ -1,6 +1,67 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://b4ixs5f315piv"]
 
-[ext_resource type="Script" path="res://scripts/abilities/poison_slash.gd" id="1"]
+[ext_resource type="Script" uid="uid://bhfp23lpq0ahx" path="res://scripts/abilities/poison_slash.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://2c8eo81qbexi" path="res://assets/attacks/poison_slash.png" id="2_hrswi"]
 
-[node name="PoisonSlash" type="Area2D"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_u0rgk"]
+atlas = ExtResource("2_hrswi")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bc6eu"]
+atlas = ExtResource("2_hrswi")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_emki7"]
+atlas = ExtResource("2_hrswi")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tbl1s"]
+atlas = ExtResource("2_hrswi")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_it12n"]
+atlas = ExtResource("2_hrswi")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m2cwb"]
+atlas = ExtResource("2_hrswi")
+region = Rect2(0, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hm3sp"]
+atlas = ExtResource("2_hrswi")
+region = Rect2(64, 64, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_2qyfb"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u0rgk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bc6eu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_emki7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tbl1s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_it12n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m2cwb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hm3sp")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 8.0
+}]
+
+[node name="PoisonSlash" type="Area2D" unique_id=158617083]
 script = ExtResource("1")
+
+[node name="poison_slash" type="AnimatedSprite2D" parent="." unique_id=58224013]
+sprite_frames = SubResource("SpriteFrames_2qyfb")

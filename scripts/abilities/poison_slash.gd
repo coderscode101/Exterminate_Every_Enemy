@@ -6,10 +6,13 @@ extends DashSlashAbility
 @export var damage_interval: float = 0.5
 @export var trail_width: float = 24.0
 
+
 func _ready() -> void:
+	slash = $poison_slash
 	super()
 	damage = 0
-
+	
+	
 func _perform_dash(direction: Vector2) -> void:
 	var body := get_parent() as CharacterBody2D
 	if body == null:

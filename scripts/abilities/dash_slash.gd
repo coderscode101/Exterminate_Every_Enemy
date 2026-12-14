@@ -8,6 +8,8 @@ extends Hitbox
 @export var hit_radius: float = 19.0
 @export var base_damage: int = 20
 
+@onready var slash: AnimatedSprite2D = $shadow_slash
+
 var can_use: bool = true
 var _casting := false
 var _hit_targets: Dictionary = {}
@@ -18,6 +20,8 @@ func _ready() -> void:
 	knockback_distance = 12.0
 	monitoring = false
 	monitorable = false
+	slash.visible = false
+	slash.animation_finished.connect(_on_slash_animation_finished)
 
 func get_lockout() -> float:
 	return cooldown
@@ -36,11 +40,13 @@ func activate(direction: Vector2) -> void:
 			body.is_dashing = true
 			body.velocity = Vector2.ZERO
 
+
 		await _perform_dash(direction.normalized())
 
 		if body != null and is_instance_valid(body):
 			body.is_dashing = false
-
+	_play_slash(direction.normalized())
+	
 	_casting = false
 
 	await get_tree().create_timer(cooldown).timeout
@@ -59,8 +65,6 @@ func _perform_dash(direction: Vector2) -> void:
 
 	_hit_targets.clear()
 
-	# Temporarily ignore enemy body collisions.
-	# Walls and other environmental collisions remain enabled.
 	var ignored_enemies: Array[Enemy] = []
 
 	for node in get_tree().get_nodes_in_group("enemies"):
@@ -105,7 +109,6 @@ func _perform_dash(direction: Vector2) -> void:
 
 		await get_tree().physics_frame
 
-	# Restore normal enemy collisions after the dash.
 	if is_instance_valid(body):
 		for enemy in ignored_enemies:
 			if is_instance_valid(enemy):
@@ -114,3 +117,13 @@ func _perform_dash(direction: Vector2) -> void:
 func cancel() -> void:
 	_casting = false
 	can_use = true
+	
+func _play_slash(direction: Vector2) -> void:
+	slash.visible = true
+	slash.rotation = direction.angle()
+	slash.play("default")
+	slash.position = Vector2(10, 0).rotated(direction.angle())
+
+func _on_slash_animation_finished() -> void:
+	slash.visible = false
+	slash.stop()
