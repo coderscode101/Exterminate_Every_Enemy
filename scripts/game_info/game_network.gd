@@ -762,7 +762,7 @@ func get_difficulty_multiplier() -> float:
 			return 1.0
 
 
-#@rpc("any_peer", "call_remote", "reliable")
+@rpc("any_peer", "call_remote", "reliable")
 func set_game_paused(value: bool) -> void:
 	var sender = multiplayer.get_remote_sender_id()
 
