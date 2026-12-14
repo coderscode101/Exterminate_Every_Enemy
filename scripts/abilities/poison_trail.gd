@@ -60,10 +60,14 @@ func _ready() -> void:
 	queue_redraw()
 
 func _physics_process(delta: float) -> void:
+	elapsed += delta
+	if elapsed >= duration:
+		queue_free()
+		return
+
 	if not multiplayer.is_server():
 		return
 
-	elapsed += delta
 	tick_elapsed += delta
 
 	if tick_elapsed >= maxf(tick_interval, 0.05):
@@ -75,9 +79,6 @@ func _physics_process(delta: float) -> void:
 
 				if enemy is Enemy and not enemy.is_dead:
 					enemy.take_damage(tick_damage, damage_source)
-
-	if elapsed >= duration:
-		queue_free()
 
 func _draw() -> void:
 	var delta := trail_end - trail_start
