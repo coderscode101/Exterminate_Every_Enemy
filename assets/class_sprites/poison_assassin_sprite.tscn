@@ -106,4 +106,4 @@ animations = [{
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" unique_id=841776076]
 sprite_frames = SubResource("SpriteFrames_lbhrr")
-animation = &"back_walk"
+animation = &"front_walk"
