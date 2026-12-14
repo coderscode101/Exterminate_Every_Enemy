@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cd7doo07vamgv"]
 
-[ext_resource type="Texture2D" path="res://assets/class_assets/poisonmaster_assets.png" id="1_32swo"]
+[ext_resource type="Texture2D" uid="uid://d0vkfvf427r7i" path="res://assets/class_assets/poisonmaster_assets.png" id="1_32swo"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_514a4"]
 atlas = ExtResource("1_32swo")
@@ -104,6 +104,6 @@ animations = [{
 "speed": 10.0
 }]
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D"]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" unique_id=1851457083]
 sprite_frames = SubResource("SpriteFrames_lbhrr")
 animation = &"front_walk"
