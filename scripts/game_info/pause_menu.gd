@@ -50,10 +50,18 @@ func _on_sfx_volume_changed(value: float) -> void:
 		AudioServer.set_bus_mute(bus_index, value == 0)
 		
 func _on_pause_pressed() -> void:
+	print("Pause button clicked")
+	print("My peer ID: ", multiplayer.get_unique_id())
+	print("Host ID: ", GameNetwork.lobby_host_id)
+	print("Round started: ", GameNetwork.round_started)
+	
 	if multiplayer.get_unique_id() != GameNetwork.lobby_host_id:
+		print("Pause denied: Not host")
 		return
-
-	GameNetwork.set_game_paused.rpc_id(1, true)
+	
+	var error = GameNetwork.rpc_id(1, "set_game_paused", true)
+	print("Pause RPC result: ", error)
+	#GameNetwork.set_game_paused.rpc_id(1, true)
 
 func _on_leave_pressed() -> void:
 	GameNetwork._return_to_menu()

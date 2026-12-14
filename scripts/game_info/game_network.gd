@@ -766,19 +766,27 @@ func get_difficulty_multiplier() -> float:
 func set_game_paused(value: bool) -> void:
 	var sender = multiplayer.get_remote_sender_id()
 
+	print("Pause RPC received: ", value)
+	print("Sender: ", sender)
+	print("Is server: ", multiplayer.is_server())
+
 	if multiplayer.is_server():
 		if sender != lobby_host_id or sender <= 1:
+			print("Pause denied: Invalid host")
 			return
 
 		if not round_started:
+			print("Pause denied: Round not started")
 			return
 
 		var game = get_tree().current_scene
 		if game == null or game.scene_file_path != ROUND_GAME_SCENE:
+			print("Pause denied: Wrong scene")
 			return
 
 		var result = game.get_node_or_null("CanvasLayer/GameResultPanel")
-		if result != null and result.match_finished:
+		if result != null and result.visible:
+			print("Pause denied: Match ended")
 			return
 
 		set_game_paused.rpc(value)
@@ -794,6 +802,9 @@ func set_game_paused(value: bool) -> void:
 
 	get_tree().paused = value
 
+	print("Game paused: ", get_tree().paused)
+	
+	
 @rpc("any_peer", "call_remote", "reliable")
 func set_class_selecting(value: bool) -> void:
 	var sender = multiplayer.get_remote_sender_id()
