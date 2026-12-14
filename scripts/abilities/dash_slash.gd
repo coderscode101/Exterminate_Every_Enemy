@@ -6,7 +6,7 @@ extends Hitbox
 @export var dash_speed: float = 900.0
 @export var max_dash_distance: float = 700.0
 @export var hit_radius: float = 19.0
-@export var base_damage: int = 20
+@export var base_damage: int = 50
 
 @onready var slash: AnimatedSprite2D = $shadow_slash
 
