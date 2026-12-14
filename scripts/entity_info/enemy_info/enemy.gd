@@ -69,6 +69,7 @@ var death_sound: AudioStreamPlayer2D
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	apply_difficulty()
 	add_to_group("enemies")
 	_interpolation_origin = position
 	_snapshot_position = position
@@ -89,6 +90,11 @@ func _ready() -> void:
 	if hitbox:
 		hitbox.damage = damage
 
+func apply_difficulty() -> void:
+	max_health = maxi(1, roundi(max_health * GameNetwork.get_difficulty_multiplier()))
+
+	if multiplayer.is_server():
+		curr_health = max_health
 
 func _process(delta: float) -> void:
 	_interpolation_progress = minf(1.0, _interpolation_progress + delta / _snapshot_interval)

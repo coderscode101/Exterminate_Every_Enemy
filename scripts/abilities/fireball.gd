@@ -8,6 +8,9 @@ extends Hitbox
 @export var burn_damage: int = 4
 @export var burn_duration: float = 3.0
 
+@export var sound_max_distance: float = 900.0
+@export var sound_volume_db: float = 3.0
+
 var aim: Vector2
 var can_use: bool = true
 var ability_active: bool = false
@@ -26,7 +29,12 @@ func _ready() -> void:
 	fireball.visible = false
 	collision.disabled = true
 	area_entered.connect(_on_area_entered)
-	ability_sound.bus = "SFX"
+
+	if ability_sound != null:
+		ability_sound.bus = "SFX"
+		ability_sound.max_distance = sound_max_distance
+		ability_sound.volume_db = sound_volume_db
+
 
 # Total time before the fireball can be cast again (used by the cooldown bar)
 func get_lockout() -> float:
