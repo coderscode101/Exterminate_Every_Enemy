@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://crmrnasxesgpm"]
 
-[ext_resource type="Script" path="res://scripts/entity_info/enemy_info/dark_bolt.gd" id="1_dbolt"]
+[ext_resource type="Script" uid="uid://fdgdaac057j4" path="res://scripts/entity_info/enemy_info/dark_bolt.gd" id="1_dbolt"]
 [ext_resource type="Texture2D" uid="uid://cx548fj1gp450" path="res://assets/attacks/magic_bullet_asset.png" id="2_dbolt"]
 [ext_resource type="AudioStream" uid="uid://cdcjnxrihlevw" path="res://assets/attacks/magic_bullet.wav" id="3_dbolt"]
 
@@ -25,40 +25,37 @@ animations = [{
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_dbolt0")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_dbolt1")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_dbolt2")
-},
-{
+}, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_dbolt3")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 5.0
 }]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_dbolt"]
-radius = 3.0
+[sub_resource type="CircleShape2D" id="CircleShape2D_7uua1"]
 
-[node name="DarkBolt" type="Area2D"]
+[node name="DarkBolt" type="Area2D" unique_id=1743008311]
 z_index = 1
 script = ExtResource("1_dbolt")
 
-[node name="Sprite" type="AnimatedSprite2D" parent="."]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1600115308]
 modulate = Color(0.22, 0.15, 0.26, 1)
 scale = Vector2(0.5, 0.5)
 sprite_frames = SubResource("SpriteFrames_dbolt")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-shape = SubResource("CircleShape2D_dbolt")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1445529487]
+shape = SubResource("CircleShape2D_7uua1")
 
-[node name="CastSound" type="AudioStreamPlayer2D" parent="."]
+[node name="CastSound" type="AudioStreamPlayer2D" parent="." unique_id=1597549429]
 stream = ExtResource("3_dbolt")
 autoplay = true
 max_distance = 150.0
+bus = &"SFX"

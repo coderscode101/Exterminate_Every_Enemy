@@ -24,6 +24,7 @@ func _ready() -> void:
 
 	if activate_sound_stream != null:
 		activate_sound = AudioStreamPlayer2D.new()
+		activate_sound.bus = "SFX" 
 		activate_sound.stream = activate_sound_stream
 		add_child(activate_sound)
 
@@ -65,8 +66,8 @@ func _physics_process(delta: float) -> void:
 	if heal_elapsed >= heal_interval or is_equal_approx(heal_elapsed, heal_interval):
 		heal_elapsed = maxf(0.0, heal_elapsed - heal_interval)
 		for player in get_tree().get_nodes_in_group("players"):
-			if _affects_player(player) and player.curr_health < player.max_health:
-				player.curr_health = mini(player.curr_health + heal_amount, player.max_health)
+			if _affects_player(player):
+				bard.heals_given += player.restore_health(heal_amount)
 
 
 func speed_multiplier_for(player: CharacterBody2D) -> float:
@@ -90,8 +91,8 @@ func _affects_player(player: CharacterBody2D) -> bool:
 
 
 func _draw() -> void:
-	var fill := Color(0.37, 0.92, 0.67, 0.18)
-	var outline := Color(0.55, 1.0, 0.77, 0.9)
+	var fill := Color(1.0, 0.45, 0.72, 0.18)
+	var outline := Color(1.0, 0.6, 0.82, 0.9)
 	if speed_active:
 		fill = Color(0.3, 0.62, 1.0, 0.18)
 		outline = Color(0.55, 0.8, 1.0, 0.9)

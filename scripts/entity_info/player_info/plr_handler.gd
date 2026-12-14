@@ -5,15 +5,16 @@ var char = PlayerCharacter.create(PlayerCharacter.DEFAULT_CLASS)
 var can_attack: bool = true
 var kills: int = 0
 var damage_dealt: int = 0
+var heals_given: int = 0
 
 var basic_attack = null
 var special_ability = null
 
 var sprite: AnimatedSprite2D
 
-var basic_cooldown_left: float = 0.0
+@export var basic_cooldown_left: float = 0.0
 var basic_cooldown_duration: float = 0.0
-var ability_cooldown_left: float = 0.0
+@export var ability_cooldown_left: float = 0.0
 var ability_cooldown_duration: float = 0.0
 
 @export var heal_amount: int = 5
@@ -24,6 +25,7 @@ var time_since_damage: float = 0.0
 var heal_elapsed: float = 0.0
 
 const RESPAWN_HEALTH_PERCENT: float = 0.5
+const LOBBY_RESPAWN_DELAY: float = 5.0
 
 @export var walk_sound_stream: AudioStream = preload("res://assets/music/walk_steps.wav")
 var walk_sound: AudioStreamPlayer2D
@@ -99,6 +101,15 @@ signal status_changed(status_name: String, active: bool)
 @export var animation_direction: Vector2 = Vector2.ZERO
 
 @export var auto_spectate_on_death: bool = true
+@export var is_selecting_class: bool = false:
+	set(value):
+		if is_selecting_class == value:
+			return
+
+		is_selecting_class = value
+
+		if is_node_ready():
+			_apply_spectator_state()
 
 @export var is_spectating: bool = false:
 	set(value):
@@ -114,7 +125,10 @@ var spectated_player_id: int = -1
 
 @onready var player_hurtbox = $Hurtbox
 @onready var health_ui : CanvasLayer = $CanvasLayer
+@onready var hud_health_bar = $CanvasLayer/ProgressBar
+@onready var hud_health_label: Label = $CanvasLayer/Label
 @onready var lobby_id_label: Label = $CanvasLayer/LobbyId
+@onready var pass_host_button: MenuButton = $CanvasLayer/PassHostButton
 @onready var username_label : Label = $Username
 
 @onready var chat_history: RichTextLabel = $CanvasLayer/ChatPanel/ChatLayout/ChatHistory
@@ -165,6 +179,10 @@ func _ready() -> void:
 	if is_local_player:
 		camera.make_current()
 		lobby_id_label.text = "Lobby ID: " + GameNetwork.lobby_id
+		pass_host_button.about_to_popup.connect(_populate_host_menu)
+		pass_host_button.get_popup().id_pressed.connect(_on_host_transfer_selected)
+		GameNetwork.lobby_host_changed.connect(_update_host_menu_visibility)
+		_update_host_menu_visibility(GameNetwork.lobby_host_id)
 		print("Camera activated for player ", name)
 
 		GameNetwork.announcement_received.connect(
@@ -174,13 +192,12 @@ func _ready() -> void:
 			_on_announcement_timeout
 		)
 
-	_apply_class()
+	_apply_class(false)
 
 	character_died.connect(play_death_sound)
 	character_spawned.connect(_reset_death_sound)
 	_setup_walk_sound()
 
-	_update_cooldown_display()
 	_apply_spectator_state()
 
 
@@ -193,30 +210,25 @@ func _process(delta: float) -> void:
 
 	_update_walk_sound()
 
-	if is_local_player_chat:
-		_update_cooldown_display()
-
 	if not is_local_player_chat:
 		return
 
 	if is_spectating:
-		var target = get_parent().get_node_or_null(str(spectated_player_id))
-
-		if (target == null or not target.char_alive or target.is_spectating):
+		if _get_spectated_player() == null:
 			_update_spectator_camera()
 
-		if chat_input.has_focus():
-			return
+		if not chat_input.has_focus():
+			if Input.is_action_just_pressed("move_right"):
+				_cycle_spectator_target(1)
+			elif Input.is_action_just_pressed("move_left"):
+				_cycle_spectator_target(-1)
 
-		if Input.is_action_just_pressed("move_right"):
-			_cycle_spectator_target(1)
-
-		elif Input.is_action_just_pressed("move_left"):
-			_cycle_spectator_target(-1)
-
+		_update_cooldown_display()
 		return
 
-	if not char_alive:
+	_update_cooldown_display()
+
+	if not char_alive or is_selecting_class:
 		return
 
 	if chat_input.has_focus():
@@ -228,11 +240,11 @@ func _process(delta: float) -> void:
 		and basic_attack != null \
 		and basic_attack.can_use:
 
-		var face := get_face_vector()
+		var aim := get_aim_vector()
 		if multiplayer.is_server():
-			basic_atk.rpc(face)
+			basic_atk.rpc(aim)
 		else:
-			submit_atk.rpc_id(1, face)
+			submit_atk.rpc_id(1, aim)
 
 	if Input.is_action_just_pressed("special_ability") \
 		and can_attack \
@@ -266,10 +278,10 @@ func _physics_process(delta: float) -> void:
 
 	if heal_elapsed >= heal_interval:
 		heal_elapsed -= heal_interval
-		curr_health = mini(curr_health + heal_amount, max_health)
+		restore_health(heal_amount)
 
 
-func _apply_class() -> void:
+func _apply_class(reset_cooldowns: bool = true) -> void:
 	print("Applying class ", class_id, " to player ", name)
 	
 	var new_char = PlayerCharacter.create(class_id)
@@ -278,7 +290,8 @@ func _apply_class() -> void:
 		return
 
 	char = new_char
-
+	_refresh_walk_sound()
+	
 	max_health = char.max_health
 	movement_speed = char.movement_speed
 
@@ -286,11 +299,14 @@ func _apply_class() -> void:
 		curr_health = max_health
 
 	_swap_sprite()
+	if reset_cooldowns:
+		basic_cooldown_left = 0.0
+		ability_cooldown_left = 0.0
 	equip_attacks()
 	_update_cooldown_display()
 
 	if sprite != null:
-		sprite.visible = char_alive and not is_spectating
+		sprite.visible = char_alive and not is_spectating and not is_selecting_class
 
 	class_changed.emit()
 
@@ -321,12 +337,33 @@ func _swap_sprite() -> void:
 
 	sprite = new_sprite
 
+# Each class has its own footstep sound (char.walk_sound_stream).
+# The exported walk_sound_stream above is only the fallback.
+func _class_walk_stream() -> AudioStream:
+	if char != null and char.walk_sound_stream != null:
+		return char.walk_sound_stream
+	return walk_sound_stream
+
+
+# Called when the class changes: swap the footstep sound
+func _refresh_walk_sound() -> void:
+	if walk_sound == null:
+		return
+
+	var stream: AudioStream = _class_walk_stream()
+	if walk_sound.stream == stream:
+		return
+
+	walk_sound.stop()
+	walk_sound.stream = stream
+
 func _setup_walk_sound() -> void:
-	if multiplayer.is_server() or walk_sound_stream == null:
+	if multiplayer.is_server() or _class_walk_stream() == null:
 		return
 
 	walk_sound = AudioStreamPlayer2D.new()
-	walk_sound.stream = walk_sound_stream
+	walk_sound.bus = "SFX"
+	walk_sound.stream = _class_walk_stream()
 	walk_sound.volume_db = -6.0
 	add_child(walk_sound)
 
@@ -345,7 +382,7 @@ func _update_walk_sound() -> void:
 
 
 func _is_walking() -> bool:
-	if not char_alive or is_spectating:
+	if not char_alive or is_spectating or is_selecting_class:
 		return false
 
 	if is_local_player_chat:
@@ -390,7 +427,6 @@ func _set_face(dir: String) -> void:
 
 func equip_attacks() -> void:
 	basic_attack = _instance_attack(char.basic_attack_scene, basic_attack)
-	basic_cooldown_left = 0.0
 	basic_cooldown_duration = _get_lockout(basic_attack)
 
 	equip_special_ability()
@@ -398,7 +434,6 @@ func equip_attacks() -> void:
 
 func equip_special_ability() -> void:
 	special_ability = _instance_attack(char.special_ability_scene, special_ability)
-	ability_cooldown_left = 0.0
 	ability_cooldown_duration = _get_lockout(special_ability)
 	if special_ability is AuraAbility and not multiplayer.is_server():
 		_request_aura_state.call_deferred()
@@ -482,17 +517,22 @@ func _on_damage_received(amount: int, dealer: Hitbox) -> void:
 	if not multiplayer.is_server():
 		return
 
+	if get_tree().paused:
+		return
+
 	if not char_alive:
 		return
 
 	if amount <= 0:
 		return
 
+	if dealer.get_parent() is Enemy or dealer.is_in_group("enemy_attacks"):
+		amount = maxi(1, roundi(amount * GameNetwork.get_difficulty_multiplier()))
+
 	time_since_damage = 0.0
 	heal_elapsed = 0.0
 
 	curr_health -= amount
-
 
 func _on_character_died() -> void:
 	if not multiplayer.is_server():
@@ -503,7 +543,17 @@ func _on_character_died() -> void:
 
 	GameNetwork.announce_player_death(username)
 
+	if get_tree().current_scene.scene_file_path == GameNetwork.LOBBY_SCENE:
+		await get_tree().create_timer(LOBBY_RESPAWN_DELAY, false).timeout
 
+		if not is_inside_tree() or is_queued_for_deletion():
+			return
+
+		if GameNetwork.round_started or char_alive:
+			return
+
+		respawn()
+		
 func respawn() -> void:
 	if not multiplayer.is_server():
 		return
@@ -520,11 +570,17 @@ func respawn() -> void:
 	can_attack = true
 
 
-func heal_percent(percent: float) -> void:
-	if not multiplayer.is_server() or not char_alive:
-		return
+func restore_health(amount: int) -> int:
+	if not multiplayer.is_server() or not char_alive or amount <= 0:
+		return 0
 
-	curr_health = mini(curr_health + int(max_health * percent), max_health)
+	var restored := mini(amount, maxi(0, max_health - curr_health))
+	curr_health += restored
+	return restored
+
+
+func heal_percent(percent: float) -> void:
+	restore_health(int(max_health * percent))
 
 
 func _reset_death_sound() -> void:
@@ -544,12 +600,14 @@ func play_death_sound() -> void:
 
 	if is_local_player_chat:
 		var own_sound := AudioStreamPlayer.new()
+		own_sound.bus = "SFX"
 		own_sound.stream = death_sound_stream
 		own_sound.finished.connect(own_sound.queue_free)
 		get_tree().current_scene.add_child(own_sound)
 		own_sound.play()
 	else:
 		var other_sound := AudioStreamPlayer2D.new()
+		other_sound.bus = "SFX"
 		other_sound.stream = death_sound_stream
 		other_sound.finished.connect(other_sound.queue_free)
 		get_tree().current_scene.add_child(other_sound)
@@ -562,12 +620,14 @@ func play_respawn_sound() -> void:
 
 	if is_local_player_chat:
 		var own_sound := AudioStreamPlayer.new()
+		own_sound.bus = "SFX"
 		own_sound.stream = respawn_sound_stream
 		own_sound.finished.connect(own_sound.queue_free)
 		get_tree().current_scene.add_child(own_sound)
 		own_sound.play()
 	else:
 		var other_sound := AudioStreamPlayer2D.new()
+		other_sound.bus = "SFX"
 		other_sound.stream = respawn_sound_stream
 		other_sound.finished.connect(other_sound.queue_free)
 		get_tree().current_scene.add_child(other_sound)
@@ -722,6 +782,35 @@ func _exit_tree() -> void:
 	if GameNetwork.announcement_received.is_connected(_on_announcement_received):
 		GameNetwork.announcement_received.disconnect(_on_announcement_received)
 
+	if GameNetwork.lobby_host_changed.is_connected(_update_host_menu_visibility):
+		GameNetwork.lobby_host_changed.disconnect(_update_host_menu_visibility)
+
+
+func _update_host_menu_visibility(host_id: int) -> void:
+	pass_host_button.visible = host_id == int(name)
+	if not pass_host_button.visible:
+		pass_host_button.get_popup().hide()
+
+
+func _populate_host_menu() -> void:
+	var menu := pass_host_button.get_popup()
+	menu.clear()
+	var connected_peers := multiplayer.get_peers()
+	for player in get_parent().get_children():
+		var peer_id := int(player.name)
+		if player == self or player.is_queued_for_deletion() or not connected_peers.has(peer_id):
+			continue
+		var display_name: String = player.username.strip_edges()
+		menu.add_item(display_name if not display_name.is_empty() else "Player %d" % peer_id, peer_id)
+
+	if menu.item_count == 0:
+		menu.add_item("No other players")
+		menu.set_item_disabled(0, true)
+
+
+func _on_host_transfer_selected(peer_id: int) -> void:
+	GameNetwork.request_host_transfer.rpc_id(1, peer_id)
+
 
 func _on_announcement_received(message: String) -> void:
 	if not is_local_player_chat:
@@ -737,7 +826,7 @@ func _on_announcement_timeout() -> void:
 
 
 func _apply_spectator_state() -> void:
-	var character_present := char_alive and not is_spectating
+	var character_present := char_alive and not is_spectating and not is_selecting_class
 
 	if sprite != null:
 		sprite.visible = character_present
@@ -759,6 +848,7 @@ func _apply_spectator_state() -> void:
 
 	if is_local_player_chat:
 		_update_spectator_camera()
+		_update_cooldown_display()
 
 
 func _get_spectator_targets() -> Array[Node]:
@@ -767,7 +857,7 @@ func _get_spectator_targets() -> Array[Node]:
 	var players = get_parent()
 
 	for player in players.get_children():
-		if player == self:
+		if player == self or player.is_queued_for_deletion():
 			continue
 
 		if not player.char_alive:
@@ -779,6 +869,13 @@ func _get_spectator_targets() -> Array[Node]:
 		targets.append(player)
 
 	return targets
+
+
+func _get_spectated_player() -> Node:
+	var player = get_parent().get_node_or_null(str(spectated_player_id))
+	if player == null or player.is_queued_for_deletion() or not player.char_alive or player.is_spectating:
+		return null
+	return player
 
 
 func _watch_player(player: Node) -> void:
@@ -793,6 +890,7 @@ func _watch_player(player: Node) -> void:
 	camera.make_current()
 
 	spectated_player_id = int(player.name)
+	_set_hud_health_source(player)
 
 
 func _cycle_spectator_target(direction: int) -> void:
@@ -829,6 +927,13 @@ func _clear_spectator_camera() -> void:
 
 	$Camera2D.enabled = true
 	$Camera2D.make_current()
+	_set_hud_health_source(null if is_spectating else self)
+
+
+func _set_hud_health_source(player: Node) -> void:
+	hud_health_bar.set_health_source(player)
+	hud_health_bar.visible = player != null
+	hud_health_label.visible = player != null
 
 
 func _update_spectator_camera() -> void:
@@ -854,16 +959,19 @@ func _update_spectator_camera() -> void:
 
 
 func _update_cooldown_display() -> void:
-	attack_cooldown_column.visible = basic_attack != null
+	var player = _get_spectated_player() if is_spectating else self
+	attack_cooldown_column.visible = player != null and player.basic_attack != null
+	ability_cooldown_column.visible = player != null and player.special_ability != null
 
-	if basic_cooldown_duration > 0.0:
-		attack_cooldown_bar.value = 1.0 - basic_cooldown_left / basic_cooldown_duration
+	if player == null:
+		return
+
+	if player.basic_cooldown_duration > 0.0:
+		attack_cooldown_bar.value = 1.0 - player.basic_cooldown_left / player.basic_cooldown_duration
 	else:
 		attack_cooldown_bar.value = 1.0
 
-	ability_cooldown_column.visible = special_ability != null
-
-	if ability_cooldown_duration > 0.0:
-		ability_cooldown_bar.value = 1.0 - ability_cooldown_left / ability_cooldown_duration
+	if player.ability_cooldown_duration > 0.0:
+		ability_cooldown_bar.value = 1.0 - player.ability_cooldown_left / player.ability_cooldown_duration
 	else:
 		ability_cooldown_bar.value = 1.0

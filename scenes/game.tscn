@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://c3tbwlsukxa7e" path="res://assets/forest-tileset.png" id="2_yqjtg"]
 [ext_resource type="AudioStream" uid="uid://c1yfl7vxhh6ud" path="res://assets/music/Lobby Music.mp3" id="4_lbhrr"]
 [ext_resource type="PackedScene" uid="uid://04ko6o2pik4a" path="res://scenes/class_selection.tscn" id="5_iywne"]
+[ext_resource type="Script" uid="uid://msk3064tsocq" path="res://scripts/game_info/pause_menu.gd" id="5_u5sy4"]
 [ext_resource type="Texture2D" uid="uid://dtbdtup45nlq2" path="res://assets/class_change_station.png" id="6_class_station"]
 [ext_resource type="AudioStream" uid="uid://ut1lhlqjf8qd" path="res://assets/music/click.mp3" id="6_p57ef"]
 
@@ -75,6 +76,7 @@ spawn_path = NodePath("../Players")
 stream = ExtResource("4_lbhrr")
 volume_db = 10.0
 autoplay = true
+bus = &"Music"
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=893291275]
 
@@ -113,6 +115,72 @@ offset_right = -496.0
 offset_bottom = 118.0
 grow_horizontal = 0
 
+[node name="PauseMenu" type="Control" parent="CanvasLayer" unique_id=1807858583]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("5_u5sy4")
+
+[node name="ColorRect" type="ColorRect" parent="CanvasLayer/PauseMenu" unique_id=338365847]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="CenterContainer" type="CenterContainer" parent="CanvasLayer/PauseMenu" unique_id=1101387199]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="CanvasLayer/PauseMenu/CenterContainer" unique_id=1603289843]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PauseMenu/CenterContainer/PanelContainer" unique_id=839667297]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="CanvasLayer/PauseMenu/CenterContainer/PanelContainer/VBoxContainer" unique_id=634410964]
+layout_mode = 2
+text = "Pause Menu"
+
+[node name="ResumeButton" type="Button" parent="CanvasLayer/PauseMenu/CenterContainer/PanelContainer/VBoxContainer" unique_id=884879130]
+layout_mode = 2
+text = "Resume Game"
+
+[node name="PauseButton" type="Button" parent="CanvasLayer/PauseMenu/CenterContainer/PanelContainer/VBoxContainer" unique_id=2070982020]
+layout_mode = 2
+text = "Pause Game"
+
+[node name="MusicLabel" type="Label" parent="CanvasLayer/PauseMenu/CenterContainer/PanelContainer/VBoxContainer" unique_id=668306922]
+layout_mode = 2
+text = "Music Volume"
+
+[node name="MusicSlider" type="HSlider" parent="CanvasLayer/PauseMenu/CenterContainer/PanelContainer/VBoxContainer" unique_id=815678431]
+layout_mode = 2
+value = 100.0
+
+[node name="SFXLabel" type="Label" parent="CanvasLayer/PauseMenu/CenterContainer/PanelContainer/VBoxContainer" unique_id=416115556]
+layout_mode = 2
+text = "Sound Effect Volume"
+
+[node name="SFXSlider" type="HSlider" parent="CanvasLayer/PauseMenu/CenterContainer/PanelContainer/VBoxContainer" unique_id=1283160805]
+layout_mode = 2
+value = 100.0
+
+[node name="LeaveButton" type="Button" parent="CanvasLayer/PauseMenu/CenterContainer/PanelContainer/VBoxContainer" unique_id=566466755]
+layout_mode = 2
+text = "Leave Lobby"
+
 [node name="ClassSelectionScreen" type="CanvasLayer" parent="." unique_id=1823093477]
 layer = 2
 
@@ -128,5 +196,6 @@ color = Color(0.24985075, 0.24985075, 0.24985075, 1)
 [node name="ButtonSound" type="AudioStreamPlayer" parent="." unique_id=1270466846]
 stream = ExtResource("6_p57ef")
 volume_db = -10.0
+bus = &"SFX"
 
 [connection signal="pressed" from="CanvasLayer/StartRoundButton" to="." method="_on_start_round_button_pressed"]

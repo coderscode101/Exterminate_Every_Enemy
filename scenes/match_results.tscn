@@ -75,7 +75,7 @@ horizontal_alignment = 1
 [node name="Tabs" type="TabContainer" parent="VBoxContainer" unique_id=302699477]
 layout_mode = 2
 size_flags_vertical = 3
-current_tab = 1
+current_tab = 0
 
 [node name="This Game" type="VBoxContainer" parent="VBoxContainer/Tabs" unique_id=1439629941]
 visible = false
@@ -87,13 +87,13 @@ metadata/_tab_index = 0
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.93, 0.83, 0.62, 1)
-text = "No match statistics to display."
+autowrap_mode = 3
 
 [node name="MatchTable" type="Tree" parent="VBoxContainer/Tabs/This Game" unique_id=1083942269]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-columns = 3
+columns = 4
 column_titles_visible = true
 hide_root = true
 
@@ -102,7 +102,21 @@ layout_mode = 2
 theme_override_constants/separation = 8
 metadata/_tab_index = 1
 
-[node name="BoardSelector" type="OptionButton" parent="VBoxContainer/Tabs/All-Time Leaderboard" unique_id=1336613668]
+[node name="DifficultyFilter" type="HBoxContainer" parent="VBoxContainer/Tabs/All-Time Leaderboard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DifficultyLabel" type="Label" parent="VBoxContainer/Tabs/All-Time Leaderboard/DifficultyFilter"]
+layout_mode = 2
+text = "Difficulty"
+
+[node name="DifficultySelector" type="OptionButton" parent="VBoxContainer/Tabs/All-Time Leaderboard/DifficultyFilter"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 36)
+size_flags_horizontal = 3
+
+[node name="BoardSelector" type="OptionButton" parent="VBoxContainer/Tabs/All-Time Leaderboard"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
@@ -110,7 +124,7 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_rb2an")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_86ss8")
 theme_override_styles/hover = SubResource("StyleBoxFlat_jwsip")
 selected = 0
-item_count = 4
+item_count = 5
 popup/item_0/text = "Most Damage in One Match"
 popup/item_0/id = 0
 popup/item_1/text = "Most Kills in One Match"
@@ -119,6 +133,8 @@ popup/item_2/text = "Total Games Won"
 popup/item_2/id = 2
 popup/item_3/text = "Fastest Clear Time"
 popup/item_3/id = 3
+popup/item_4/text = "Most Healing in One Match"
+popup/item_4/id = 4
 
 [node name="BoardStatus" type="Label" parent="VBoxContainer/Tabs/All-Time Leaderboard" unique_id=1710193537]
 unique_name_in_owner = true

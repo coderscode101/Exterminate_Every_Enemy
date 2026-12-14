@@ -134,12 +134,12 @@ properties/2/path = NodePath(".:walk_pose")
 properties/2/spawn = true
 properties/2/replication_mode = 2
 
-[node name="EvilWizard" type="CharacterBody2D" unique_id=2061599609]
+[node name="EvilWizard" type="CharacterBody2D" unique_id=618336478]
 z_index = 1
 motion_mode = 1
 script = ExtResource("1_ewiz")
 
-[node name="ProgressBar" type="ProgressBar" parent="." unique_id=708035253]
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=1736755294]
 offset_left = -12.0
 offset_top = -22.0
 offset_right = 12.0
@@ -149,28 +149,28 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_ewiz_fill")
 show_percentage = false
 script = ExtResource("3_ewiz")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1398719338]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=860276902]
 position = Vector2(0, -2)
 sprite_frames = SubResource("SpriteFrames_lbhrr")
 animation = &"front_walk"
 
-[node name="Hitbox" type="Area2D" parent="." unique_id=1450904980]
+[node name="Hitbox" type="Area2D" parent="." unique_id=115425897]
 script = ExtResource("4_ewiz")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=8350208]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=2005636131]
 shape = SubResource("CircleShape2D_ewiz_hit")
 disabled = true
 
-[node name="Hurtbox" type="Area2D" parent="." unique_id=558663055]
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1691068953]
 script = ExtResource("5_ewiz")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=375335313]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1679097517]
 shape = SubResource("RectangleShape2D_ewiz_hurt")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1239196976]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=598550930]
 position = Vector2(0, 8)
 shape = SubResource("CircleShape2D_ewiz_body")
 
-[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1426326303]
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=656047358]
 replication_interval = 0.033333
 replication_config = SubResource("SceneReplicationConfig_ewiz")

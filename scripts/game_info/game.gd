@@ -49,8 +49,7 @@ func _ready() -> void:
 		return
 
 	class_selection.class_selected.connect(_on_class_selected)
-	if (multiplayer.has_multiplayer_peer() and not multiplayer.is_server()
-		and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED):
+	if multiplayer.get_peers().has(1):
 		connected_to_lobby = true
 		selected_class_id = GameNetwork.selected_class_id
 		if not selected_class_id.is_empty():
@@ -64,6 +63,8 @@ func _ready() -> void:
 func _on_class_selected(class_id: String) -> void:
 	var local_player = players.get_node_or_null(str(multiplayer.get_unique_id()))
 	if local_player != null and not is_near_class_change_box(local_player):
+		local_player.is_selecting_class = false
+		GameNetwork.set_class_selecting.rpc_id(1, false)
 		class_selection_screen.hide()
 		return
 
@@ -77,6 +78,8 @@ func _on_class_selected(class_id: String) -> void:
 
 	if local_player != null:
 		GameNetwork.submit_class.rpc_id(1, class_id)
+		local_player.is_selecting_class = false
+		GameNetwork.set_class_selecting.rpc_id(1, false)
 		class_selection_screen.hide()
 	else:
 		request_spawn_until_present()
@@ -96,11 +99,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 	if class_selection_screen.visible:
 		if event.is_action_pressed("ui_cancel"):
+			local_player.is_selecting_class = false
+			GameNetwork.set_class_selecting.rpc_id(1, false)
 			class_selection_screen.hide()
 			get_viewport().set_input_as_handled()
 		return
 
 	if event.pressed and not event.echo and event.physical_keycode == KEY_E and is_near_class_change_box(local_player):
+		local_player.is_selecting_class = true
+		GameNetwork.set_class_selecting.rpc_id(1, true)
 		class_selection.select_class_button.disabled = false
 		class_selection_screen.show()
 		get_viewport().set_input_as_handled()

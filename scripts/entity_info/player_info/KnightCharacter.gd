@@ -3,6 +3,7 @@ extends PlayerCharacter
 
 func _init() -> void:
 	super()
+	walk_sound_stream = preload("res://assets/music/walk_steps.wav")
 
 	basic_attack_scene = preload("res://assets/attack_animated_sprites/white_slash.tscn")
 	animated_sprite = preload("res://assets/class_sprites/knight_sprite.tscn")

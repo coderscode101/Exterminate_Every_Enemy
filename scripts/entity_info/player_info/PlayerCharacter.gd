@@ -14,6 +14,8 @@ var basic_attack_scene : PackedScene = null
 var special_ability_scene : PackedScene = null
 var animated_sprite : PackedScene = null
 
+var walk_sound_stream : AudioStream = null
+
 #constructor
 func _init() -> void:
 	curr_health = max_health
@@ -35,6 +37,8 @@ static func _class_table() -> Dictionary:
 		"Ice Mage": IceMageCharacter,
 		"Bard": BardCharacter,
 		"Healing Mage": HealingMageCharacter,
+		"Potion Healer": PotionHealerCharacter,
+		"Poison Master": PoisonMasterCharacter,
 	}
 
 static func class_ids() -> Array:

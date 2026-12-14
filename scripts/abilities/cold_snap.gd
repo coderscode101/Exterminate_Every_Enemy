@@ -33,7 +33,9 @@ func _ready() -> void:
 
 	frost.visible = false
 	collision.disabled = true
-
+	
+	ability_sound.bus = "SFX"
+	
 	if ability_sound_stream != null:
 		ability_sound.stream = ability_sound_stream
 
