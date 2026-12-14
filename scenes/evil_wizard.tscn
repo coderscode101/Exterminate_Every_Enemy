@@ -136,6 +136,7 @@ properties/2/replication_mode = 2
 
 [node name="EvilWizard" type="CharacterBody2D" unique_id=618336478]
 z_index = 1
+motion_mode = 1
 script = ExtResource("1_ewiz")
 
 [node name="ProgressBar" type="ProgressBar" parent="." unique_id=1736755294]

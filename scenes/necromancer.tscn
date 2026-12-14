@@ -269,6 +269,7 @@ animations = [{
 
 [node name="Necromancer" type="CharacterBody2D" unique_id=64995231]
 z_index = 1
+motion_mode = 1
 script = ExtResource("1_k0f2p")
 
 [node name="ProgressBar" type="ProgressBar" parent="." unique_id=32433030]
@@ -313,7 +314,7 @@ position = Vector2(0, 1)
 shape = SubResource("RectangleShape2D_ksve4")
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=358815179]
-replication_interval = 0.0333333333333333
+replication_interval = 0.033333
 replication_config = SubResource("SceneReplicationConfig_4gx57")
 
 [node name="MinionSpawner" type="MultiplayerSpawner" parent="." unique_id=859699771]
