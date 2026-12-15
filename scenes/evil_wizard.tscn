@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://n5y28s6a0g2x"]
 
-[ext_resource type="Script" path="res://scripts/entity_info/enemy_info/evil_wizard.gd" id="1_ewiz"]
+[ext_resource type="Script" uid="uid://dsi1hblcsa8i3" path="res://scripts/entity_info/enemy_info/evil_wizard.gd" id="1_ewiz"]
 [ext_resource type="Texture2D" uid="uid://p6pq380q80rg" path="res://assets/attacks/evilwizard_assets.png" id="2_ewiz"]
 [ext_resource type="Script" uid="uid://cmwkiofl8lp5s" path="res://scripts/entity_info/health_bar.gd" id="3_ewiz"]
 [ext_resource type="Script" uid="uid://bebscrit4x05l" path="res://scripts/entity_info/HitBox.gd" id="4_ewiz"]
@@ -134,11 +134,12 @@ properties/2/path = NodePath(".:walk_pose")
 properties/2/spawn = true
 properties/2/replication_mode = 2
 
-[node name="EvilWizard" type="CharacterBody2D"]
+[node name="EvilWizard" type="CharacterBody2D" unique_id=618336478]
 z_index = 1
+motion_mode = 1
 script = ExtResource("1_ewiz")
 
-[node name="ProgressBar" type="ProgressBar" parent="."]
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=1736755294]
 offset_left = -12.0
 offset_top = -22.0
 offset_right = 12.0
@@ -148,28 +149,28 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_ewiz_fill")
 show_percentage = false
 script = ExtResource("3_ewiz")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=860276902]
 position = Vector2(0, -2)
 sprite_frames = SubResource("SpriteFrames_lbhrr")
 animation = &"front_walk"
 
-[node name="Hitbox" type="Area2D" parent="."]
+[node name="Hitbox" type="Area2D" parent="." unique_id=115425897]
 script = ExtResource("4_ewiz")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=2005636131]
 shape = SubResource("CircleShape2D_ewiz_hit")
 disabled = true
 
-[node name="Hurtbox" type="Area2D" parent="."]
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1691068953]
 script = ExtResource("5_ewiz")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1679097517]
 shape = SubResource("RectangleShape2D_ewiz_hurt")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=598550930]
 position = Vector2(0, 8)
 shape = SubResource("CircleShape2D_ewiz_body")
 
-[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
-replication_interval = 0.0333333333333333
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=656047358]
+replication_interval = 0.033333
 replication_config = SubResource("SceneReplicationConfig_ewiz")

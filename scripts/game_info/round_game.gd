@@ -6,16 +6,41 @@ const MAX_SPAWN_ATTEMPTS := 10
 
 @onready var players = $Players
 @onready var round_manager: RoundManager = $RoundManager
+@onready var battle_music: AudioStreamPlayer2D = $AudioStreamPlayer2D
+# Battle RPG Theme by Cleyton Kauffman (CC0), https://opengameart.org/content/boss-battle-theme
+@onready var boss_music: AudioStreamPlayer2D = $BossMusic
+@onready var result_panel: Control = $CanvasLayer/GameResultPanel
 var spawn_request_running := false
 var start_round_requested := false
 
 
 func _ready() -> void:
+	get_tree().paused = false
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	$MultiplayerSpawner.spawned.connect(_on_replication_spawned)
 
+	if not GameNetwork.running_dedicated_server:
+		round_manager.boss_round_changed.connect(_update_round_music)
+		result_panel.visibility_changed.connect(_update_round_music)
+		_update_round_music()
+
 	if multiplayer.get_peers().has(1):
 		request_spawn_until_present()
+	
+
+func _update_round_music() -> void:
+	if not is_inside_tree():
+		return
+
+	var boss_active := round_manager.boss_round_active and not result_panel.visible
+	if boss_active == boss_music.playing:
+		return
+
+	battle_music.stream_paused = boss_active
+	if boss_active:
+		boss_music.play()
+	else:
+		boss_music.stop()
 
 
 func _on_replication_spawned(player: Node) -> void:
@@ -97,6 +122,8 @@ func spawn_player(peer_id: int) -> bool:
 				round_manager.died_this_round.erase(previous_peer_id)
 				round_manager.died_this_round.append(peer_id)
 
+	if round_manager.boss_round_active and multiplayer.get_peers().has(peer_id):
+		round_manager.sync_boss_round.rpc_id(peer_id, true)
 
 	print("Spawned player: ", peer_id)
 	return true

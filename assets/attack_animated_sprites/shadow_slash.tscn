@@ -1,0 +1,69 @@
+[gd_scene format=3 uid="uid://bboo51ltipo4p"]
+
+[ext_resource type="Script" uid="uid://dj26r736ivdn4" path="res://scripts/abilities/dash_slash.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://r2csjndqvtxo" path="res://assets/attacks/shadow_slash.png" id="2_xdcxd"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b1j6t"]
+atlas = ExtResource("2_xdcxd")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rgfo5"]
+atlas = ExtResource("2_xdcxd")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n7ous"]
+atlas = ExtResource("2_xdcxd")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_53810"]
+atlas = ExtResource("2_xdcxd")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_85nhm"]
+atlas = ExtResource("2_xdcxd")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h1w5y"]
+atlas = ExtResource("2_xdcxd")
+region = Rect2(0, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2pxt5"]
+atlas = ExtResource("2_xdcxd")
+region = Rect2(64, 64, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_2qyfb"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b1j6t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rgfo5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n7ous")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_53810")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_85nhm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h1w5y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2pxt5")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 8.0
+}]
+
+[node name="ShadowSlash" type="Area2D" unique_id=624634053]
+script = ExtResource("1")
+
+[node name="shadow_slash" type="AnimatedSprite2D" parent="." unique_id=1313203191]
+sprite_frames = SubResource("SpriteFrames_2qyfb")
+frame = 6
+frame_progress = 1.0

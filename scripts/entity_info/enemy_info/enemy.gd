@@ -35,6 +35,7 @@ var stop_distance : float = 0
 
 var is_dead : bool = false
 var target : CharacterBody2D = null
+var paused: bool = false
 
 var attack_range: float = 0.0
 var attack_cooldown: float = 1.5
@@ -68,6 +69,7 @@ var death_sound: AudioStreamPlayer2D
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	apply_difficulty()
 	add_to_group("enemies")
 	_interpolation_origin = position
 	_snapshot_position = position
@@ -88,6 +90,11 @@ func _ready() -> void:
 	if hitbox:
 		hitbox.damage = damage
 
+func apply_difficulty() -> void:
+	max_health = maxi(1, roundi(max_health * GameNetwork.get_difficulty_multiplier()))
+
+	if multiplayer.is_server():
+		curr_health = max_health
 
 func _process(delta: float) -> void:
 	_interpolation_progress = minf(1.0, _interpolation_progress + delta / _snapshot_interval)
@@ -118,6 +125,10 @@ func _on_position_synchronized() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _physics_process(delta: float) -> void:
+	if paused:
+		velocity = Vector2.ZERO
+		return
+		
 	if is_dead:
 		velocity = Vector2.ZERO
 		return
@@ -197,6 +208,10 @@ func _separation_cell(location: Vector2) -> Vector2i:
 
 
 func chase_player() -> void:
+	if paused:
+		velocity = Vector2.ZERO
+		return
+		
 	if is_attacking:
 		velocity = Vector2.ZERO
 		move_and_slide()
@@ -375,6 +390,7 @@ func _disable_collisions() -> void:
 	
 func play_death_sound() -> void:
 	var player := AudioStreamPlayer2D.new()
+	player.bus = "SFX"
 	player.stream = death_sound_stream
 	player.global_position = global_position
 	player.finished.connect(player.queue_free)

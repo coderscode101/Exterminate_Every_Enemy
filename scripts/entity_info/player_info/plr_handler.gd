@@ -3,6 +3,7 @@ extends CharacterBody2D
 var last_input_time: int = 0
 var char = PlayerCharacter.create(PlayerCharacter.DEFAULT_CLASS)
 var can_attack: bool = true
+var is_dashing: bool = false
 var kills: int = 0
 var damage_dealt: int = 0
 var heals_given: int = 0
@@ -25,6 +26,7 @@ var time_since_damage: float = 0.0
 var heal_elapsed: float = 0.0
 
 const RESPAWN_HEALTH_PERCENT: float = 0.5
+const LOBBY_RESPAWN_DELAY: float = 5.0
 
 @export var walk_sound_stream: AudioStream = preload("res://assets/music/walk_steps.wav")
 var walk_sound: AudioStreamPlayer2D
@@ -100,6 +102,15 @@ signal status_changed(status_name: String, active: bool)
 @export var animation_direction: Vector2 = Vector2.ZERO
 
 @export var auto_spectate_on_death: bool = true
+@export var is_selecting_class: bool = false:
+	set(value):
+		if is_selecting_class == value:
+			return
+
+		is_selecting_class = value
+
+		if is_node_ready():
+			_apply_spectator_state()
 
 @export var is_spectating: bool = false:
 	set(value):
@@ -218,7 +229,7 @@ func _process(delta: float) -> void:
 
 	_update_cooldown_display()
 
-	if not char_alive:
+	if not char_alive or is_selecting_class:
 		return
 
 	if chat_input.has_focus():
@@ -280,7 +291,8 @@ func _apply_class(reset_cooldowns: bool = true) -> void:
 		return
 
 	char = new_char
-
+	_refresh_walk_sound()
+	
 	max_health = char.max_health
 	movement_speed = char.movement_speed
 
@@ -295,7 +307,7 @@ func _apply_class(reset_cooldowns: bool = true) -> void:
 	_update_cooldown_display()
 
 	if sprite != null:
-		sprite.visible = char_alive and not is_spectating
+		sprite.visible = char_alive and not is_spectating and not is_selecting_class
 
 	class_changed.emit()
 
@@ -326,12 +338,33 @@ func _swap_sprite() -> void:
 
 	sprite = new_sprite
 
+# Each class has its own footstep sound (char.walk_sound_stream).
+# The exported walk_sound_stream above is only the fallback.
+func _class_walk_stream() -> AudioStream:
+	if char != null and char.walk_sound_stream != null:
+		return char.walk_sound_stream
+	return walk_sound_stream
+
+
+# Called when the class changes: swap the footstep sound
+func _refresh_walk_sound() -> void:
+	if walk_sound == null:
+		return
+
+	var stream: AudioStream = _class_walk_stream()
+	if walk_sound.stream == stream:
+		return
+
+	walk_sound.stop()
+	walk_sound.stream = stream
+
 func _setup_walk_sound() -> void:
-	if multiplayer.is_server() or walk_sound_stream == null:
+	if multiplayer.is_server() or _class_walk_stream() == null:
 		return
 
 	walk_sound = AudioStreamPlayer2D.new()
-	walk_sound.stream = walk_sound_stream
+	walk_sound.bus = "SFX"
+	walk_sound.stream = _class_walk_stream()
 	walk_sound.volume_db = -6.0
 	add_child(walk_sound)
 
@@ -350,7 +383,7 @@ func _update_walk_sound() -> void:
 
 
 func _is_walking() -> bool:
-	if not char_alive or is_spectating:
+	if not char_alive or is_spectating or is_selecting_class:
 		return false
 
 	if is_local_player_chat:
@@ -485,17 +518,25 @@ func _on_damage_received(amount: int, dealer: Hitbox) -> void:
 	if not multiplayer.is_server():
 		return
 
-	if not char_alive:
+	if get_tree().paused:
 		return
 
+	if not char_alive:
+		return
+		
+	if is_dashing:
+		return
+		
 	if amount <= 0:
 		return
+
+	if dealer.get_parent() is Enemy or dealer.is_in_group("enemy_attacks"):
+		amount = maxi(1, roundi(amount * GameNetwork.get_difficulty_multiplier()))
 
 	time_since_damage = 0.0
 	heal_elapsed = 0.0
 
 	curr_health -= amount
-
 
 func _on_character_died() -> void:
 	if not multiplayer.is_server():
@@ -506,7 +547,17 @@ func _on_character_died() -> void:
 
 	GameNetwork.announce_player_death(username)
 
+	if get_tree().current_scene.scene_file_path == GameNetwork.LOBBY_SCENE:
+		await get_tree().create_timer(LOBBY_RESPAWN_DELAY, false).timeout
 
+		if not is_inside_tree() or is_queued_for_deletion():
+			return
+
+		if GameNetwork.round_started or char_alive:
+			return
+
+		respawn()
+		
 func respawn() -> void:
 	if not multiplayer.is_server():
 		return
@@ -553,12 +604,14 @@ func play_death_sound() -> void:
 
 	if is_local_player_chat:
 		var own_sound := AudioStreamPlayer.new()
+		own_sound.bus = "SFX"
 		own_sound.stream = death_sound_stream
 		own_sound.finished.connect(own_sound.queue_free)
 		get_tree().current_scene.add_child(own_sound)
 		own_sound.play()
 	else:
 		var other_sound := AudioStreamPlayer2D.new()
+		other_sound.bus = "SFX"
 		other_sound.stream = death_sound_stream
 		other_sound.finished.connect(other_sound.queue_free)
 		get_tree().current_scene.add_child(other_sound)
@@ -571,12 +624,14 @@ func play_respawn_sound() -> void:
 
 	if is_local_player_chat:
 		var own_sound := AudioStreamPlayer.new()
+		own_sound.bus = "SFX"
 		own_sound.stream = respawn_sound_stream
 		own_sound.finished.connect(own_sound.queue_free)
 		get_tree().current_scene.add_child(own_sound)
 		own_sound.play()
 	else:
 		var other_sound := AudioStreamPlayer2D.new()
+		other_sound.bus = "SFX"
 		other_sound.stream = respawn_sound_stream
 		other_sound.finished.connect(other_sound.queue_free)
 		get_tree().current_scene.add_child(other_sound)
@@ -775,7 +830,7 @@ func _on_announcement_timeout() -> void:
 
 
 func _apply_spectator_state() -> void:
-	var character_present := char_alive and not is_spectating
+	var character_present := char_alive and not is_spectating and not is_selecting_class
 
 	if sprite != null:
 		sprite.visible = character_present
@@ -924,3 +979,10 @@ func _update_cooldown_display() -> void:
 		ability_cooldown_bar.value = 1.0 - player.ability_cooldown_left / player.ability_cooldown_duration
 	else:
 		ability_cooldown_bar.value = 1.0
+		
+
+@rpc("authority", "call_local", "reliable")
+func spawn_poison_trail(from: Vector2, to: Vector2, duration: float, tick_damage: int, interval: float, width: float) -> void:
+	var trail := PoisonTrail.new()
+	trail.setup(from, to, duration, tick_damage, interval, width)
+	get_tree().current_scene.add_child(trail)

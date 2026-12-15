@@ -4,6 +4,7 @@ extends PlayerCharacter
 func _init() -> void:
 	super()
 	basic_attack_scene = preload("res://assets/attack_animated_sprites/potion_poison_slash.tscn")
+	walk_sound_stream = preload("res://assets/music/walk_potion.wav")
 	special_ability_scene = preload("res://assets/attack_animated_sprites/poison_potion.tscn")
 	animated_sprite = preload("res://assets/class_sprites/poison_master_sprite.tscn")
 

@@ -268,6 +268,7 @@ animations = [{
 
 [node name="Zombie" type="CharacterBody2D" unique_id=64995231]
 z_index = 1
+motion_mode = 1
 script = ExtResource("1_xepks")
 
 [node name="ProgressBar" type="ProgressBar" parent="." unique_id=1110773608]
@@ -311,7 +312,7 @@ position = Vector2(-5, -2)
 shape = SubResource("RectangleShape2D_ksve4")
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=358815179]
-replication_interval = 0.0333333333333333
+replication_interval = 0.033333
 replication_config = SubResource("SceneReplicationConfig_4gx57")
 
 [node name="ZombieAttack" type="AnimatedSprite2D" parent="." unique_id=2094912993]

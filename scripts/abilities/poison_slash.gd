@@ -1,23 +1,26 @@
-class_name PoisonSlashAttack
-extends SlashAttack
+class_name PoisonSlashAbility
+extends DashSlashAbility
 
-# Poison Master basic attack: the knight slash tinted purple.
-# Anything it hits is also poisoned, taking damage over time.
-
-@export var poison_damage: int = 2
-@export var poison_duration: float = 3.0
+@export var trail_duration: float = 4.0
+@export var poison_damage: int = 3
+@export var damage_interval: float = 0.5
+@export var trail_width: float = 24.0
 
 
 func _ready() -> void:
+	slash = $poison_slash
 	super()
-	area_entered.connect(_on_area_entered)
-
-
-func _on_area_entered(area: Area2D) -> void:
-	if not multiplayer.is_server():
+	damage = 0
+	
+	
+func _perform_dash(direction: Vector2) -> void:
+	var body := get_parent() as CharacterBody2D
+	if body == null:
 		return
-
-	if not area is Hurtbox or area.get_parent() == get_parent():
+	var start := body.global_position
+	await super._perform_dash(direction)
+	if not is_inside_tree():
 		return
-
-	PoisonStatus.apply(get_parent(), area.get_parent(), poison_damage, poison_duration)
+	var finish := body.global_position
+	if multiplayer.is_server() and finish.distance_to(start) > 4.0:
+		body.spawn_poison_trail.rpc(start, finish, trail_duration, poison_damage, damage_interval, trail_width)

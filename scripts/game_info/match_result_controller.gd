@@ -122,6 +122,7 @@ func _finish_match(won: bool) -> void:
 
 	match_finished = true
 	match_won = won
+	round_manager.end_boss_round()
 
 	get_tree().paused = true
 

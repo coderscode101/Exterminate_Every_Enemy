@@ -24,6 +24,7 @@ func _ready() -> void:
 
 	if activate_sound_stream != null:
 		activate_sound = AudioStreamPlayer2D.new()
+		activate_sound.bus = "SFX" 
 		activate_sound.stream = activate_sound_stream
 		add_child(activate_sound)
 
@@ -90,8 +91,8 @@ func _affects_player(player: CharacterBody2D) -> bool:
 
 
 func _draw() -> void:
-	var fill := Color(0.37, 0.92, 0.67, 0.18)
-	var outline := Color(0.55, 1.0, 0.77, 0.9)
+	var fill := Color(1.0, 0.45, 0.72, 0.18)
+	var outline := Color(1.0, 0.6, 0.82, 0.9)
 	if speed_active:
 		fill = Color(0.3, 0.62, 1.0, 0.18)
 		outline = Color(0.55, 0.8, 1.0, 0.9)

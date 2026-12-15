@@ -11,6 +11,7 @@ const REJOIN_WAIT_SECONDS := 5.0
 const DIFFICULTY_NAMES: Array[String] = ["Easy", "Normal", "Hard"]
 var lobby_host_id: int = 0
 var round_started: bool = false
+var game_paused: bool = false
 var selected_difficulty: int = 1
 var selected_class_id: String = ""
 
@@ -243,6 +244,7 @@ func _return_to_menu() -> void:
 	joining_lobby = false
 	round_started = false
 	get_tree().paused = false
+	game_paused = false
 	get_tree().call_deferred("change_scene_to_file", CLIENT_MENU_SCENE)
 
 
@@ -609,6 +611,7 @@ func load_lobby_scene() -> void:
 	round_started = false
 	active_players.clear()
 	all_players_in_lobby = false
+	game_paused = false
 	get_tree().paused = false
 
 	var error = get_tree().change_scene_to_file(LOBBY_SCENE)
@@ -633,6 +636,7 @@ func load_round_scene() -> void:
 	all_players_in_lobby = false
 
 	# Unpause before loading the new match
+	game_paused = false
 	get_tree().paused = false
 
 	print("Loading round game on peer ", multiplayer.get_unique_id())
@@ -673,12 +677,24 @@ func everyone_in_lobby() -> bool:
 	if peers.is_empty():
 		return false
 
+	var game = get_tree().current_scene
+
+	if game == null:
+		return false
+
 	for peer_id in peers:
 		if not active_players.has(peer_id):
 			return false
 
-	return true
+		var player = game.get_node_or_null("Players/" + str(peer_id))
 
+		if player == null:
+			return false
+
+		if player.is_selecting_class:
+			return false
+
+	return true
 func update_lobby_status() -> void:
 	if not multiplayer.is_server() or round_started:
 		return
@@ -744,3 +760,76 @@ func get_difficulty_multiplier() -> float:
 			return 1.5
 		_:
 			return 1.0
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func set_game_paused(value: bool) -> void:
+	var sender = multiplayer.get_remote_sender_id()
+
+	print("Pause RPC received: ", value)
+	print("Sender: ", sender)
+	print("Is server: ", multiplayer.is_server())
+
+	if multiplayer.is_server():
+		if sender != lobby_host_id or sender <= 1:
+			print("Pause denied: Invalid host")
+			return
+
+		if not round_started:
+			print("Pause denied: Round not started")
+			return
+
+		var game = get_tree().current_scene
+		if game == null or game.scene_file_path != ROUND_GAME_SCENE:
+			print("Pause denied: Wrong scene")
+			return
+
+		var result = game.get_node_or_null("CanvasLayer/GameResultPanel")
+		if result != null and result.visible:
+			print("Pause denied: Match ended")
+			return
+
+		set_game_paused.rpc(value)
+
+	elif sender != 1:
+		return
+
+	game_paused = value
+
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		enemy.paused = value
+		enemy.velocity = Vector2.ZERO
+
+	get_tree().paused = value
+
+	print("Game paused: ", get_tree().paused)
+	
+	
+@rpc("any_peer", "call_remote", "reliable")
+func set_class_selecting(value: bool) -> void:
+	var sender = multiplayer.get_remote_sender_id()
+
+	if not multiplayer.is_server():
+		return
+
+	if round_started:
+		return
+
+	if not multiplayer.get_peers().has(sender):
+		return
+
+	var game = get_tree().current_scene
+
+	if game == null or game.scene_file_path != LOBBY_SCENE:
+		return
+
+	var player = game.get_node_or_null("Players/" + str(sender))
+
+	if player == null:
+		return
+
+	if value and not game.is_near_class_change_box(player):
+		return
+
+	player.is_selecting_class = value
+	update_lobby_status()
