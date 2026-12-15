@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bb1prcowhh8gv"]
 
-[ext_resource type="Script" uid="uid://bhfp23lpq0ahx" path="res://scripts/abilities/poison_slash.gd" id="1_au0n7"]
+[ext_resource type="Script" uid="uid://4yko5kq2pe50" path="res://scripts/abilities/potion_poison_slash.gd" id="1_au0n7"]
 [ext_resource type="Texture2D" uid="uid://b4ouse38ufw4c" path="res://assets/attacks/sword_animation.png" id="2_p5eyb"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rcbeq"]
