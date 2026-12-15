@@ -3,7 +3,7 @@ extends PlayerCharacter
 
 func _init() -> void:
 	super()
-	basic_attack_scene = preload("res://assets/attack_animated_sprites/poison_slash.tscn")
+	basic_attack_scene = preload("res://assets/attack_animated_sprites/potion_poison_slash.tscn")
 	special_ability_scene = preload("res://assets/attack_animated_sprites/poison_potion.tscn")
 	animated_sprite = preload("res://assets/class_sprites/poison_master_sprite.tscn")
 
