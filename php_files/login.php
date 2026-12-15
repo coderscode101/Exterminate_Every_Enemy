@@ -1,5 +1,6 @@
 <?php
     include 'connect.php';
+    header('Content-Type: application/json; charset=utf-8');
 
     try {
         $dbh = ConnectDB();
@@ -33,7 +34,8 @@
 
             echo json_encode([
                 "success" => true,
-                "message" => "Login Was Successful"
+                "message" => "Login Was Successful",
+                "username" => $username
             ]);
         }
         else{
