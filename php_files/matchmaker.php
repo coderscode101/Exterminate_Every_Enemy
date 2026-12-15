@@ -47,7 +47,7 @@ if ($action === 'create_lobby') {
 
     echo json_encode([
         "status" => "created",
-        "ip" => "54.227.17.49",
+        "ip" => "exterminateeveryenemy.online",
         "port" => $allocated_port,
         "token" => $token
     ]);
@@ -69,7 +69,7 @@ if ($action === 'find_lobby') {
         } else {
             echo json_encode([
                 "status" => "found",
-                "ip" => "54.227.17.49",
+                "ip" => "exterminateeveryenemy.online",
                 "port" => $port
             ]);
         }
