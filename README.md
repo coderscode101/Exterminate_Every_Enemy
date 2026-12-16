@@ -23,18 +23,11 @@ After importing, you can also launch the client with `godot --path .` from the r
 
 ## How it works
 
-The client and game server share a Godot project written in GDScript. With a display, the project opens the sign-in screen. In headless mode, the same project starts a game server.
+The client and game server share a Godot project written in GDScript. The browser and editor clients open the sign-in screen. Godot runs the server in headless mode, which starts it without a graphical window.
 
-```mermaid
-flowchart LR
-    Client["Godot client<br/>Browser or editor"] -->|"HTTPS sign-in and lobby requests"| API["PHP backend"]
-    API -->|"Accounts, lobby records, and scores"| DB[("MySQL")]
-    API -->|"Starts one process per lobby"| Server["Headless Godot lobby server"]
-    Client <-->|"WSS live game updates"| Server
-    Server -->|"Match results"| API
-```
+The client sends sign-in and lobby requests to PHP over HTTPS. PHP uses MySQL to store accounts, lobby records, and leaderboard data.
 
-When a player creates a lobby, the PHP matchmaker allocates a port and starts a headless Godot process. Players use the lobby code to join that process through the WebSocket proxy. The server runs the match, tracks the waves and enemies, and synchronizes game state across the connected clients. The PHP leaderboard endpoint handles persistent rankings. [Design document](documentation/E3_Design_Document.pdf)
+When someone creates a lobby, PHP allocates a port and starts a Godot server process for it. Players enter the lobby code to connect to that process over a secure WebSocket. The server runs the enemy waves, keeps game state in sync across players, and sends match results to the PHP backend. [Design document](documentation/E3_Design_Document.pdf)
 
 | Path | What to look for |
 | --- | --- |
@@ -46,19 +39,13 @@ When a player creates a lobby, the PHP matchmaker allocates a port and starts a 
 | [`client_export/`](client_export/) | Generated files for the browser edition |
 | [`documentation/`](documentation/) | User manual, project scope, requirements, design, and validation plan |
 
-## Build and preview the web client
+## Build and publish the web client
 
 In Godot, install the export templates that match your editor version. Open **Project → Export**, select **Client**, and export to `client_export/index.html`. The preset is in [`export_presets.cfg`](export_presets.cfg). [Godot web export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html)
 
 The web bundle uses `index.html` as its entry point. `index.js` starts the engine in `index.wasm` and loads the scripts and assets from `index.pck`. Publish these files together with the audio worklets and icons from the same export. Godot uses the `*.import` files as editor metadata.
 
-To preview the checked-in bundle, run this from the repository root with Python 3, then open [the local preview](http://127.0.0.1:8000/).
-
-```sh
-python -m http.server 8000 --bind 127.0.0.1 --directory client_export
-```
-
-This serves the browser files over HTTP. Account creation, sign-in, and matches still depend on the backend. Deploy the web export and PHP routes on the same HTTPS origin for the full browser flow. Re-export the client after changing the Godot source.
+In the documented deployment, Apache serves the web bundle and the PHP endpoints from the same HTTPS site. Re-export the client after changing the Godot source, then publish the updated bundle to the site.
 
 ## Configure and self-host
 
